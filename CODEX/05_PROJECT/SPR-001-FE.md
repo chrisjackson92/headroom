@@ -57,7 +57,7 @@ version: 1.0.0
   - Vite 7 + React 19 + TS (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`); `@/` alias
   - ESLint flat config (typescript-eslint strict type-checked, react-hooks, jsx-a11y, `no-console`), Prettier
   - Scripts: `dev`, `build`, `preview`, `typecheck`, `lint`, `test`, `test:e2e`, `gen:api`, `design:sync`, `storybook`, `build-storybook`, `test-storybook`
-  - Vite proxy `/api` → `http://localhost:5080`; `.nvmrc` (22); exact pins + lockfile
+  - Vite proxy `/api` → `http://localhost:5080`; `.nvmrc` (24); exact pins + lockfile
 - **Acceptance criteria:**
   - `npm ci && npm run typecheck && npm run lint && npm run build` pass
   - Only BLU-004 §11 / BLU-006 §15 allowlisted packages (EVO-002 item 2)

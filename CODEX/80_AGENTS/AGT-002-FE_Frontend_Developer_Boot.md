@@ -25,7 +25,7 @@ version: 1.1.0
 
 | Property | Value |
 |:---------|:------|
-| **Machine** | Local dev (Windows 11 / any OS), Node.js 22 LTS |
+| **Machine** | Local dev (Windows 11 / any OS), Node.js 24 LTS |
 | **Repository** | Monorepo `headroom/`. Your code lives in `frontend/`; CODEX in `CODEX/` |
 | **Service port** | Vite dev server `http://localhost:5173` |
 | **Backend API** | `http://localhost:5080`, reached **only** through the Vite proxy at `/api` (same origin, no CORS) |
@@ -40,7 +40,7 @@ version: 1.1.0
 
 | Layer | Technology | Version |
 |:------|:-----------|:--------|
-| Runtime | Node.js | 22 LTS |
+| Runtime | Node.js | 24 LTS |
 | Framework | Vite + React (SPA, no SSR) | Vite 7 / React 19 |
 | Language | TypeScript `strict` + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes` | 5.x |
 | Routing | React Router (data mode, `createBrowserRouter`, route-level `lazy`) | 7 |
