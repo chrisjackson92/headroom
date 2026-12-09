@@ -3,8 +3,12 @@
  *
  * Providers (QueryClient, Theme, Router, Toaster) are composed in `app.tsx` (BLU-004 §6.2).
  */
+import "./styles/globals.css";
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+
+import { ThemeProvider } from "./components/layout/theme-provider";
 
 const rootElement = document.getElementById("root");
 if (rootElement === null) {
@@ -13,8 +17,10 @@ if (rootElement === null) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <main>
-      <h1>Headroom</h1>
-    </main>
+    <ThemeProvider>
+      <main>
+        <h1 className="text-heading-xl">Headroom</h1>
+      </main>
+    </ThemeProvider>
   </StrictMode>,
 );

@@ -1,0 +1,252 @@
+/*
+ * Headroom design tokens and base styles (Tailwind CSS v4).
+ *
+ * Source of truth: BLU-004 §7.1 (colour tokens), §7.2 (chart palette), §7.5 (type scale) and
+ * BLU-006 §3 (layout), §9 (motion), §11 (focus). Light and dark are both SELECTED values,
+ * not an automatic inversion.
+ *
+ * Theme selection (ThemeProvider):
+ * - No `data-theme` attribute → follow the OS (`prefers-color-scheme`).
+ * - `data-theme="light"` / `data-theme="dark"` on <html> → explicit override.
+ *
+ * This file and `src/lib/viz/tokens.ts` are the ONLY places hex literals may appear
+ * (enforced by `scripts/check-hex-colors.mjs`). `tokens.test.ts` checks that the two agree and
+ * that text tokens meet 4.5:1 on their surfaces.
+ */
+@import "tailwindcss";
+
+/* Dark variant: explicit override OR the OS preference when no light override is set. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+/* ── Light theme (BLU-004 §7.1) ─────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --border: rgba(11, 11, 11, 0.1);
+  --primary: #1b64be;
+  --destructive: #dc3c3d;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+
+  /* Chart palette, categorical slots 1–8 in fixed order (BLU-004 §7.2) */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --chart-6: #008a17;
+  --chart-7: #6a4ce2;
+  --chart-8: #ec4647;
+  --chart-deemphasis: #c2c2c2;
+  --chart-sequential-start: #cce3fd;
+  --chart-sequential-end: #0e3d7e;
+
+  /* Status: reserved for state, always paired with an icon and a label (BLU-004 §7.2) */
+  --status-good: #0aac23;
+  --status-warning: #fbb315;
+  --status-serious: #f18a59;
+  --status-critical: #dc3c3d;
+
+  /* Text on filled primary / destructive controls */
+  --primary-foreground: var(--surface);
+
+  /* Layout (BLU-006 §3) */
+  --radius: 0.5rem;
+  --header-height: 3.5rem;
+  --tabbar-height: 4rem;
+}
+
+/* ── Dark theme, selected values (BLU-004 §7.1) ─────────────────────────────────────────── */
+/* Declared twice: once for the explicit override, once for the OS preference. Keep in sync. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page: #0b0b0b;
+  --surface: #191919;
+  --text-primary: #efefef;
+  --text-secondary: #9c9c9c;
+  --border: rgba(255, 255, 255, 0.1);
+  --primary: #338ced;
+  --destructive: #dc3c3d;
+  --grid: #303030;
+  --axis: #474747;
+
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+  --chart-6: #0aac23;
+  --chart-7: #9887ef;
+  --chart-8: #eb6263;
+  --chart-deemphasis: #474747;
+
+  /* #338ced with light text is 3.4:1; dark ink keeps button labels above 4.5:1. */
+  --primary-foreground: var(--page);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --page: #0b0b0b;
+    --surface: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --border: rgba(255, 255, 255, 0.1);
+    --primary: #338ced;
+    --destructive: #dc3c3d;
+    --grid: #303030;
+    --axis: #474747;
+
+    --chart-1: #338ced;
+    --chart-2: #e76624;
+    --chart-3: #00a888;
+    --chart-4: #d28e05;
+    --chart-5: #e24d8b;
+    --chart-6: #0aac23;
+    --chart-7: #9887ef;
+    --chart-8: #eb6263;
+    --chart-deemphasis: #474747;
+
+    --primary-foreground: var(--page);
+  }
+}
+
+/* ── shadcn/ui semantic aliases (derived from the tokens above; no new colours) ─────────── */
+:root {
+  --background: var(--page);
+  --foreground: var(--text-primary);
+  --card: var(--surface);
+  --card-foreground: var(--text-primary);
+  --popover: var(--surface);
+  --popover-foreground: var(--text-primary);
+  --secondary: color-mix(in srgb, var(--text-primary) 6%, var(--surface));
+  --secondary-foreground: var(--text-primary);
+  --muted: color-mix(in srgb, var(--text-primary) 4%, var(--surface));
+  --muted-foreground: var(--text-secondary);
+  --accent: color-mix(in srgb, var(--text-primary) 8%, var(--surface));
+  --accent-foreground: var(--text-primary);
+  /* Input boundaries need 3:1 (WCAG 1.4.11); the 10% hairline border does not reach it. */
+  --input: var(--text-secondary);
+  --ring: var(--primary);
+}
+
+@theme inline {
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-grid: var(--grid);
+  --color-axis: var(--axis);
+  --color-status-good: var(--status-good);
+  --color-status-warning: var(--status-warning);
+  --color-status-serious: var(--status-serious);
+  --color-status-critical: var(--status-critical);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Radius: 8 px cards, 6 px inputs and buttons (BLU-006 §3) */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Type scale (BLU-004 §7.5) */
+  --text-hero: 3rem;
+  --text-hero--line-height: 1.1;
+  --text-hero--font-weight: 700;
+  --text-heading-xl: 1.875rem;
+  --text-heading-xl--line-height: 1.2;
+  --text-heading-xl--font-weight: 700;
+  --text-heading-md: 1.25rem;
+  --text-heading-md--line-height: 1.4;
+  --text-heading-md--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.4;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    /* Focused elements are never hidden behind sticky bars (WCAG 2.4.11, BLU-006 §3). */
+    scroll-padding-top: calc(var(--header-height) + 0.5rem);
+    scroll-padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 0.5rem);
+  }
+
+  body {
+    @apply bg-background font-sans text-body text-foreground antialiased;
+  }
+
+  /* Tabular figures anywhere numbers align vertically (BLU-004 §7.5, BLU-006 §4). */
+  table,
+  .tabular-figures {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/*
+ * Focus ring: 2 px --primary with a 2 px offset, never removed (BLU-006 §11).
+ * Deliberately unlayered so it outranks every utility, including shadcn's `outline-none`.
+ */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Reduced motion disables all non-essential motion (BLU-006 §9). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
