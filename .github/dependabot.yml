@@ -1,0 +1,11 @@
+# GOV-003 §17: dependency updates arrive as reviewed PRs. NuGet and npm entries are added
+# when backend/ and frontend/ exist (end of SPR-001).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope

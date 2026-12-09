@@ -58,10 +58,10 @@ version: 1.1.0
 
 | ID | Task | Category | Dependencies | Deliverable | Status |
 |:---|:-----|:---------|:-------------|:------------|:-------|
-| A-010 | Repo bootstrap: first commit on `main`, `.gitignore`/`.gitattributes`/`.editorconfig`, `LICENSE` (MIT), root `README`, move CODEX into monorepo layout | ARCH-INFRA | Human approval | Initial commit | [ ] Open |
-| A-011 | 👤 Create GitHub repo `headroom` (fallback `headroom-finance`), push, branch protection on `main` (PR + passing checks + 1 review), Dependabot, CodeQL, secret scanning + push protection | ARCH-INFRA | A-010 | Protected public repo | [ ] Open |
-| A-012 | Repo-level CI skeleton: workflow layout, `CODEOWNERS` (SECURITY-CRITICAL paths → Human), PR template with GOV-003 §20 checklist, Conventional Commit check | ARCH-INFRA | A-011 | `.github/` | [ ] Open |
-| A-013 | VER-001 Sprint Audit Checklist (GOV-001…009 + GOV-003 §20 + BLU-006 §14) | ARCH-CODEX | — | `40_VERIFICATION/VER-001` | [ ] Open |
+| A-010 | Repo bootstrap: first commit on `main`, `.gitignore`/`.gitattributes`/`.editorconfig`, `LICENSE` (MIT), root `README`, move CODEX into monorepo layout | ARCH-INFRA | Human approval | Initial commit | [x] Done 2026-12-09 |
+| A-011 | 👤 Create GitHub repo `headroom` (fallback `headroom-finance`), push, branch protection on `main` (PR + passing checks + 1 review), Dependabot, CodeQL, secret scanning + push protection | ARCH-INFRA | A-010 | Protected public repo | [x] Done 2026-12-09 |
+| A-012 | Repo-level CI skeleton: workflow layout, `CODEOWNERS` (SECURITY-CRITICAL paths → Human), PR template with GOV-003 §20 checklist, Conventional Commit check | ARCH-INFRA | A-011 | `.github/` | [x] Done 2026-12-09 |
+| A-013 | VER-001 Sprint Audit Checklist (GOV-001…009 + GOV-003 §20 + BLU-006 §14) | ARCH-CODEX | — | `40_VERIFICATION/VER-001` | [x] Done 2026-12-09 |
 | A-014 | 👤 Plaid: confirm Sandbox keys in the dashboard; Human stores them via `dotnet user-secrets` and GitHub Actions secrets (never in chat/CODEX) | ARCH-INFRA | A-011 | Sandbox credentials available to dev + nightly CI | [ ] Open |
 | A-015 | Review the Impeccable hook script at the pinned version (BLU-006 §13.1 caution 2) and record the verdict | ARCH-AUDIT | F-007 | Review note in SPR-001-ARCH | [ ] Open |
 | A-016 | Runbook RUN-001 Local Development (compose, secrets, ports, Mailpit, gen:api) | ARCH-CODEX | B-002, F-001 | `30_RUNBOOKS/RUN-001` | [ ] Open |

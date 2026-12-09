@@ -1,0 +1,24 @@
+# Enforces Conventional Commits on PR titles (squash merge uses the PR title as the commit message). GOV-003 §19.
+name: pr-title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  conventional-title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check PR title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|test|refactor|perf|docs|build|ci|chore|revert)\((SPR-[0-9]{3}-(BE|FE|ARCH)|[a-z0-9-]+)\)!?: .+'
+          if [[ ! "$TITLE" =~ $pattern ]]; then
+            echo "::error::PR title must follow Conventional Commits, e.g. 'feat(SPR-001-BE): foundation' or 'docs(codex): …'"
+            exit 1
+          fi

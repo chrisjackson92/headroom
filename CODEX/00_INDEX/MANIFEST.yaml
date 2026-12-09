@@ -670,7 +670,17 @@ documents:
   # (empty — add project-specific runbooks as the project grows)
 
   # ── 40_VERIFICATION ────────────────────────────────────────────────────────
-  # (empty — add project-specific verification docs as the project grows)
+  - id: VER-001
+    path: 40_VERIFICATION/VER-001_Sprint_Audit_Checklist.md
+    title: "Sprint Audit Checklist — Headroom"
+    type: reference
+    status: APPROVED
+    tags: [verification, audit, governance, quality]
+    agents: [architect, tester]
+    summary: >
+      The Architect's per-sprint audit: process, contract parity, code quality/security,
+      tests, errors/logging/infra, BLU-006 UX audit, architect-level E2E. PASS/FAIL recording
+      template; contract-stub PRs audited on contract parity only.
 
   # ── 50_DEFECTS ─────────────────────────────────────────────────────────────
   # (empty — add defect reports as the project grows)

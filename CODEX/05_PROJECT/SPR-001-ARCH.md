@@ -56,25 +56,25 @@ version: 1.0.0
 - **Category:** ARCH-INFRA
 - **Dependencies:** Human approval
 - **Deliverable:** Initial commit
-- **Status:** [ ] Not Started
+- **Status:** [x] Done 2026-12-09
 
 ### A-011: 👤 Create GitHub repo `headroom` (fallback `headroom-finance`), push, branch protection on `main` (PR + passing checks + 1 review), Dependabot, CodeQL, secret scanning + push protection
 - **Category:** ARCH-INFRA
 - **Dependencies:** A-010
 - **Deliverable:** Protected public repo
-- **Status:** [ ] Not Started
+- **Status:** [x] Done 2026-12-09
 
 ### A-012: Repo-level CI skeleton: workflow layout, `CODEOWNERS` (SECURITY-CRITICAL paths → Human), PR template with GOV-003 §20 checklist, Conventional Commit check
 - **Category:** ARCH-INFRA
 - **Dependencies:** A-011
 - **Deliverable:** `.github/`
-- **Status:** [ ] Not Started
+- **Status:** [x] Done 2026-12-09
 
 ### A-013: VER-001 Sprint Audit Checklist (GOV-001…009 + GOV-003 §20 + BLU-006 §14)
 - **Category:** ARCH-CODEX
 - **Dependencies:** —
 - **Deliverable:** `40_VERIFICATION/VER-001`
-- **Status:** [ ] Not Started
+- **Status:** [x] Done 2026-12-09
 
 ### A-014: 👤 Plaid: confirm Sandbox keys in the dashboard; Human stores them via `dotnet user-secrets` and GitHub Actions secrets (never in chat/CODEX)
 - **Category:** ARCH-INFRA
@@ -119,10 +119,10 @@ version: 1.0.0
 | Task | Category | Status | Human needed |
 |:-----|:---------|:-------|:-------------|
 | A-008 | ARCH-CODEX | [x] | — |
-| A-010 | ARCH-INFRA | [ ] | — |
-| A-011 | ARCH-INFRA | [ ] | 👤 |
-| A-012 | ARCH-INFRA | [ ] | — |
-| A-013 | ARCH-CODEX | [ ] | — |
+| A-010 | ARCH-INFRA | [x] | — |
+| A-011 | ARCH-INFRA | [x] | 👤 |
+| A-012 | ARCH-INFRA | [x] | — |
+| A-013 | ARCH-CODEX | [x] | — |
 | A-014 | ARCH-INFRA | [ ] | 👤 |
 | A-015 | ARCH-AUDIT | [ ] | — |
 | A-016 | ARCH-CODEX | [ ] | — |

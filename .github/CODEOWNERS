@@ -1,0 +1,15 @@
+# Default owner
+*                                                   @chrisjackson92
+
+# SECURITY-CRITICAL areas (GOV-003 §11): Architect audit AND Human review before merge
+/backend/src/Headroom.Api/Auth/                     @chrisjackson92
+/backend/src/Headroom.Infrastructure/Security/      @chrisjackson92
+/backend/src/Headroom.Infrastructure/Providers/     @chrisjackson92
+/backend/src/Headroom.Infrastructure/Persistence/   @chrisjackson92
+/backend/src/Headroom.Domain/Budgeting/             @chrisjackson92
+
+# Governance and contracts: Human approval required (GOV-007)
+/CODEX/10_GOVERNANCE/                               @chrisjackson92
+/CODEX/20_BLUEPRINTS/                               @chrisjackson92
+/infra/                                             @chrisjackson92
+/.github/                                           @chrisjackson92
