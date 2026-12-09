@@ -1,0 +1,780 @@
+# ============================================================================
+# MANIFEST.yaml — Machine-Readable Document Registry
+# ============================================================================
+#
+# PURPOSE: This is the agent's map. An AI agent given any task can read this
+# single file, filter by tags/status/type/agents field, and locate exactly the
+# docs it needs — no directory crawling required.
+#
+# USAGE (agent):
+#   1. Parse this file
+#   2. Filter documents by relevant tags, type, or agents field
+#   3. Read only the docs that match your task
+#
+# USAGE (human with yq):
+#   yq '.documents[] | select(.tags[] == "testing")' MANIFEST.yaml
+#   yq '.documents[] | select(.status == "APPROVED")' MANIFEST.yaml
+#   yq '.documents[] | select(.agents[] == "coder")' MANIFEST.yaml
+#
+# MAINTENANCE: Update this file whenever a doc is created, moved, or archived.
+#   Run: CODEX/_scripts/manifest-gen.sh (when available) to auto-regenerate.
+# ============================================================================
+
+schema_version: "1.0.0"
+project: "Headroom"
+generated: "2026-12-09"
+
+# ── Area Definitions ──────────────────────────────────────────────────────────
+areas:
+  - number: 5
+    name: PROJECT
+    slug: project
+    description: "Active project state — roadmap, sprints, backlog"
+    category_codes: [PRJ, SPR, BCK]
+
+  - number: 10
+    name: GOVERNANCE
+    slug: governance
+    description: "Standards, protocols, coding rules, architecture decisions"
+    category_codes: [GOV, ADR]
+
+  - number: 20
+    name: BLUEPRINTS
+    slug: blueprints
+    description: "Component specifications, system designs, API contracts"
+    category_codes: [BLU, API]
+
+  - number: 30
+    name: RUNBOOKS
+    slug: runbooks
+    description: "Operational how-to guides, deployment, workflows"
+    category_codes: [RUN, DEP]
+
+  - number: 40
+    name: VERIFICATION
+    slug: verification
+    description: "Test specs, QA standards, validation reports"
+    category_codes: [VER, QA]
+
+  - number: 50
+    name: DEFECTS
+    slug: defects
+    description: "Bug reports, root cause analysis, incident forensics"
+    category_codes: [DEF, RCA]
+
+  - number: 60
+    name: EVOLUTION
+    slug: evolution
+    description: "Feature specs, enhancement proposals, roadmaps"
+    category_codes: [EVO, RFC]
+
+  - number: 70
+    name: RESEARCH
+    slug: research
+    description: "Whitepapers, investigations, POCs, literature reviews"
+    category_codes: [RES, POC]
+
+  - number: 80
+    name: AGENTS
+    slug: agents
+    description: "Agent role definitions — Architect, Developer, Tester templates"
+    category_codes: [AGT]
+
+  - number: 90
+    name: ARCHIVE
+    slug: archive
+    description: "Deprecated and completed docs"
+    category_codes: [ARC]
+
+# ── Document Registry ─────────────────────────────────────────────────────────
+documents:
+
+  # ── 00_INDEX ────────────────────────────────────────────────────────────────
+  - id: IDX-000
+    path: 00_INDEX/README.md
+    title: "Documentation Master Index"
+    type: reference
+    status: APPROVED
+    tags: [index, navigation, entry-point]
+    agents: [all]
+    summary: >
+      Single entry point for all project documentation.
+      Humans browse here. Agents read MANIFEST.yaml.
+
+  - id: IDX-GETTING-STARTED
+    path: 00_INDEX/GETTING_STARTED.md
+    title: "Getting Started — New Project Initialization Guide"
+    type: how-to
+    status: APPROVED
+    tags: [governance, workflow, setup, agentic-development]
+    agents: [architect]
+    summary: >
+      Day 0 playbook for initializing CODEX for a new project. Covers fork/clone,
+      global search-and-replace, filling in PRJ-001, GOV-008 infrastructure
+      governance conversation, blueprint completion, backlog creation, agent boot
+      docs, sprint creation, and MANIFEST update.
+
+  # ── 05_PROJECT ─────────────────────────────────────────────────────────────
+  - id: PRJ-001
+    path: 05_PROJECT/PRJ-001_product_vision_and_features.md
+    title: "Headroom — Product Vision & Feature Roadmap"
+    type: planning
+    status: APPROVED
+    tags: [project-management, roadmap]
+    agents: [all]
+    summary: >
+      Personal finance app: account aggregation, categorization, net worth,
+      goals, Safe-to-Spend budgeting, MoM/YoY charts. Also a resume project
+      (demo mode required). Approved 2026-12-09; one open decision (#10 Plaid Plan A vs. B,
+      pending the Human's Plaid Trial application).
+
+  - id: BCK-001
+    path: 05_PROJECT/BCK-001_Developer_Backlog.md
+    title: "Developer Backlog — Headroom"
+    type: planning
+    status: APPROVED
+    tags: [project-management, backlog]
+    agents: [architect, coder]
+    summary: >
+      v1.1.0 (approved 2026-12-09): 46 backend (B-) + 44 frontend (F-) MVP items in 8 phases,
+      each a BE+FE+ARCH sprint trio. Traces PRJ-001 §3 features → CON-002 groups → items.
+
+  - id: BCK-002
+    path: 05_PROJECT/BCK-002_Architect_Backlog.md
+    title: "Architect Backlog — Headroom"
+    type: planning
+    status: APPROVED
+    tags: [project-management, backlog, audit, deployment]
+    agents: [architect]
+    summary: >
+      v1.1.0 (approved 2026-12-09): A-001..A-062 + recurring items. Repo/GitHub guardrails,
+      VER-001, Azure Bicep + OIDC deploy, per-sprint audits, E2E suites, v0.1.0 after Phase 3,
+      v1.0.0 after Phase 8. 👤 marks steps the Human must perform.
+
+  - id: SPR-001-BE
+    path: 05_PROJECT/SPR-001-BE.md
+    title: "Foundation — Solution, Database, Pipeline, CI"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, workflow, backend]
+    agents: [coder, tester, architect]
+    summary: >
+      PLANNING. Stands up the backend skeleton: solution layout, local environment, the complete
+      BLU-002 schema, reference seed, the HTTP pipeline (errors, headers, rate limits, health),
+      observability, OpenAPI, the jobs host, and CI. 9 tasks (T-001…T-009) for the Backend Developer
+      (AGT-002-BE). Scope-bounded.
+
+  - id: SPR-001-FE
+    path: 05_PROJECT/SPR-001-FE.md
+    title: "Foundation — App Shell, Tokens, API Pipeline, Tooling"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, workflow, frontend]
+    agents: [coder, tester, architect]
+    summary: >
+      PLANNING. Stands up the SPA: strict TypeScript scaffold, tokens and theming, the generated-types
+      API pipeline with CSRF/401 middleware, the full route skeleton and app shell, shared money/date
+      libraries, test harness, Storybook, Impeccable (with cautions), and CI. 8 tasks (T-010…T-017)
+      for the Frontend Developer (AGT-002-FE). Scope-bounded.
+
+  - id: SPR-001-ARCH
+    path: 05_PROJECT/SPR-001-ARCH.md
+    title: "Foundation — Repo, Guardrails, Audit Tooling"
+    type: how-to
+    status: ACTIVE
+    tags: [project-management, sprint, architect, audit]
+    agents: [architect]
+    summary: >
+      ACTIVE. Architect sprint for Phase 1. 11 BCK-002 items (A-008…A-019) covering infrastructure,
+      audits, integration tests, and CODEX upkeep while SPR-001-BE and SPR-001-FE run. Items needing
+      the Human: A-011, A-014.
+
+  - id: SPR-002-BE
+    path: 05_PROJECT/SPR-002-BE.md
+    title: "Identity & Security — Auth, Lockout, MFA, Audit"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, workflow, backend]
+    agents: [coder, tester, architect]
+    summary: >
+      PLANNING. Delivers registration, email confirmation, cookie sessions with CSRF, progressive
+      lockout, TOTP MFA, password reset, full login-attempt auditing, and profile/security routes. 9
+      tasks (T-018…T-026) for the Backend Developer (AGT-002-BE). Scope-bounded.
+
+  - id: SPR-002-FE
+    path: 05_PROJECT/SPR-002-FE.md
+    title: "Identity & Security — Auth Screens, MFA, Settings"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, workflow, frontend]
+    agents: [coder, tester, architect]
+    summary: >
+      PLANNING. Delivers the session model and guards, registration and confirmation, login with MFA,
+      password reset, profile and security settings (MFA enrollment, recovery codes, sessions,
+      security history), idle-timeout UX, and the public landing and privacy pages. 8 tasks
+      (T-027…T-034) for the Frontend Developer (AGT-002-FE). Scope-bounded.
+
+  - id: SPR-002-ARCH
+    path: 05_PROJECT/SPR-002-ARCH.md
+    title: "Identity & Security — Azure Infrastructure, Auth Review"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, architect, audit]
+    agents: [architect]
+    summary: >
+      PLANNING. Architect sprint for Phase 2. 8 BCK-002 items (A-020…A-027) covering infrastructure,
+      audits, integration tests, and CODEX upkeep while SPR-002-BE and SPR-002-FE run. Items needing
+      the Human: A-020.
+
+  - id: SPR-003-BE
+    path: 05_PROJECT/SPR-003-BE.md
+    title: "Connections, Accounts & Net Worth — Plaid Sandbox"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, workflow, backend]
+    agents: [coder, tester, architect]
+    summary: >
+      PLANNING. Links Plaid Sandbox institutions end to end: envelope-encrypted tokens, the provider
+      abstraction, connections API with idempotent exchange, cursor-based sync, verified webhooks,
+      accounts and net worth with daily snapshots, and account deletion. 8 tasks (T-035…T-042) for the
+      Backend Developer (AGT-002-BE). Scope-bounded.
+
+  - id: SPR-003-FE
+    path: 05_PROJECT/SPR-003-FE.md
+    title: "Connections, Accounts & Net Worth — Plaid Link, Chart Kit"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, workflow, frontend]
+    agents: [coder, tester, architect]
+    summary: >
+      PLANNING. Builds the chart kit that every later visualization uses, Plaid Link (link and update
+      mode), the connections settings, sync status, the accounts page with net worth, the net worth
+      history chart, and account deletion. 6 tasks (T-043…T-048) for the Frontend Developer
+      (AGT-002-FE). Scope-bounded.
+
+  - id: SPR-003-ARCH
+    path: 05_PROJECT/SPR-003-ARCH.md
+    title: "Connections — Plaid Integration Checks, First Deploy (v0.1.0)"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, architect, audit]
+    agents: [architect]
+    summary: >
+      PLANNING. Architect sprint for Phase 3. 8 BCK-002 items (A-028…A-035) covering infrastructure,
+      audits, integration tests, and CODEX upkeep while SPR-003-BE and SPR-003-FE run.
+
+  - id: SPR-004-BE
+    path: 05_PROJECT/SPR-004-BE.md
+    title: "Transactions & Categorization"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, workflow, backend]
+    agents: [coder, tester, architect]
+    summary: >
+      PLANNING. Delivers the transactions API with keyset paging, user categories (copied from
+      templates), the categorizer with strict precedence, user rules, transfer matching, and CSV
+      export. 7 tasks (T-049…T-055) for the Backend Developer (AGT-002-BE). Scope-bounded.
+
+  - id: SPR-004-FE
+    path: 05_PROJECT/SPR-004-FE.md
+    title: "Transactions & Categorization"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, workflow, frontend]
+    agents: [coder, tester, architect]
+    summary: >
+      PLANNING. Delivers the transactions experience: category picker, virtualized filterable list,
+      edit with undo and rule creation, bulk categorize, account register, categories and rules
+      settings, and CSV export. 8 tasks (T-056…T-063) for the Frontend Developer (AGT-002-FE). Scope-
+      bounded.
+
+  - id: SPR-004-ARCH
+    path: 05_PROJECT/SPR-004-ARCH.md
+    title: "Transactions — Audits, E2E, Performance Probe"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, architect, audit]
+    agents: [architect]
+    summary: >
+      PLANNING. Architect sprint for Phase 4. 4 BCK-002 items (A-036…A-039) covering infrastructure,
+      audits, integration tests, and CODEX upkeep while SPR-004-BE and SPR-004-FE run.
+
+  - id: SPR-005-BE
+    path: 05_PROJECT/SPR-005-BE.md
+    title: "Recurring, Goals, Sinking Funds & Spending Limits"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, workflow, backend]
+    agents: [coder, tester, architect]
+    summary: >
+      PLANNING. Delivers recurring/income detection (suggest-only), the recurring API with upcoming
+      items, savings goals with contributions, sinking funds, and spending limits with live progress.
+      6 tasks (T-064…T-069) for the Backend Developer (AGT-002-BE). Scope-bounded.
+
+  - id: SPR-005-FE
+    path: 05_PROJECT/SPR-005-FE.md
+    title: "Recurring, Goals, Sinking Funds & Limits"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, workflow, frontend]
+    agents: [coder, tester, architect]
+    summary: >
+      PLANNING. Delivers the recurring page (suggested, confirmed, next 30 days), goals with
+      contributions and projections, sinking funds, and spending limits as meter lists. 4 tasks
+      (T-070…T-073) for the Frontend Developer (AGT-002-FE). Scope-bounded.
+
+  - id: SPR-005-ARCH
+    path: 05_PROJECT/SPR-005-ARCH.md
+    title: "Recurring & Goals — Audits, E2E"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, architect, audit]
+    agents: [architect]
+    summary: >
+      PLANNING. Architect sprint for Phase 5. 3 BCK-002 items (A-040…A-042) covering infrastructure,
+      audits, integration tests, and CODEX upkeep while SPR-005-BE and SPR-005-FE run.
+
+  - id: SPR-006-BE
+    path: 05_PROJECT/SPR-006-BE.md
+    title: "Budget Engine — Safe-to-Spend, Rollover, Lens, Wizard"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, workflow, backend]
+    agents: [coder, tester, architect]
+    summary: >
+      PLANNING. Implements BLU-005: pure Domain engines (Safe-to-Spend, rollover, style sizing,
+      50/30/20 lens), the budget API, the starter wizard, and the `close-months` job with carry-chain
+      recalculation. 5 tasks (T-074…T-078) for the Backend Developer (AGT-002-BE). Scope-bounded.
+
+  - id: SPR-006-FE
+    path: 05_PROJECT/SPR-006-FE.md
+    title: "Budget — Month View, Safe-to-Spend, Starter Wizard"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, workflow, frontend]
+    agents: [coder, tester, architect]
+    summary: >
+      PLANNING. Delivers the budget month page (summary, Safe-to-Spend, lens, lines by group, editing,
+      rollover modes), month navigation with copy-previous and income override, and the five-step
+      starter wizard with style presets. 3 tasks (T-079…T-081) for the Frontend Developer
+      (AGT-002-FE). Scope-bounded.
+
+  - id: SPR-006-ARCH
+    path: 05_PROJECT/SPR-006-ARCH.md
+    title: "Budget Engine — Independent Verification, Audits, E2E"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, architect, audit]
+    agents: [architect]
+    summary: >
+      PLANNING. Architect sprint for Phase 6. 4 BCK-002 items (A-043…A-046) covering infrastructure,
+      audits, integration tests, and CODEX upkeep while SPR-006-BE and SPR-006-FE run.
+
+  - id: SPR-007-BE
+    path: 05_PROJECT/SPR-007-BE.md
+    title: "Demo Mode, Reports & Dashboard"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, workflow, backend]
+    agents: [coder, tester, architect]
+    summary: >
+      PLANNING. Delivers the deterministic 24-month demo profile with one-click demo login and nightly
+      reset, the five server-computed reports, and the single-call dashboard (p95 < 300 ms). 4 tasks
+      (T-082…T-085) for the Backend Developer (AGT-002-BE). Scope-bounded.
+
+  - id: SPR-007-FE
+    path: 05_PROJECT/SPR-007-FE.md
+    title: "Demo, Dashboard & Reports"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, workflow, frontend]
+    agents: [coder, tester, architect]
+    summary: >
+      PLANNING. Delivers one-click demo with the demo banner, the dashboard, the five report tabs with
+      table views, and the visual-regression and Lighthouse gates on the deterministic demo seed. 4
+      tasks (T-086…T-089) for the Frontend Developer (AGT-002-FE). Scope-bounded.
+
+  - id: SPR-007-ARCH
+    path: 05_PROJECT/SPR-007-ARCH.md
+    title: "Demo & Reports — Dataviz Audit, Performance, Storybook Pages"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, architect, audit]
+    agents: [architect]
+    summary: >
+      PLANNING. Architect sprint for Phase 7. 6 BCK-002 items (A-047…A-052) covering infrastructure,
+      audits, integration tests, and CODEX upkeep while SPR-007-BE and SPR-007-FE run.
+
+  - id: SPR-008-BE
+    path: 05_PROJECT/SPR-008-BE.md
+    title: "Admin, Retention, Real Linking & Hardening"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, workflow, backend]
+    agents: [coder, tester, architect]
+    summary: >
+      PLANNING. Adds the admin API and `grant-admin` CLI, retention purge, the Plaid production path
+      for the allowlisted owner (Plan A), and a hardening pass for performance and security. 5 tasks
+      (T-090…T-094) for the Backend Developer (AGT-002-BE). Scope-bounded.
+
+  - id: SPR-008-FE
+    path: 05_PROJECT/SPR-008-FE.md
+    title: "Admin, Real Linking UX & Hardening"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, workflow, frontend]
+    agents: [coder, tester, architect]
+    summary: >
+      PLANNING. Delivers the admin page, the real-linking experience for allowlisted users, and a
+      final accessibility, performance, and UX hardening pass. 3 tasks (T-095…T-097) for the Frontend
+      Developer (AGT-002-FE). Scope-bounded.
+
+  - id: SPR-008-ARCH
+    path: 05_PROJECT/SPR-008-ARCH.md
+    title: "Launch — Security Review, Real Linking, Release v1.0.0"
+    type: how-to
+    status: PLANNING
+    tags: [project-management, sprint, architect, audit]
+    agents: [architect]
+    summary: >
+      PLANNING. Architect sprint for Phase 8. 10 BCK-002 items (A-053…A-062) covering infrastructure,
+      audits, integration tests, and CODEX upkeep while SPR-008-BE and SPR-008-FE run. Items needing
+      the Human: A-053.
+
+  # ── 10_GOVERNANCE ───────────────────────────────────────────────────────────
+  - id: GOV-001
+    path: 10_GOVERNANCE/GOV-001_DocumentationStandard.md
+    title: "Documentation Standard"
+    type: reference
+    status: APPROVED
+    tags: [documentation, standards, naming, frontmatter, templates, governance]
+    agents: [all]
+    summary: >
+      NASA/JPL-grade documentation standard. YAML frontmatter, BLUF-first
+      writing, Indexed Decimal folder structure. Enforces change control
+      (NPR 7150.2D), peer review gates, requirements traceability (DO-178C),
+      and formal retention/archival policies.
+
+  - id: GOV-002
+    path: 10_GOVERNANCE/GOV-002_TestingProtocol.md
+    title: "Testing Protocol"
+    type: reference
+    status: APPROVED
+    tags: [testing, verification, governance, standards, quality]
+    agents: [all]
+    summary: >
+      NASA/JPL-grade testing protocol. 14 test tiers from static analysis to
+      HIL. Bidirectional requirements traceability, assertion density mandates,
+      MC/DC coverage, forensic artifacts, and fail-fast execution order.
+
+  - id: GOV-003
+    path: 10_GOVERNANCE/GOV-003_CodingStandard.md
+    title: "Coding Standard"
+    type: reference
+    status: APPROVED
+    tags: [coding, standards, governance, quality, safety]
+    agents: [all]
+    summary: >
+      v3.0.1 (EVO-001; EVO-002 amended §19 to branch/PR per sprint + contract-stub PR): C#/.NET 10 + React/TS standard. Power of 10 adapted, WCAG 2.2 AA,
+      RFC 9457, ESLint flat config, security (§15), money/time (§16), supply chain (§17),
+      agent guardrails (§18), commits/PRs (§19). Python/C++ sections marked N/A.
+
+  - id: GOV-004
+    path: 10_GOVERNANCE/GOV-004_ErrorHandlingProtocol.md
+    title: "Error Handling Protocol"
+    type: reference
+    status: APPROVED
+    tags: [coding, standards, governance, quality, safety]
+    agents: [all]
+    summary: >
+      NASA/JPL-grade zero-dark-failure error handling. 13-category taxonomy,
+      severity levels with DAL mapping (DO-178C), structured error context,
+      crash artifacts, circuit breakers, correlation IDs, FMEA requirements,
+      and mandatory post-incident review.
+
+  - id: GOV-005
+    path: 10_GOVERNANCE/GOV-005_AgenticDevelopmentLifecycle.md
+    title: "Agentic Development Lifecycle"
+    type: reference
+    status: APPROVED
+    tags: [governance, standards, project-management, workflow]
+    agents: [all]
+    summary: >
+      Project lifecycle for human-Architect + AI-agent teams. Replaces
+      traditional Agile with scope-bounded sprints, emergent work items,
+      one-agent-per-branch, natural checkpoints, and human-in-the-loop
+      merge/deploy.
+
+  - id: GOV-006
+    path: 10_GOVERNANCE/GOV-006_LoggingSpecification.md
+    title: "Logging Specification"
+    type: reference
+    status: APPROVED
+    tags: [coding, standards, governance, quality, safety]
+    agents: [all]
+    summary: >
+      NASA/JPL-grade structured logging for Python, TypeScript, and C++.
+      Trace-first design for agent execution reconstruction. Database and
+      flat-file storage, forensic query patterns, correlation IDs, and
+      retention policies.
+
+  - id: GOV-007
+    path: 10_GOVERNANCE/GOV-007_AgenticProjectManagement.md
+    title: "Agentic Project Management Standard"
+    type: reference
+    status: APPROVED
+    tags: [governance, standards, project-management, workflow, agentic-development]
+    agents: [all]
+    summary: >
+      Defines CODEX as the Markdown OS for project management. Covers the
+      three-tier hierarchy (Human → Architect → Developer/Tester), document
+      taxonomy (PRJ/SPR/BLU/CON/DEF/AGT), sprint lifecycle, discrepancy
+      resolution protocol, and agent reading order.
+
+  - id: GOV-008
+    path: 10_GOVERNANCE/GOV-008_InfrastructureAndOperations.md
+    title: "Infrastructure & Operations Standard — Headroom"
+    type: reference
+    status: APPROVED
+    tags: [governance, standards, infrastructure, deployment, operations]
+    agents: [all]
+    summary: >
+      APPROVED 2026-12-09: monorepo on Azure (Container Apps scale-to-zero, PostgreSQL B1ms, Key Vault, GitHub Actions + Bicep), ~$0-3/mo year 1 then
+      ~$16-19. Cloud-portable; AWS (Lambda + RDS/Neon) and Fly.io+Neon alternatives.
+      v1.2.0: amendments A-1 same-origin SPA, A-2 ACS email, A-3 .NET 10 applied.
+
+  - id: GOV-009
+    path: 10_GOVERNANCE/GOV-009_SafeCommandExecution.md
+    title: "Safe Command Execution"
+    type: reference
+    status: APPROVED
+    tags: [governance, standards, workflow, agentic-development, operations]
+    agents: [all]
+    summary: >
+      Mandatory rules for running shell commands without hanging or deadlocking.
+      Covers: no full repo walks, GIT_TERMINAL_PROMPT=0, WaitMsBeforeAsync
+      reference table, kill-before-retry, and outcome verification over process status.
+
+  # ── 20_BLUEPRINTS ──────────────────────────────────────────────────────────
+  - id: BLU-020
+    path: 20_BLUEPRINTS/BLU-020_CODEX_System_Blueprint.md
+    title: "CODEX System Blueprint"
+    type: explanation
+    status: DRAFT
+    tags: [governance, documentation, codex, standards, architecture, workflow]
+    agents: [all]
+    summary: >
+      Explains how the CODEX documentation engine works — dual-audience design,
+      area architecture, three discovery mechanisms (MANIFEST, TAG_TAXONOMY,
+      README), governance stack, and compliance workflows. Template orientation doc.
+
+  - id: BLU-002
+    path: 20_BLUEPRINTS/BLU-002_Database_Schema.md
+    title: "Database Schema Blueprint — Headroom"
+    type: reference
+    status: APPROVED
+    tags: [architecture, database, schema]
+    agents: [coder]
+    summary: >
+      APPROVED v1.1.0: PostgreSQL/EF Core schema, 21 tables + idempotency_keys (EVO-002) + Identity. UUID v7 PKs,
+      NUMERIC(14,2) money (inflow +, outflow -), TEXT+CHECK enums, user_id query
+      filter isolation, envelope-encrypted provider credentials, duplicate-Item guard,
+      full login-attempt audit with IP, progressive lockout fields.
+
+  - id: BLU-002-SD
+    path: 20_BLUEPRINTS/BLU-002-SD_Seed_Data_Reference.md
+    title: "Seed Data Reference — Headroom"
+    type: reference
+    status: APPROVED
+    tags: [architecture, database, schema]
+    agents: [coder]
+    summary: >
+      APPROVED v1.0.0: 6 budget styles (+Custom), 47 category templates (14 groups/33
+      leaves) with kind+bucket, 39 Plaid PFC mappings, admin role, deterministic
+      24-month demo data profile, verification query.
+
+  - id: BLU-003
+    path: 20_BLUEPRINTS/BLU-003_Backend_Architecture.md
+    title: "Backend Architecture Blueprint — Headroom"
+    type: reference
+    status: APPROVED
+    tags: [architecture, api]
+    agents: [coder, tester]
+    summary: >
+      APPROVED v1.1.0 (§12 dependency allowlist, EVO-002): .NET 10 modular monolith, Clean Architecture (Domain/Application/
+      Infrastructure/Api/Jobs). Pure Domain engines for BLU-005, IAccountProvider +
+      sync pipeline, auth policies, jobs, test strategy (FsCheck, Testcontainers), config.
+
+  - id: BLU-004
+    path: 20_BLUEPRINTS/BLU-004_Frontend_Architecture.md
+    title: "Frontend Architecture Blueprint — Headroom"
+    type: reference
+    status: APPROVED
+    tags: [architecture, api]
+    agents: [coder, tester]
+    summary: >
+      APPROVED v1.1.0 (§11 dependency allowlist, EVO-002): Vite + React 19 + TS strict SPA served same-origin; TanStack Query,
+      openapi-fetch generated types, RHF+Zod, shadcn/Tailwind v4, Recharts with validated
+      CVD-safe palette, fixed chart-form table, table-view a11y, Playwright+axe.
+
+  - id: BLU-005
+    path: 20_BLUEPRINTS/BLU-005_Budgeting_Engine.md
+    title: "Budgeting Engine Blueprint — Category Budgets + Safe-to-Spend + 50/30/20 Lens"
+    type: reference
+    status: APPROVED
+    tags: [architecture, budgeting, domain-logic]
+    agents: [coder, tester]
+    summary: >
+      Domain spec for the budgeting engine: category kinds (income/fixed/flexible/
+      sinking/transfer), need/want/savings buckets, expected income, committed money,
+      Safe-to-Spend formula, rollover modes, 50/30/20 lens with budget-style presets
+      (Relaxed..Aggressive), style-driven starter wizard, edge cases. APPROVED v1.0.1 (EVO-002 nightly carry-chain recalculation).
+
+  - id: BLU-006
+    path: 20_BLUEPRINTS/BLU-006_UI_UX_Standards.md
+    title: "UI/UX Standards Blueprint — Headroom"
+    type: reference
+    status: APPROVED
+    tags: [architecture, frontend, ux, accessibility, design-system, content]
+    agents: [coder, tester, architect]
+    summary: >
+      APPROVED v1.0.0: layout/spacing, money display, voice & glossary, states, GOV.UK
+      forms, nav (Hick), motion, Carbon tables, perf budgets; Impeccable (with cautions),
+      Storybook, Playwright screenshots, Lighthouse CI; Nielsen audit checklist.
+
+  - id: CON-001
+    path: 20_BLUEPRINTS/CON-001_Transport_Contract.md
+    title: "Transport Contract — How the Headroom Frontend and Backend Communicate"
+    type: reference
+    status: APPROVED
+    tags: [architecture, contract, api]
+    agents: [coder, tester]
+    summary: >
+      APPROVED v1.0.0: same-origin SPA+API, Identity HttpOnly SameSite=Strict cookie +
+      antiforgery, TOTP MFA, progressive lockout 15m/30m/1h/24h, per-IP auth rate limits,
+      RFC 9457 errors with codes, security headers/CSP, JSON conventions, keyset paging.
+
+  - id: CON-002
+    path: 20_BLUEPRINTS/CON-002_API_Contract.md
+    title: "API Contract — Headroom Routes and DTOs"
+    type: reference
+    status: APPROVED
+    tags: [architecture, contract, api]
+    agents: [coder, tester]
+    summary: >
+      APPROVED v1.0.0: 90 MVP routes in 14 groups (auth, me/security, connections, accounts/
+      net worth, transactions, categories/rules, recurring, budget+wizard, goals/sinking/
+      limits, reports, dashboard, webhooks, admin, health) with TS-notation DTOs.
+
+  # ── 30_RUNBOOKS ────────────────────────────────────────────────────────────
+  # (empty — add project-specific runbooks as the project grows)
+
+  # ── 40_VERIFICATION ────────────────────────────────────────────────────────
+  # (empty — add project-specific verification docs as the project grows)
+
+  # ── 50_DEFECTS ─────────────────────────────────────────────────────────────
+  # (empty — add defect reports as the project grows)
+
+  # ── 60_EVOLUTION ───────────────────────────────────────────────────────────
+  # (empty — add evolution/feature proposals as the project grows)
+
+  # ── 70_RESEARCH ────────────────────────────────────────────────────────────
+  # (empty — add research papers as the project grows)
+
+  # ── 80_AGENTS ──────────────────────────────────────────────────────────────
+  - id: AGT-001
+    path: 80_AGENTS/AGT-001_Architect_Agent.md
+    title: "Architect Agent — Role Definition"
+    type: reference
+    status: APPROVED
+    tags: [governance, agent-instructions, project-management, agentic-development, workflow]
+    agents: [architect]
+    summary: >
+      Defines the Architect Agent role: owns CODEX, manages Developer and Tester
+      agents, audits code against contracts, resolves discrepancies with Human.
+      Does not write feature code. Includes reading order and primary workflows.
+
+  - id: AGT-002
+    path: 80_AGENTS/AGT-002_Developer_Agent.md
+    title: "Developer Agent — Role Definition"
+    type: reference
+    status: APPROVED
+    tags: [governance, agent-instructions, project-management, agentic-development, coding]
+    agents: [coder]
+    summary: >
+      Defines the Developer Agent role: executes sprint tasks against blueprints
+      and contracts, proposes contract changes via EVO- docs, reports blockers
+      upstream. Technology-stack agnostic.
+
+  - id: AGT-003
+    path: 80_AGENTS/AGT-003_Tester_Agent.md
+    title: "Tester Agent — Role Definition"
+    type: reference
+    status: APPROVED
+    tags: [governance, agent-instructions, project-management, agentic-development, testing, verification]
+    agents: [tester]
+    summary: >
+      Defines the Tester Agent role: independently verifies developer output
+      against contracts, files DEF- defect reports to Architect, issues
+      pass/fail verdicts for sprint closure. No direct communication with Developer.
+
+  - id: AGT-002-BE
+    path: 80_AGENTS/AGT-002-BE_Backend_Developer_Boot.md
+    title: "Backend Developer Agent — Boot Document (Headroom)"
+    type: reference
+    status: APPROVED
+    tags: [agent-instructions, agentic-development, project-specific, backend]
+    agents: [coder]
+    summary: >
+      v1.1.0 (approved 2026-12-09): .NET 10 / EF Core / Postgres env (ports 5080/5432, Mailpit
+      8025), reading order, binding contracts, full DB ownership, test matrix, security/money
+      rules, commit workflow, what not to do.
+
+  - id: AGT-002-FE
+    path: 80_AGENTS/AGT-002-FE_Frontend_Developer_Boot.md
+    title: "Frontend Developer Agent — Boot Document (Headroom)"
+    type: reference
+    status: APPROVED
+    tags: [agent-instructions, agentic-development, project-specific, frontend]
+    agents: [coder]
+    summary: >
+      v1.1.0 (approved 2026-12-09): Vite/React 19/TS strict env (5173, proxy to 5080), generated
+      API types pipeline, no client-side money math, chart/palette rules, Impeccable cautions,
+      test matrix, commit workflow, what not to do.
+
+  - id: RES-001
+    path: 70_RESEARCH/RES-001_Account_Aggregator_Evaluation.md
+    title: "Account Aggregator Evaluation — Plaid vs. SimpleFIN Bridge vs. Teller"
+    type: research
+    status: DRAFT
+    tags: [research, integration, aggregation, cost]
+    agents: [architect, developer]
+    summary: >
+      Plaid Trial (free, 10 Items, no time limit stated) for owner's real accounts;
+      Schwab Trader API (weekly re-auth), Vanguard has no API; Plan B without Plaid prod;
+      Plaid Sandbox for public/demo; SimpleFIN Bridge adapter in V2; Teller rejected
+      (KYB). Provider is per-connection with admin enablement flags.
+
+  - id: EVO-001
+    path: 60_EVOLUTION/EVO-001_GOV-003_Modernization.md
+    title: "GOV-003 Coding Standard — Modernization and Alignment with Headroom Blueprints"
+    type: proposal
+    status: APPROVED
+    tags: [governance, coding, standards, evolution]
+    agents: [architect]
+    summary: >
+      24 proposed changes to GOV-003: fix contradictions with BLU-003/004 (repositories,
+      AutoMapper, green/red), modernize (RFC 9457, WCAG 2.2, ESLint flat, TimeProvider),
+      add security/money-time/supply-chain/agent-guardrail rules, relax noisy rules.
+
+  - id: EVO-002
+    path: 60_EVOLUTION/EVO-002_Sprint_Planning_Gaps.md
+    title: "Gaps Found During Sprint Planning — Idempotency Table, Dependency Allowlist, Branch/PR Rule, Carry Recalculation"
+    type: proposal
+    status: APPROVED
+    tags: [evolution, schema, dependencies, governance, budgeting]
+    agents: [architect]
+    summary: >
+      APPROVED + applied 2026-12-09: idempotency_keys table (BLU-002), explicit package
+      allowlist incl. 7 small new deps (BLU-003/004), branch-per-sprint + contract-stub PR
+      (GOV-003 §19), nightly carry-chain recalculation for closed months (BLU-005 §3).

@@ -1,0 +1,204 @@
+---
+id: SPR-003-BE
+title: "Connections, Accounts & Net Worth — Plaid Sandbox"
+type: how-to
+status: PLANNING
+owner: architect
+agents: [coder, tester]
+tags: [project-management, sprint, workflow, backend]
+related: [BCK-001, AGT-002-BE, CON-001, CON-002, BLU-002, BLU-003, RES-001, GOV-008]
+created: 2026-12-09
+updated: 2026-12-09
+version: 1.0.0
+---
+
+> **BLUF:** Sprint SPR-003-BE links Plaid Sandbox institutions end to end: envelope-encrypted tokens, the provider abstraction, connections API with idempotent exchange, cursor-based sync, verified webhooks, accounts and net worth with daily snapshots, and account deletion. 8 tasks (T-035…T-042) for the Backend Developer (AGT-002-BE). Scope-bounded. **Governance compliance is mandatory from task one.**
+
+# Sprint SPR-003-BE: Connections, Accounts & Net Worth — Plaid Sandbox
+
+**Phase:** 3 — Connections, Accounts & Net Worth
+**Target:** Scope-bounded (AI-agent pace)
+**Agent(s):** Backend Developer (AGT-002-BE)
+**Dependencies:** SPR-002-BE CLOSED; Plaid Sandbox keys available (A-014)
+**Contracts:** CON-001 §8 (idempotency) · CON-002 §2 (`DELETE /me`), §3, §4, §12
+**Sprint branch:** `feature/SPR-003-BE-connections`
+
+---
+
+## ⚠️ Mandatory Compliance — Every Task
+
+> All tasks in this sprint MUST incorporate these governance standards. They are not optional and not deferred.
+
+| Governance Doc | Sprint Requirement |
+|:---------------|:-------------------|
+| **GOV-001** | XML doc comments on all public types/members; `backend/README.md` updated for any new setup step |
+| **GOV-002** | AGT-002-BE §7 test matrix for every new file; coverage gates Domain ≥ 95% line+branch, overall ≥ 80%; cross-user 404 test per new route |
+| **GOV-003** | v3.0.0 §9 (C#) + §15–§19; PR completes the §20 checklist; Mapperly only; `TimeProvider` only. **Sprint focus:** **SECURITY-CRITICAL sprint**: crypto, provider, webhooks, deletion reviewed by Architect + Human (A-030). Provider tokens never logged or returned |
+| **GOV-004** | All errors as RFC 9457 via the global handler with CON-001 §3.2 / CON-002 codes; no try/catch in controllers |
+| **GOV-005** | Branch `feature/SPR-003-BE-connections`. Commits `feat(SPR-003-BE): T-XXX …`. One PR per sprint + early contract-stub PR (EVO-002 item 3) |
+| **GOV-006** | Serilog structured templates with `TraceId`/`UserId` (GUID); never secrets, tokens, passwords, or full account numbers |
+| **GOV-007** | Tick tasks here as they finish; blockers → `DEF-` + Blockers table; contract gaps → `EVO-` |
+| **GOV-008** | Secrets only via user-secrets (dev) / Key Vault (prod); jobs are CLI commands, never in-process timers. **Sprint focus:** Plaid **Sandbox only**. Production keys don't exist yet; `realLinking` path is built but disabled until SPR-008 |
+| **GOV-009** | Safe command execution: timeouts, no interactive prompts, `GIT_TERMINAL_PROMPT=0` |
+
+**Acceptance gate:** No task is considered complete unless ALL applicable governance requirements are met.
+
+---
+
+## Backend Developer Tasks
+
+### T-035: Contract stubs: connections, accounts, webhooks, delete account
+- **Backlog:** CON-002 §2–§4, §12
+- **Branch:** `feature/SPR-003-BE-connections`
+- **Dependencies:** SPR-002-BE
+- **Contracts:** CON-002 §2, §3, §4, §12
+- **Blueprints:** —
+- **Deliverable:**
+  - DTOs + 501 controllers for this sprint's routes; regenerated `openapi.json`
+  - Merged as an early **contract-stub PR** after Architect parity check (EVO-002 item 3) so the paired FE sprint can run `gen:api` on day one
+- **Acceptance criteria:**
+  - Architect parity check against CON-002
+- **Status:** [ ] Not Started
+
+### T-036: Envelope encryption
+- **Backlog:** B-018
+- **Branch:** `feature/SPR-003-BE-connections`
+- **Dependencies:** SPR-002-BE
+- **Contracts:** —
+- **Blueprints:** BLU-003 §5; GOV-008 §9
+- **Deliverable:**
+  - `EnvelopeEncryptor`: AES-256-GCM per record with a random data key; data key wrapped by `IKeyWrapper`
+  - `LocalDevKeyWrapper` (user-secrets KEK) and `KeyVaultKeyWrapper` (Managed Identity); `key_version` stored for rotation
+- **Acceptance criteria:**
+  - FsCheck round-trip property; tampered ciphertext, nonce, or wrapped key → failure
+  - Log-capture test: plaintext token never appears in any log output
+- **Status:** [ ] Not Started
+
+### T-037: Provider abstraction + Plaid Sandbox adapter
+- **Backlog:** B-019
+- **Branch:** `feature/SPR-003-BE-connections`
+- **Dependencies:** T-036
+- **Contracts:** CON-002 §3
+- **Blueprints:** BLU-003 §5; RES-001
+- **Deliverable:**
+  - `IAccountProvider` (CreateLinkSession, CompleteLink, Sync, GetHoldings, Revoke) + `FakeAccountProvider` for tests
+  - `PlaidProvider` via `Going.Plaid` with resilience pipeline; **amount sign flip** in `PlaidMapper` (inflow +, outflow −)
+  - Duplicate-Item guard per BLU-002 unique indexes → `409 duplicate_connection`
+- **Acceptance criteria:**
+  - Mapper unit tests prove the sign flip for debits, credits, refunds, and credit-card payments
+  - Optional nightly live Sandbox round trip (link → sync → remove) runs with CI secrets
+- **Status:** [ ] Not Started
+
+### T-038: Connections API
+- **Backlog:** B-020
+- **Branch:** `feature/SPR-003-BE-connections`
+- **Dependencies:** T-037
+- **Contracts:** CON-001 §8; CON-002 §3
+- **Blueprints:** BLU-003 §5; EVO-002 item 1
+- **Deliverable:**
+  - List, `link-token` (`realLinking` + MFA required for `production`), `exchange` with `Idempotency-Key` (`idempotency_keys`), `sync` (6/h/user), `reconnected`, `DELETE` (`keepHistory` | `deleteData`, revokes at provider)
+- **Acceptance criteria:**
+  - Replay with the same key → original 201 body; same key + different body → 422; concurrent replay → 409
+  - Non-allowlisted user requesting `production` → 403 Problem
+- **Status:** [ ] Not Started
+
+### T-039: Sync pipeline
+- **Backlog:** B-021
+- **Branch:** `feature/SPR-003-BE-connections`
+- **Dependencies:** T-038
+- **Contracts:** CON-002 §3
+- **Blueprints:** BLU-003 §5
+- **Deliverable:**
+  - Per-connection advisory lock; Plaid `/transactions/sync` cursor loop (added / modified / removed); pending→posted linking
+  - Account and balance upsert; `ITEM_LOGIN_REQUIRED` → `reauth_required`; cursor persisted only after commit
+  - Post-sync hook interface for categorization (no-op until SPR-004)
+- **Acceptance criteria:**
+  - Replaying the same page twice → no duplicate rows (idempotency)
+  - Removed transactions are deleted; pending replaced by posted without double counting
+  - A `user`-categorized transaction is never overwritten by sync
+- **Status:** [ ] Not Started
+
+### T-040: Plaid webhooks
+- **Backlog:** B-022
+- **Branch:** `feature/SPR-003-BE-connections`
+- **Dependencies:** T-039
+- **Contracts:** CON-002 §12
+- **Blueprints:** BLU-003 §5
+- **Deliverable:**
+  - `POST /api/webhooks/plaid`: `Plaid-Verification` JWT (ES256, key cache, `iat` freshness, body SHA-256) verified; antiforgery exempt
+  - `webhook_events` dedupe; async idempotent processing per BLU-003 §5
+- **Acceptance criteria:**
+  - Invalid/stale/forged JWT → 401 and nothing stored
+  - Duplicate delivery processed once
+- **Status:** [ ] Not Started
+
+### T-041: Accounts, net worth, sync + snapshot jobs
+- **Backlog:** B-023
+- **Branch:** `feature/SPR-003-BE-connections`
+- **Dependencies:** T-039
+- **Contracts:** CON-002 §4
+- **Blueprints:** BLU-003 §8; PRJ-001 §5.4
+- **Deliverable:**
+  - `GET/PATCH /accounts`, `GET /net-worth`, `GET /net-worth/history` (day/week/month, ≤ 5 y)
+  - Jobs `sync-connections` (active, > 6 h since last sync) and `snapshot-balances` (one row per account per user-local date, upsert)
+- **Acceptance criteria:**
+  - Liabilities subtract; `includeInNetWorth=false` excluded; hidden accounts excluded from list unless requested
+  - Both jobs idempotent (run twice → same state)
+- **Status:** [ ] Not Started
+
+### T-042: Account deletion
+- **Backlog:** B-024
+- **Branch:** `feature/SPR-003-BE-connections`
+- **Dependencies:** T-038
+- **Contracts:** CON-002 §2 `DELETE /me`
+- **Blueprints:** BLU-002 cascades
+- **Deliverable:**
+  - `DELETE /me` (`notDemo`): password (+ MFA code if enabled), revoke all provider connections, cascade delete, end session, audit (retained per policy)
+- **Acceptance criteria:**
+  - After deletion, no user-owned row remains (test over every user-owned table)
+  - Provider revoke failure is logged and does not block deletion (token still destroyed)
+- **Status:** [ ] Not Started
+
+---
+
+## Sprint Checklist
+
+| Task | Agent | Status | Branch | Audited |
+|:-----|:------|:-------|:-------|:--------|
+| T-035 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+| T-036 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+| T-037 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+| T-038 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+| T-039 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+| T-040 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+| T-041 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+| T-042 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+
+---
+
+## Blockers
+
+| # | Blocker | Filed by | DEF/EVO ID | Status |
+|:--|:--------|:---------|:-----------|:-------|
+| 1 | EVO-002 approval (idempotency table, allowlist, PR rule, carry recalculation) | Architect | EVO-002 | Resolved 2026-12-09 |
+
+---
+
+## Sprint Completion Criteria
+
+- [ ] All tasks pass acceptance criteria
+- [ ] All GOV compliance checks pass (Architect audit)
+- [ ] All checks pass: `dotnet build backend/Headroom.sln -warnaserror && dotnet test backend/Headroom.sln && dotnet format backend/Headroom.sln --verify-no-changes`
+- [ ] CI green on the sprint PR
+- [ ] `backend/openapi.json` regenerated and matches CON-002 for this sprint's routes
+- [ ] Architect audit complete (VER-001 checklist)
+- [ ] No open `DEF-` reports against this sprint
+
+---
+
+## Audit Notes (Architect)
+
+[Architect fills this in during audit.]
+
+**Verdict:** PASS / FAIL
+**Deploy approved:** YES / NO

@@ -1,0 +1,226 @@
+---
+id: SPR-002-BE
+title: "Identity & Security — Auth, Lockout, MFA, Audit"
+type: how-to
+status: PLANNING
+owner: architect
+agents: [coder, tester]
+tags: [project-management, sprint, workflow, backend]
+related: [BCK-001, AGT-002-BE, CON-001, CON-002, BLU-002, BLU-003]
+created: 2026-12-09
+updated: 2026-12-09
+version: 1.0.0
+---
+
+> **BLUF:** Sprint SPR-002-BE delivers registration, email confirmation, cookie sessions with CSRF, progressive lockout, TOTP MFA, password reset, full login-attempt auditing, and profile/security routes. 9 tasks (T-018…T-026) for the Backend Developer (AGT-002-BE). Scope-bounded. **Governance compliance is mandatory from task one.**
+
+# Sprint SPR-002-BE: Identity & Security — Auth, Lockout, MFA, Audit
+
+**Phase:** 2 — Identity & Security
+**Target:** Scope-bounded (AI-agent pace)
+**Agent(s):** Backend Developer (AGT-002-BE)
+**Dependencies:** SPR-001-BE CLOSED
+**Contracts:** CON-001 §2, §3, §6 · CON-002 §1 (except `demo`), §2 (except `DELETE /me`)
+**Sprint branch:** `feature/SPR-002-BE-identity`
+
+---
+
+## ⚠️ Mandatory Compliance — Every Task
+
+> All tasks in this sprint MUST incorporate these governance standards. They are not optional and not deferred.
+
+| Governance Doc | Sprint Requirement |
+|:---------------|:-------------------|
+| **GOV-001** | XML doc comments on all public types/members; `backend/README.md` updated for any new setup step |
+| **GOV-002** | AGT-002-BE §7 test matrix for every new file; coverage gates Domain ≥ 95% line+branch, overall ≥ 80%; cross-user 404 test per new route |
+| **GOV-003** | v3.0.0 §9 (C#) + §15–§19; PR completes the §20 checklist; Mapperly only; `TimeProvider` only. **Sprint focus:** **SECURITY-CRITICAL sprint** (GOV-003 §15): every auth file is reviewed by Architect + Human (A-024) before merge |
+| **GOV-004** | All errors as RFC 9457 via the global handler with CON-001 §3.2 / CON-002 codes; no try/catch in controllers |
+| **GOV-005** | Branch `feature/SPR-002-BE-identity`. Commits `feat(SPR-002-BE): T-XXX …`. One PR per sprint + early contract-stub PR (EVO-002 item 3) |
+| **GOV-006** | Serilog structured templates with `TraceId`/`UserId` (GUID); never secrets, tokens, passwords, or full account numbers. **Sprint focus:** Every auth attempt → `audit_events` (CON-001 §2.6); application logs carry user GUID only, never email/password/tokens |
+| **GOV-007** | Tick tasks here as they finish; blockers → `DEF-` + Blockers table; contract gaps → `EVO-` |
+| **GOV-008** | Secrets only via user-secrets (dev) / Key Vault (prod); jobs are CLI commands, never in-process timers |
+| **GOV-009** | Safe command execution: timeouts, no interactive prompts, `GIT_TERMINAL_PROMPT=0` |
+
+**Acceptance gate:** No task is considered complete unless ALL applicable governance requirements are met.
+
+---
+
+## Backend Developer Tasks
+
+### T-018: Contract stubs: auth + profile/security
+- **Backlog:** CON-002 §1–§2
+- **Branch:** `feature/SPR-002-BE-identity`
+- **Dependencies:** SPR-001-BE
+- **Contracts:** CON-002 §1, §2
+- **Blueprints:** BLU-003 §4.1
+- **Deliverable:**
+  - Request/response records and controllers for every §1/§2 route in this sprint, returning 501 Problem
+  - Regenerated `openapi.json`
+  - Merged as an early **contract-stub PR** after Architect parity check (EVO-002 item 3) so the paired FE sprint can run `gen:api` on day one
+- **Acceptance criteria:**
+  - Architect parity check: route, method, auth policy, DTO fields, and status codes match CON-002 exactly
+- **Status:** [ ] Not Started
+
+### T-019: Identity foundation
+- **Backlog:** B-010
+- **Branch:** `feature/SPR-002-BE-identity`
+- **Dependencies:** Stub PR
+- **Contracts:** CON-001 §2.1, §2.2
+- **Blueprints:** BLU-003 §7
+- **Deliverable:**
+  - Identity on the BLU-002 `users` table (UUID v7) with Data Protection keys persisted in `data_protection_keys`
+  - Cookie `__Host-hr_session`: HttpOnly, Secure, SameSite=Strict, 30-min sliding idle, 12-h absolute; 401/403 JSON, never redirects
+  - Antiforgery: `GET /api/auth/csrf` issues `XSRF-TOKEN`; `X-XSRF-TOKEN` required on all unsafe methods (webhooks exempt)
+  - `ICurrentUser`; policies `user`, `notDemo`, `realLinking`, `admin`
+- **Acceptance criteria:**
+  - Absolute timeout enforced even with continuous activity (FakeTimeProvider)
+  - Unsafe request without/with wrong CSRF token → 400/403 Problem per CON-001 §2.2
+  - Cookie attributes asserted in an HTTP test
+- **Status:** [ ] Not Started
+
+### T-020: Email sender
+- **Backlog:** B-011
+- **Branch:** `feature/SPR-002-BE-identity`
+- **Dependencies:** T-002
+- **Contracts:** CON-001 §2.4, §2.5
+- **Blueprints:** BLU-003 §10; GOV-008 A-2
+- **Deliverable:**
+  - `IEmailSender`; `SmtpEmailSender` (MailKit → Mailpit) and `AcsEmailSender` selected by `Email:Provider`
+  - Templates (HTML + text): confirm email, password reset, lockout notice; links built from `App:PublicBaseUrl`
+- **Acceptance criteria:**
+  - Integration test sends through a Mailpit container and asserts the received message
+  - Templates never include anything besides the single-use token link
+- **Status:** [ ] Not Started
+
+### T-021: Registration and email confirmation
+- **Backlog:** B-012
+- **Branch:** `feature/SPR-002-BE-identity`
+- **Dependencies:** T-019, T-020
+- **Contracts:** CON-001 §2.5; CON-002 §1
+- **Blueprints:** BLU-003 §7
+- **Deliverable:**
+  - `register` (202 always; no account enumeration), `confirm-email`, `resend-confirmation`
+  - Password policy per CON-001 §2.5 + HIBP k-anonymity check (resilient client; behavior on HIBP outage per CON-001)
+  - On confirmation: user's category set is **not** created yet (SPR-004 T-050)
+- **Acceptance criteria:**
+  - Registering an existing email returns the identical 202 response shape and timing class
+  - Breached password → 422 with field error; HIBP request sends only the 5-char hash prefix (test)
+- **Status:** [ ] Not Started
+
+### T-022: Login, logout, me, progressive lockout
+- **Backlog:** B-013
+- **Branch:** `feature/SPR-002-BE-identity`
+- **Dependencies:** T-019, T-020
+- **Contracts:** CON-001 §2.3, §2.4, §6; CON-002 §1
+- **Blueprints:** BLU-003 §7
+- **Deliverable:**
+  - `login` (incl. 2FA-pending result), `logout`, `GET /auth/me`
+  - Progressive lockout: 5 failures → 15 min, then 30 min, 1 h, 24 h (`lockout_count`, `last_lockout_at`, decay per CON-001 §2.4) + lockout email
+  - `403 email_unconfirmed`; generic `401 invalid_credentials`; per-IP 10/min limiter
+- **Acceptance criteria:**
+  - **Lockout progression 15/30/60/1440 min** proven with FakeTimeProvider
+  - Unknown email and wrong password produce indistinguishable responses
+  - 11th request/min from one IP → 429
+- **Status:** [ ] Not Started
+
+### T-023: Password reset
+- **Backlog:** B-014
+- **Branch:** `feature/SPR-002-BE-identity`
+- **Dependencies:** T-020, T-022
+- **Contracts:** CON-001 §2.5; CON-002 §1
+- **Blueprints:** —
+- **Deliverable:**
+  - `forgot-password` (202 always) and `reset-password`; reset **clears lockout**; security stamp rotated (other sessions end)
+- **Acceptance criteria:**
+  - Token single-use and time-limited; reused/expired → `400 invalid_token`
+  - Locked-out user can reset and then sign in immediately
+- **Status:** [ ] Not Started
+
+### T-024: TOTP MFA
+- **Backlog:** B-015
+- **Branch:** `feature/SPR-002-BE-identity`
+- **Dependencies:** T-022
+- **Contracts:** CON-001 §2.3; CON-002 §1 `login/mfa`, §2 `mfa/*`
+- **Blueprints:** BLU-003 §7
+- **Deliverable:**
+  - `mfa` status, `setup` (shared key + `otpauth://` URI), `enable` (returns recovery codes once), `disable`, `recovery-codes`
+  - `POST /auth/login/mfa` with code **or** recovery code (exactly one)
+  - `disable` → `409 conflict` when production connections exist
+- **Acceptance criteria:**
+  - Recovery codes stored hashed and single-use
+  - MFA failures count toward lockout
+  - Demo user receives 403 on all `notDemo` MFA routes
+- **Status:** [ ] Not Started
+
+### T-025: Security audit trail
+- **Backlog:** B-016
+- **Branch:** `feature/SPR-002-BE-identity`
+- **Dependencies:** T-022
+- **Contracts:** CON-001 §2.6; CON-002 §2 `security-events`
+- **Blueprints:** BLU-002 `audit_events`
+- **Deliverable:**
+  - Audit every login attempt (success, failure + reason, locked, MFA), registration, confirmation, reset, MFA change, password change, revoke-all
+  - Raw client IP from trusted ForwardedHeaders only; `attempted_email` on failures; UA truncated
+  - `GET /api/me/security-events` (keyset paging, own events only)
+- **Acceptance criteria:**
+  - Each auth flow test asserts the exact audit row written
+  - A user never sees another user's events (404/empty per contract)
+- **Status:** [ ] Not Started
+
+### T-026: Profile and sessions
+- **Backlog:** B-017
+- **Branch:** `feature/SPR-002-BE-identity`
+- **Dependencies:** T-019
+- **Contracts:** CON-002 §2
+- **Blueprints:** —
+- **Deliverable:**
+  - `PATCH /me` (display name; IANA time zone validated), `change-password` (revokes other sessions), `sessions/revoke-all`
+- **Acceptance criteria:**
+  - Invalid time zone → 422 field error
+  - After change-password, a second session's cookie is rejected
+- **Status:** [ ] Not Started
+
+---
+
+## Sprint Checklist
+
+| Task | Agent | Status | Branch | Audited |
+|:-----|:------|:-------|:-------|:--------|
+| T-018 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |
+| T-019 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |
+| T-020 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |
+| T-021 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |
+| T-022 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |
+| T-023 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |
+| T-024 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |
+| T-025 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |
+| T-026 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |
+
+---
+
+## Blockers
+
+| # | Blocker | Filed by | DEF/EVO ID | Status |
+|:--|:--------|:---------|:-----------|:-------|
+| 1 | EVO-002 approval (idempotency table, allowlist, PR rule, carry recalculation) | Architect | EVO-002 | Resolved 2026-12-09 |
+
+---
+
+## Sprint Completion Criteria
+
+- [ ] All tasks pass acceptance criteria
+- [ ] All GOV compliance checks pass (Architect audit)
+- [ ] All checks pass: `dotnet build backend/Headroom.sln -warnaserror && dotnet test backend/Headroom.sln && dotnet format backend/Headroom.sln --verify-no-changes`
+- [ ] CI green on the sprint PR
+- [ ] `backend/openapi.json` regenerated and matches CON-002 for this sprint's routes
+- [ ] Architect audit complete (VER-001 checklist)
+- [ ] No open `DEF-` reports against this sprint
+
+---
+
+## Audit Notes (Architect)
+
+[Architect fills this in during audit.]
+
+**Verdict:** PASS / FAIL
+**Deploy approved:** YES / NO

@@ -1,0 +1,154 @@
+---
+id: SPR-001-ARCH
+title: "Foundation — Repo, Guardrails, Audit Tooling"
+type: how-to
+status: ACTIVE
+owner: architect
+agents: [architect]
+tags: [project-management, sprint, architect, audit]
+related: [BCK-002, SPR-001-BE, SPR-001-FE, GOV-007, GOV-008]
+created: 2026-12-09
+updated: 2026-12-09
+version: 1.0.0
+---
+
+> **BLUF:** Architect sprint for Phase 1. 11 BCK-002 items (A-008…A-019) covering infrastructure, audits, integration tests, and CODEX upkeep while SPR-001-BE and SPR-001-FE run. Items needing the Human: A-011, A-014.
+
+# Sprint SPR-001-ARCH: Foundation — Repo, Guardrails, Audit Tooling
+
+**Phase:** 1
+**Target:** Runs alongside SPR-001-BE / SPR-001-FE
+**Agent(s):** Architect (AGT-001); Human for 👤 items
+**Dependencies:** Human approval of the Day-0 plan (BCK-001/002, AGT-002-*, SPR-*, EVO-002)
+**Contracts:** All (audit scope)
+
+---
+
+## ⚠️ Mandatory Compliance — Every Task
+
+> All tasks in this sprint MUST incorporate these governance standards. They are not optional and not deferred.
+
+| Governance Doc | Sprint Requirement |
+|:---------------|:-------------------|
+| **GOV-001** | Every new CODEX doc has frontmatter + BLUF and is registered in MANIFEST.yaml the same session |
+| **GOV-002** | Architect-level tests per GOV-007 §9.5: contract compliance, E2E, performance |
+| **GOV-003** | Audits apply GOV-003 §20 + VER-001; SECURITY-CRITICAL reviews co-signed by the Human |
+| **GOV-004** | Audit failures become `DEF-` docs with severity per GOV-004 |
+| **GOV-005** | Architect merges only after audit PASS + Human approval; tags only with Human approval |
+| **GOV-006** | Production logs/alerts reviewed after each deploy |
+| **GOV-007** | BCK-002 and sprint statuses kept current; MANIFEST never stale |
+| **GOV-008** | Infra as code (Bicep) only; OIDC to Azure, no long-lived cloud secrets; cost alerts active |
+| **GOV-009** | Safe command execution for all infra/CLI work |
+
+**Acceptance gate:** No task is considered complete unless ALL applicable governance requirements are met.
+
+---
+
+## Architect Tasks
+
+### A-008: Apply EVO-002 on approval
+- **Category:** ARCH-CODEX
+- **Dependencies:** Human approves EVO-002
+- **Deliverable:** BLU-002 v1.1.0, BLU-003/004 v1.1.0, GOV-003 v3.0.1, BLU-005 v1.0.1
+- **Status:** [x] Done 2026-12-09
+
+### A-010: Repo bootstrap: first commit on `main`, `.gitignore`/`.gitattributes`/`.editorconfig`, `LICENSE` (MIT), root `README`, move CODEX into monorepo layout
+- **Category:** ARCH-INFRA
+- **Dependencies:** Human approval
+- **Deliverable:** Initial commit
+- **Status:** [ ] Not Started
+
+### A-011: 👤 Create GitHub repo `headroom` (fallback `headroom-finance`), push, branch protection on `main` (PR + passing checks + 1 review), Dependabot, CodeQL, secret scanning + push protection
+- **Category:** ARCH-INFRA
+- **Dependencies:** A-010
+- **Deliverable:** Protected public repo
+- **Status:** [ ] Not Started
+
+### A-012: Repo-level CI skeleton: workflow layout, `CODEOWNERS` (SECURITY-CRITICAL paths → Human), PR template with GOV-003 §20 checklist, Conventional Commit check
+- **Category:** ARCH-INFRA
+- **Dependencies:** A-011
+- **Deliverable:** `.github/`
+- **Status:** [ ] Not Started
+
+### A-013: VER-001 Sprint Audit Checklist (GOV-001…009 + GOV-003 §20 + BLU-006 §14)
+- **Category:** ARCH-CODEX
+- **Dependencies:** —
+- **Deliverable:** `40_VERIFICATION/VER-001`
+- **Status:** [ ] Not Started
+
+### A-014: 👤 Plaid: confirm Sandbox keys in the dashboard; Human stores them via `dotnet user-secrets` and GitHub Actions secrets (never in chat/CODEX)
+- **Category:** ARCH-INFRA
+- **Dependencies:** A-011
+- **Deliverable:** Sandbox credentials available to dev + nightly CI
+- **Status:** [ ] Not Started
+
+### A-015: Review the Impeccable hook script at the pinned version (BLU-006 §13.1 caution 2) and record the verdict
+- **Category:** ARCH-AUDIT
+- **Dependencies:** F-007
+- **Deliverable:** Review note in SPR-001-ARCH
+- **Status:** [ ] Not Started
+
+### A-016: Runbook RUN-001 Local Development (compose, secrets, ports, Mailpit, gen:api)
+- **Category:** ARCH-CODEX
+- **Dependencies:** B-002, F-001
+- **Deliverable:** `30_RUNBOOKS/RUN-001`
+- **Status:** [ ] Not Started
+
+### A-017: SPR-001-BE audit
+- **Category:** ARCH-AUDIT
+- **Dependencies:** SPR-001-BE REVIEW
+- **Deliverable:** Verdict
+- **Status:** [ ] Not Started
+
+### A-018: SPR-001-FE audit (incl. BLU-006 §14 baseline)
+- **Category:** ARCH-AUDIT
+- **Dependencies:** SPR-001-FE REVIEW
+- **Deliverable:** Verdict
+- **Status:** [ ] Not Started
+
+### A-019: Integration: SPA served by API container from one Docker image; Vite proxy; health endpoints
+- **Category:** ARCH-INTEG
+- **Dependencies:** A-017, A-018
+- **Deliverable:** Pass/fail report
+- **Status:** [ ] Not Started
+
+---
+
+## Sprint Checklist
+
+| Task | Category | Status | Human needed |
+|:-----|:---------|:-------|:-------------|
+| A-008 | ARCH-CODEX | [x] | — |
+| A-010 | ARCH-INFRA | [ ] | — |
+| A-011 | ARCH-INFRA | [ ] | 👤 |
+| A-012 | ARCH-INFRA | [ ] | — |
+| A-013 | ARCH-CODEX | [ ] | — |
+| A-014 | ARCH-INFRA | [ ] | 👤 |
+| A-015 | ARCH-AUDIT | [ ] | — |
+| A-016 | ARCH-CODEX | [ ] | — |
+| A-017 | ARCH-AUDIT | [ ] | — |
+| A-018 | ARCH-AUDIT | [ ] | — |
+| A-019 | ARCH-INTEG | [ ] | — |
+
+---
+
+## Blockers
+
+| # | Blocker | Filed by | DEF/EVO ID | Status |
+|:--|:--------|:---------|:-----------|:-------|
+| — | None | — | — | — |
+
+---
+
+## Sprint Completion Criteria
+
+- [ ] SPR-001-BE and SPR-001-FE audited with verdicts recorded in their Audit Notes
+- [ ] Integration/E2E deliverables for this phase green
+- [ ] BCK-002 statuses and MANIFEST.yaml updated
+- [ ] Phase summary reported to the Human
+
+---
+
+## Audit Notes (Architect)
+
+[Phase summary, decisions, and follow-ups.]

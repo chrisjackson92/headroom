@@ -1,0 +1,43 @@
+# ── Secrets (never commit) ───────────────────────────────
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+secrets.json
+appsettings.*.local.json
+
+# ── Local reference material (third-party screenshots; not for a public repo)
+ReferenceDocuments/
+
+# ── .NET ─────────────────────────────────────────────────
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+coverage/
+*.coverage
+backend/src/Headroom.Api/wwwroot/
+
+# ── Node / frontend ──────────────────────────────────────
+node_modules/
+dist/
+frontend/coverage/
+frontend/storybook-static/
+frontend/playwright-report/
+frontend/test-results/
+frontend/.lighthouseci/
+*.tsbuildinfo
+
+# ── Editors / OS ─────────────────────────────────────────
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# ── Agent tooling (local settings only) ──────────────────
+.claude/settings.local.json
