@@ -8,7 +8,7 @@
 import "@testing-library/jest-dom/vitest";
 
 import { cleanup } from "@testing-library/react";
-import { afterAll, afterEach, beforeAll } from "vitest";
+import { afterAll, afterEach } from "vitest";
 
 import { server } from "./server";
 
@@ -44,9 +44,9 @@ Element.prototype.scrollIntoView = function scrollIntoView() {
   /* jsdom has no layout; scrolling is a no-op. */
 };
 
-beforeAll(() => {
-  server.listen({ onUnhandledFrame: "error" });
-});
+// Listen at module load, not in beforeAll: openapi-fetch captures `globalThis.fetch` when the
+// client module is imported, which happens before any beforeAll hook runs.
+server.listen({ onUnhandledFrame: "error" });
 
 afterEach(() => {
   cleanup();
