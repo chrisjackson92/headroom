@@ -151,4 +151,14 @@ version: 1.0.0
 
 ## Audit Notes (Architect)
 
-[Phase summary, decisions, and follow-ups.]
+**2026-12-09 — progress**
+- A-008: EVO-002 applied (BLU-002 v1.1.0, BLU-003 v1.1.0, BLU-004 v1.1.0, GOV-003 v3.0.1, BLU-005 v1.0.1).
+- A-010: initial commit `afe1b6a`, pushed to `github.com/chrisjackson92/headroom` (public).
+- A-011: secret scanning + push protection, Dependabot alerts + security updates, squash-only merges, delete-branch-on-merge.
+  - **Branch protection on `main`:** PR required; required check `conventional-title`; linear history; conversation resolution; no force-push or deletion.
+  - **Approvals: 0.** GitHub won't let a solo owner approve their own PR. The Human's review is the act of merging, with the Architect's VER-001 verdict recorded first.
+  - **Admin bypass:** left on so the Architect can push CODEX-only `docs(codex)` commits. Code always goes through PRs.
+  - **TODO at sprint end:** add the `backend` / `frontend` CI jobs as required checks; add NuGet/npm to `dependabot.yml`; CodeQL for C#/TS.
+- A-012: CODEOWNERS, PR template (GOV-003 §20 abridged), PR-title Conventional Commit check, Dependabot (actions).
+- A-013: VER-001 published.
+- **Azure CLI is not installed on the workstation**, so A-020 (Phase 2) needs it installed first.

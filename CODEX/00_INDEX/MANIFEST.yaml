@@ -155,11 +155,11 @@ documents:
     path: 05_PROJECT/SPR-001-BE.md
     title: "Foundation — Solution, Database, Pipeline, CI"
     type: how-to
-    status: PLANNING
+    status: ACTIVE
     tags: [project-management, sprint, workflow, backend]
     agents: [coder, tester, architect]
     summary: >
-      PLANNING. Stands up the backend skeleton: solution layout, local environment, the complete
+      ACTIVE. Stands up the backend skeleton: solution layout, local environment, the complete
       BLU-002 schema, reference seed, the HTTP pipeline (errors, headers, rate limits, health),
       observability, OpenAPI, the jobs host, and CI. 9 tasks (T-001…T-009) for the Backend Developer
       (AGT-002-BE). Scope-bounded.
@@ -168,11 +168,11 @@ documents:
     path: 05_PROJECT/SPR-001-FE.md
     title: "Foundation — App Shell, Tokens, API Pipeline, Tooling"
     type: how-to
-    status: PLANNING
+    status: ACTIVE
     tags: [project-management, sprint, workflow, frontend]
     agents: [coder, tester, architect]
     summary: >
-      PLANNING. Stands up the SPA: strict TypeScript scaffold, tokens and theming, the generated-types
+      ACTIVE. Stands up the SPA: strict TypeScript scaffold, tokens and theming, the generated-types
       API pipeline with CSRF/401 middleware, the full route skeleton and app shell, shared money/date
       libraries, test harness, Storybook, Impeccable (with cautions), and CI. 8 tasks (T-010…T-017)
       for the Frontend Developer (AGT-002-FE). Scope-bounded.

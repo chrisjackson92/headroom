@@ -2,7 +2,7 @@
 id: SPR-001-BE
 title: "Foundation — Solution, Database, Pipeline, CI"
 type: how-to
-status: PLANNING
+status: ACTIVE
 owner: architect
 agents: [coder, tester]
 tags: [project-management, sprint, workflow, backend]

@@ -2,7 +2,7 @@
 id: SPR-001-FE
 title: "Foundation — App Shell, Tokens, API Pipeline, Tooling"
 type: how-to
-status: PLANNING
+status: ACTIVE
 owner: architect
 agents: [coder, tester]
 tags: [project-management, sprint, workflow, frontend]
