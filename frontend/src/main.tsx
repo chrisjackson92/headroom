@@ -1,14 +1,17 @@
 /**
- * SPA entry point: mounts the React tree into `#root`.
+ * SPA entry point: creates the browser router and QueryClient and mounts `<App>` into `#root`.
  *
- * Providers (QueryClient, Theme, Router, Toaster) are composed in `app.tsx` (BLU-004 §6.2).
+ * Providers are composed in `app.tsx`; routes in `routes/router.tsx` (BLU-004 §6).
  */
 import "./styles/globals.css";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { createBrowserRouter } from "react-router";
 
-import { ThemeProvider } from "./components/layout/theme-provider";
+import { App } from "./app";
+import { createQueryClient } from "./lib/api/query-client";
+import { routes } from "./routes/router";
 
 const rootElement = document.getElementById("root");
 if (rootElement === null) {
@@ -17,10 +20,6 @@ if (rootElement === null) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <ThemeProvider>
-      <main>
-        <h1 className="text-heading-xl">Headroom</h1>
-      </main>
-    </ThemeProvider>
+    <App router={createBrowserRouter(routes)} queryClient={createQueryClient()} />
   </StrictMode>,
 );
