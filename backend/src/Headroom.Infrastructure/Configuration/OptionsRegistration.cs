@@ -10,11 +10,16 @@ public static class OptionsRegistration
     /// <summary>Registers the options the jobs host needs.</summary>
     /// <param name="services">Service collection.</param>
     /// <param name="configuration">Configuration root.</param>
+    /// <param name="validateOnStart">
+    /// <c>false</c> only for build-time OpenAPI generation, which starts the host without configuration;
+    /// options are then still validated on first use.
+    /// </param>
     /// <returns>The same collection.</returns>
-    public static IServiceCollection AddCoreOptions(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddCoreOptions(
+        this IServiceCollection services, IConfiguration configuration, bool validateOnStart = true)
     {
         ArgumentNullException.ThrowIfNull(configuration);
-        services.AddValidated<DatabaseOptions>(configuration.GetSection(DatabaseOptions.Section));
+        services.AddValidated<DatabaseOptions>(configuration.GetSection(DatabaseOptions.Section), validateOnStart);
         services.AddOptions<TelemetryOptions>().Bind(configuration);
         return services;
     }
@@ -22,23 +27,31 @@ public static class OptionsRegistration
     /// <summary>Registers every BLU-003 §10 option for the API host.</summary>
     /// <param name="services">Service collection.</param>
     /// <param name="configuration">Configuration root.</param>
+    /// <param name="validateOnStart">See <see cref="AddCoreOptions"/>.</param>
     /// <returns>The same collection.</returns>
-    public static IServiceCollection AddAllOptions(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddAllOptions(
+        this IServiceCollection services, IConfiguration configuration, bool validateOnStart = true)
     {
         ArgumentNullException.ThrowIfNull(configuration);
-        services.AddCoreOptions(configuration);
-        services.AddValidated<PlaidOptions>(configuration.GetSection(PlaidOptions.Section));
-        services.AddValidated<CryptoOptions>(configuration.GetSection(CryptoOptions.Section));
-        services.AddValidated<EmailOptions>(configuration.GetSection(EmailOptions.Section));
-        services.AddValidated<SecurityOptions>(configuration.GetSection(SecurityOptions.Section));
-        services.AddValidated<AppOptions>(configuration.GetSection(AppOptions.Section));
+        services.AddCoreOptions(configuration, validateOnStart);
+        services.AddValidated<PlaidOptions>(configuration.GetSection(PlaidOptions.Section), validateOnStart);
+        services.AddValidated<CryptoOptions>(configuration.GetSection(CryptoOptions.Section), validateOnStart);
+        services.AddValidated<EmailOptions>(configuration.GetSection(EmailOptions.Section), validateOnStart);
+        services.AddValidated<SecurityOptions>(configuration.GetSection(SecurityOptions.Section), validateOnStart);
+        services.AddValidated<AppOptions>(configuration.GetSection(AppOptions.Section), validateOnStart);
         services.AddSingleton<IValidateOptions<CryptoOptions>, CryptoOptionsValidator>();
         services.AddSingleton<IValidateOptions<EmailOptions>, EmailOptionsValidator>();
         services.AddSingleton<IValidateOptions<SecurityOptions>, SecurityOptionsValidator>();
         return services;
     }
 
-    private static void AddValidated<TOptions>(this IServiceCollection services, IConfigurationSection section)
-        where TOptions : class =>
-        services.AddOptions<TOptions>().Bind(section).ValidateDataAnnotations().ValidateOnStart();
+    private static void AddValidated<TOptions>(this IServiceCollection services, IConfigurationSection section, bool validateOnStart)
+        where TOptions : class
+    {
+        var builder = services.AddOptions<TOptions>().Bind(section).ValidateDataAnnotations();
+        if (validateOnStart)
+        {
+            builder.ValidateOnStart();
+        }
+    }
 }
