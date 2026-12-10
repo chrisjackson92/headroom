@@ -59,7 +59,8 @@ internal static class ApiHost
         services.AddPersistence();
         services.AddDataProtection().PersistKeysToDbContext<AppDbContext>().SetApplicationName("headroom");
 
-        services.AddControllers().AddJsonOptions(o => ConfigureJson(o.JsonSerializerOptions));
+        services.AddControllers(o => o.Conventions.Add(new DefaultRateLimitPolicyConvention()))
+            .AddJsonOptions(o => ConfigureJson(o.JsonSerializerOptions));
         services.ConfigureHttpJsonOptions(o => ConfigureJson(o.SerializerOptions));
         services.AddHeadroomProblemDetails();
         services.AddHeadroomRateLimiting();
@@ -102,7 +103,8 @@ internal static class ApiHost
 
     private static void MapEndpoints(WebApplication app)
     {
-        app.MapControllers().RequireRateLimiting(RateLimitPolicies.Standard);
+        // Controllers get the "standard" rate limit unless they declare their own (DefaultRateLimitPolicyConvention).
+        app.MapControllers();
 
         // REF: CON-002 §14 — health endpoints are anonymous.
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
@@ -137,16 +139,20 @@ internal static class ApiHost
 
     // SECURITY-CRITICAL: requires independent review
     // Only Security:TrustedProxyNetworks may set the client IP (CON-001 §2.6, BLU-002 §3.17). The framework
-    // default trusts loopback; that default is cleared.
+    // default trusts loopback; that default is cleared. ForwardedHeadersMiddleware trusts EVERY peer when both
+    // KnownIPNetworks and KnownProxies are empty, so with no trusted networks forwarded headers are switched off.
     private static void ConfigureForwardedHeaders(ForwardedHeadersOptions options, IOptions<SecurityOptions> security)
     {
-        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
         options.KnownIPNetworks.Clear();
         options.KnownProxies.Clear();
         foreach (var cidr in security.Value.TrustedProxyNetworks)
         {
             options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(cidr));
         }
+
+        options.ForwardedHeaders = options.KnownIPNetworks.Count == 0
+            ? ForwardedHeaders.None
+            : ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
     }
 
     // Every log line of a request carries TraceId equal to the problem-details traceId (T-006).

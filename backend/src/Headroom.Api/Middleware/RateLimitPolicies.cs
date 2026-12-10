@@ -30,6 +30,9 @@ internal static class RateLimitPolicies
     private const int StandardPerMinute = 120;
     private const int SlidingSegments = 6;
 
+    private static readonly TimeSpan StandardWindow = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan StandardSegment = StandardWindow / SlidingSegments;
+
     public static IServiceCollection AddHeadroomRateLimiting(this IServiceCollection services)
     {
         services.AddRateLimiter(o =>
@@ -42,7 +45,7 @@ internal static class RateLimitPolicies
                 _ => new SlidingWindowRateLimiterOptions
                 {
                     PermitLimit = StandardPerMinute,
-                    Window = TimeSpan.FromMinutes(1),
+                    Window = StandardWindow,
                     SegmentsPerWindow = SlidingSegments,
                     QueueLimit = 0,
                 }));
@@ -69,11 +72,13 @@ internal static class RateLimitPolicies
     private static async ValueTask OnRejectedAsync(OnRejectedContext context, CancellationToken cancellationToken)
     {
         var http = context.HttpContext;
-        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
-        {
-            http.Response.Headers.RetryAfter =
-                ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
-        }
+        // Fixed-window leases report RetryAfter; sliding-window leases do not, so "standard" falls back to the
+        // length of one window segment (the earliest moment permits can be released).
+        var retryAfter = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var reported)
+            ? reported
+            : StandardSegment;
+        http.Response.Headers.RetryAfter =
+            Math.Max(1, (int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
 
         http.Response.StatusCode = StatusCodes.Status429TooManyRequests;
         var problem = new ProblemDetails
