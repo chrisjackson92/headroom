@@ -2,13 +2,13 @@
 id: SPR-001-FE
 title: "Foundation — App Shell, Tokens, API Pipeline, Tooling"
 type: how-to
-status: ACTIVE
+status: REVIEW
 owner: architect
 agents: [coder, tester]
 tags: [project-management, sprint, workflow, frontend]
 related: [BCK-001, AGT-002-FE, BLU-004, BLU-006, CON-001, CON-002, GOV-008]
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 version: 1.0.0
 ---
 
@@ -61,7 +61,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - `npm ci && npm run typecheck && npm run lint && npm run build` pass
   - Only BLU-004 §11 / BLU-006 §15 allowlisted packages (EVO-002 item 2)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-011: Tokens, theme, shadcn primitives
 - **Backlog:** F-002
@@ -76,7 +76,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Text tokens ≥ 4.5:1 on their surfaces in both themes (unit test computes contrast)
   - CI check: no hex color literals outside `globals.css` and `lib/viz/tokens.ts`
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-012: API client pipeline
 - **Backlog:** F-003
@@ -92,7 +92,7 @@ version: 1.0.0
   - `X-XSRF-TOKEN` sent on unsafe methods only (test)
   - 401 on `/login` does not dispatch the event (test)
   - Problem parsing covers 401, 403, 404, 409, 422 (field errors), 429, 500, and non-JSON bodies
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-013: Router, layouts, app shell
 - **Backlog:** F-004
@@ -107,7 +107,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Playwright: each route renders its `<h1>`; axe zero violations in light and dark at 390 and 1280 px
   - Keyboard-only: skip link reaches main content; tab order follows visual order
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-014: Money, dates, data states
 - **Backlog:** F-005
@@ -122,7 +122,7 @@ version: 1.0.0
   - Date tests pass with `TZ=America/Los_Angeles` and `TZ=Pacific/Auckland`
   - No arithmetic on money values anywhere in `src/` (lint rule or review check)
   - Stories for every state
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-015: Test harness
 - **Backlog:** F-006
@@ -135,7 +135,7 @@ version: 1.0.0
   - Playwright config (chromium desktop + mobile viewport), axe helper, `page.clock` helper
 - **Acceptance criteria:**
   - Example unit, hook, page, and E2E tests pass in CI
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-016: Storybook and Impeccable
 - **Backlog:** F-007
@@ -151,7 +151,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Adding an `impeccable live` or `impeccable:*` script fails lint (fixture test)
   - `design:sync` is idempotent (second run → no diff)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-017: Frontend CI
 - **Backlog:** F-008
@@ -164,7 +164,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - CI green on the sprint PR
   - A stale `schema.d.ts` fails CI
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ---
 
@@ -172,14 +172,14 @@ version: 1.0.0
 
 | Task | Agent | Status | Branch | Audited |
 |:-----|:------|:-------|:-------|:--------|
-| T-010 | FE | [ ] | `feature/SPR-001-FE-foundation` | [ ] |
-| T-011 | FE | [ ] | `feature/SPR-001-FE-foundation` | [ ] |
-| T-012 | FE | [ ] | `feature/SPR-001-FE-foundation` | [ ] |
-| T-013 | FE | [ ] | `feature/SPR-001-FE-foundation` | [ ] |
-| T-014 | FE | [ ] | `feature/SPR-001-FE-foundation` | [ ] |
-| T-015 | FE | [ ] | `feature/SPR-001-FE-foundation` | [ ] |
-| T-016 | FE | [ ] | `feature/SPR-001-FE-foundation` | [ ] |
-| T-017 | FE | [ ] | `feature/SPR-001-FE-foundation` | [ ] |
+| T-010 | FE | [x] | `feature/SPR-001-FE-foundation` | [ ] |
+| T-011 | FE | [x] | `feature/SPR-001-FE-foundation` | [ ] |
+| T-012 | FE | [x] | `feature/SPR-001-FE-foundation` | [ ] |
+| T-013 | FE | [x] | `feature/SPR-001-FE-foundation` | [ ] |
+| T-014 | FE | [x] | `feature/SPR-001-FE-foundation` | [ ] |
+| T-015 | FE | [x] | `feature/SPR-001-FE-foundation` | [ ] |
+| T-016 | FE | [x] | `feature/SPR-001-FE-foundation` | [ ] |
+| T-017 | FE | [x] | `feature/SPR-001-FE-foundation` | [ ] |
 
 ---
 
@@ -188,6 +188,11 @@ version: 1.0.0
 | # | Blocker | Filed by | DEF/EVO ID | Status |
 |:--|:--------|:---------|:-----------|:-------|
 | 1 | EVO-002 approval (idempotency table, allowlist, PR rule, carry recalculation) | Architect | EVO-002 | Resolved 2026-12-09 |
+| 2 | `--destructive` (#dc3c3d) is below 4.5:1 as text in both themes (4.41 / 3.98). Used only as a non-text indicator until a text-safe token is approved | FE | EVO-003 item 1 | Open (Architect) |
+| 3 | Packages added as required peers / official companions, not literally named in BLU-004 §11 / BLU-006 §15; need ratification | FE | EVO-003 item 2 | Open (Architect) |
+| 4 | `tw-animate-css` (installed by `shadcn init`) not allowlisted, so not installed: shadcn enter/exit animations are no-ops | FE | EVO-003 item 3 | Open (Architect) |
+| 5 | Impeccable design hook stays disabled until A-015 approves the hook script at 4.13.2 | FE | A-015 | Open (Architect) |
+| 6 | `/impeccable audit` and `/impeccable critique` are agent skills; installing them into the agent harness was out of scope for this run. Detector scans (source and built pages) are in the PR instead | FE | — | Open (Architect to decide) |
 
 ---
 
