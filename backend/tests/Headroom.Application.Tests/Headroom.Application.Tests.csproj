@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Headroom.Application\Headroom.Application.csproj" />
+    <ProjectReference Include="..\..\src\Headroom.Infrastructure\Headroom.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Headroom.Jobs\Headroom.Jobs.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Persistence\Snapshots\*.txt" />
+    <EmbeddedResource Include="Persistence\Seed\*.sql" />
+  </ItemGroup>
+
+</Project>

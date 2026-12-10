@@ -1,0 +1,5 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Pure domain: no package or project references (BLU-003 §1.2 hard rule 1). -->
+
+</Project>
