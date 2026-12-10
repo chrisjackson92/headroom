@@ -1,0 +1,15 @@
+{
+  "_codexPrecedence": [
+    {
+      "rule": "ai-color-palette",
+      "REASON": "The categorical chart palette is validated and fixed; slot 7 is violet (#6a4ce2 light / #9887ef dark) by design. CODEX outranks Impeccable (BLU-006 §1, §13.1 caution 4).",
+      "REF": "BLU-004 §7.2"
+    }
+  ],
+  "_reviewedNotDisabled": "Font rules (overused-font, design-system-font) do not fire on the system stack (BLU-004 §7.5); status-colour rules: none conflict at impeccable@4.13.2. Re-review on every version bump.",
+  "detector": {
+    "ignoreRules": ["ai-color-palette"],
+    "ignoreFiles": [],
+    "ignoreValues": []
+  }
+}

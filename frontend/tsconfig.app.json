@@ -7,5 +7,5 @@
     "baseUrl": ".",
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", ".storybook"]
+  "include": ["src", ".storybook/*.ts", ".storybook/*.tsx"]
 }

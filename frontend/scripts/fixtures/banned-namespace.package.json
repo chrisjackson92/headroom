@@ -1,0 +1,7 @@
+{
+  "name": "fixture-banned-namespace",
+  "private": true,
+  "scripts": {
+    "impeccable:detect": "impeccable detect src"
+  }
+}

@@ -30,6 +30,8 @@ frontend/storybook-static/
 frontend/playwright-report/
 frontend/test-results/
 frontend/.lighthouseci/
+frontend/.impeccable/config.local.json
+frontend/impeccable.sarif
 *.tsbuildinfo
 
 # ── Editors / OS ─────────────────────────────────────────

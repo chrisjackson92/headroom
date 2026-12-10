@@ -1,0 +1,8 @@
+{
+  "name": "fixture-allowed",
+  "private": true,
+  "scripts": {
+    "design:detect": "impeccable detect --sarif src",
+    "deliver": "echo live updates"
+  }
+}

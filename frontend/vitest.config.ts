@@ -3,9 +3,15 @@
  *
  * Projects:
  * - `unit`: jsdom + Testing Library + MSW (`npm run test`).
+ * - `storybook`: every story rendered in headless Chromium; a11y violations fail
+ *   (`npm run test-storybook`, BLU-006 §13.2).
  *
  * Coverage gate: ≥ 80% lines on `src/`, excluding generated and vendored code (BLU-004 §9).
  */
+import { resolve } from "node:path";
+
+import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
+import { playwright } from "@vitest/browser-playwright";
 import { defineConfig, mergeConfig } from "vitest/config";
 
 import viteConfig from "./vite.config";
@@ -32,6 +38,19 @@ export default mergeConfig(
             restoreMocks: true,
             // Let `globals.css?raw` through so token tests read the shipped values.
             css: { include: [/globals\.css/] },
+          },
+        },
+        {
+          extends: true,
+          plugins: [storybookTest({ configDir: resolve(import.meta.dirname, ".storybook") })],
+          test: {
+            name: "storybook",
+            browser: {
+              enabled: true,
+              headless: true,
+              provider: playwright({}),
+              instances: [{ browser: "chromium" }],
+            },
           },
         },
       ],
