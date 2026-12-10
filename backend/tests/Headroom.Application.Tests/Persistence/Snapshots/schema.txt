@@ -1,0 +1,463 @@
+column account_balance_snapshots.account_id uuid NOT NULL
+column account_balance_snapshots.balance numeric(14,2) NOT NULL
+column account_balance_snapshots.created_at timestamp with time zone NOT NULL DEFAULT now()
+column account_balance_snapshots.snapshot_date date NOT NULL
+column account_balance_snapshots.user_id uuid NOT NULL
+column accounts.available_balance numeric(14,2) NULL
+column accounts.balance_as_of timestamp with time zone NULL
+column accounts.classification text NOT NULL
+column accounts.closed_at timestamp with time zone NULL
+column accounts.connection_id uuid NULL
+column accounts.created_at timestamp with time zone NOT NULL DEFAULT now()
+column accounts.credit_limit numeric(14,2) NULL
+column accounts.currency character(3) NOT NULL DEFAULT 'USD'::bpchar
+column accounts.current_balance numeric(14,2) NULL
+column accounts.external_account_id text NULL
+column accounts.id uuid NOT NULL DEFAULT gen_random_uuid()
+column accounts.include_in_budget boolean NOT NULL DEFAULT true
+column accounts.include_in_net_worth boolean NOT NULL DEFAULT true
+column accounts.is_hidden boolean NOT NULL DEFAULT false
+column accounts.mask text NULL
+column accounts.name text NOT NULL
+column accounts.official_name text NULL
+column accounts.subtype text NULL
+column accounts.type text NOT NULL
+column accounts.updated_at timestamp with time zone NOT NULL DEFAULT now()
+column accounts.user_id uuid NOT NULL
+column audit_events.attempted_email text NULL
+column audit_events.created_at timestamp with time zone NOT NULL DEFAULT now()
+column audit_events.detail jsonb NULL
+column audit_events.event_type text NOT NULL
+column audit_events.failure_reason text NULL
+column audit_events.id uuid NOT NULL DEFAULT gen_random_uuid()
+column audit_events.ip_address inet NULL
+column audit_events.outcome text NULL
+column audit_events.user_agent text NULL
+column audit_events.user_id uuid NULL
+column budget_months.closed_at timestamp with time zone NULL
+column budget_months.created_at timestamp with time zone NOT NULL DEFAULT now()
+column budget_months.expected_income_override numeric(14,2) NULL
+column budget_months.id uuid NOT NULL DEFAULT gen_random_uuid()
+column budget_months.month date NOT NULL
+column budget_months.status text NOT NULL DEFAULT 'open'::text
+column budget_months.updated_at timestamp with time zone NOT NULL DEFAULT now()
+column budget_months.user_id uuid NOT NULL
+column budget_profiles.budget_style_id smallint NULL
+column budget_profiles.created_at timestamp with time zone NOT NULL DEFAULT now()
+column budget_profiles.income_lookahead_days smallint NOT NULL DEFAULT 0
+column budget_profiles.income_mode text NOT NULL DEFAULT 'recurring'::text
+column budget_profiles.manual_monthly_income numeric(14,2) NULL
+column budget_profiles.needs_pct smallint NOT NULL
+column budget_profiles.safety_buffer numeric(14,2) NOT NULL DEFAULT 0
+column budget_profiles.savings_pct smallint NOT NULL
+column budget_profiles.updated_at timestamp with time zone NOT NULL DEFAULT now()
+column budget_profiles.user_id uuid NOT NULL
+column budget_profiles.wants_pct smallint NOT NULL
+column budget_profiles.wizard_completed_at timestamp with time zone NULL
+column budget_styles.code text NOT NULL
+column budget_styles.description text NOT NULL
+column budget_styles.id smallint NOT NULL
+column budget_styles.is_default boolean NOT NULL DEFAULT false
+column budget_styles.name text NOT NULL
+column budget_styles.needs_pct smallint NOT NULL
+column budget_styles.savings_pct smallint NOT NULL
+column budget_styles.sort_order smallint NOT NULL
+column budget_styles.wants_pct smallint NOT NULL
+column categories.bucket text NULL
+column categories.created_at timestamp with time zone NOT NULL DEFAULT now()
+column categories.id uuid NOT NULL DEFAULT gen_random_uuid()
+column categories.is_archived boolean NOT NULL DEFAULT false
+column categories.kind text NULL
+column categories.name text NOT NULL
+column categories.parent_id uuid NULL
+column categories.sort_order smallint NOT NULL DEFAULT 0
+column categories.template_code text NULL
+column categories.updated_at timestamp with time zone NOT NULL DEFAULT now()
+column categories.user_id uuid NOT NULL
+column categorization_rules.account_id uuid NULL
+column categorization_rules.amount_max numeric(14,2) NULL
+column categorization_rules.amount_min numeric(14,2) NULL
+column categorization_rules.category_id uuid NOT NULL
+column categorization_rules.created_at timestamp with time zone NOT NULL DEFAULT now()
+column categorization_rules.id uuid NOT NULL DEFAULT gen_random_uuid()
+column categorization_rules.is_active boolean NOT NULL DEFAULT true
+column categorization_rules.match_field text NOT NULL
+column categorization_rules.match_type text NOT NULL
+column categorization_rules.match_value text NOT NULL
+column categorization_rules.priority integer NOT NULL
+column categorization_rules.updated_at timestamp with time zone NOT NULL DEFAULT now()
+column categorization_rules.user_id uuid NOT NULL
+column category_budgets.budget_month_id uuid NOT NULL
+column category_budgets.carry_in numeric(14,2) NOT NULL DEFAULT 0
+column category_budgets.category_id uuid NOT NULL
+column category_budgets.created_at timestamp with time zone NOT NULL DEFAULT now()
+column category_budgets.id uuid NOT NULL DEFAULT gen_random_uuid()
+column category_budgets.planned_amount numeric(14,2) NOT NULL
+column category_budgets.rollover_mode text NOT NULL DEFAULT 'none'::text
+column category_budgets.updated_at timestamp with time zone NOT NULL DEFAULT now()
+column category_budgets.user_id uuid NOT NULL
+column category_templates.bucket text NULL
+column category_templates.code text NOT NULL
+column category_templates.kind text NULL
+column category_templates.name text NOT NULL
+column category_templates.parent_code text NULL
+column category_templates.sort_order smallint NOT NULL
+column connections.consent_expires_at timestamp with time zone NULL
+column connections.created_at timestamp with time zone NOT NULL DEFAULT now()
+column connections.encrypted_credential bytea NOT NULL
+column connections.environment text NOT NULL
+column connections.external_item_id text NULL
+column connections.id uuid NOT NULL DEFAULT gen_random_uuid()
+column connections.institution_id text NULL
+column connections.institution_name text NOT NULL
+column connections.key_version text NOT NULL
+column connections.last_synced_at timestamp with time zone NULL
+column connections.provider text NOT NULL
+column connections.status text NOT NULL DEFAULT 'active'::text
+column connections.status_detail text NULL
+column connections.sync_cursor text NULL
+column connections.updated_at timestamp with time zone NOT NULL DEFAULT now()
+column connections.user_id uuid NOT NULL
+column connections.wrapped_data_key bytea NOT NULL
+column data_protection_keys.friendly_name text NULL
+column data_protection_keys.id integer NOT NULL
+column data_protection_keys.xml text NULL
+column goal_contributions.amount numeric(14,2) NOT NULL
+column goal_contributions.contribution_date date NOT NULL
+column goal_contributions.created_at timestamp with time zone NOT NULL DEFAULT now()
+column goal_contributions.goal_id uuid NOT NULL
+column goal_contributions.id uuid NOT NULL DEFAULT gen_random_uuid()
+column goal_contributions.note text NULL
+column goal_contributions.transaction_id uuid NULL
+column goal_contributions.user_id uuid NOT NULL
+column idempotency_keys.created_at timestamp with time zone NOT NULL DEFAULT now()
+column idempotency_keys.key uuid NOT NULL
+column idempotency_keys.request_hash text NOT NULL
+column idempotency_keys.response_body jsonb NULL
+column idempotency_keys.status_code smallint NULL
+column idempotency_keys.user_id uuid NOT NULL
+column job_runs.detail jsonb NULL
+column job_runs.finished_at timestamp with time zone NULL
+column job_runs.id uuid NOT NULL DEFAULT gen_random_uuid()
+column job_runs.job_name text NOT NULL
+column job_runs.started_at timestamp with time zone NOT NULL
+column job_runs.status text NOT NULL
+column provider_category_map.provider text NOT NULL
+column provider_category_map.provider_category text NOT NULL
+column provider_category_map.template_code text NOT NULL
+column recurring_items.account_id uuid NULL
+column recurring_items.amount_tolerance_pct smallint NOT NULL DEFAULT 10
+column recurring_items.cadence text NOT NULL
+column recurring_items.category_id uuid NULL
+column recurring_items.created_at timestamp with time zone NOT NULL DEFAULT now()
+column recurring_items.direction text NOT NULL
+column recurring_items.expected_amount numeric(14,2) NOT NULL
+column recurring_items.id uuid NOT NULL DEFAULT gen_random_uuid()
+column recurring_items.last_seen_date date NULL
+column recurring_items.merchant_key text NULL
+column recurring_items.name text NOT NULL
+column recurring_items.next_expected_date date NULL
+column recurring_items.source text NOT NULL
+column recurring_items.status text NOT NULL DEFAULT 'suggested'::text
+column recurring_items.updated_at timestamp with time zone NOT NULL DEFAULT now()
+column recurring_items.user_id uuid NOT NULL
+column role_claims.claim_type text NULL
+column role_claims.claim_value text NULL
+column role_claims.id integer NOT NULL
+column role_claims.role_id uuid NOT NULL
+column roles.concurrency_stamp text NULL
+column roles.id uuid NOT NULL DEFAULT gen_random_uuid()
+column roles.name character varying(256) NULL
+column roles.normalized_name character varying(256) NULL
+column savings_goals.baseline_amount numeric(14,2) NOT NULL DEFAULT 0
+column savings_goals.created_at timestamp with time zone NOT NULL DEFAULT now()
+column savings_goals.id uuid NOT NULL DEFAULT gen_random_uuid()
+column savings_goals.is_emergency_fund boolean NOT NULL DEFAULT false
+column savings_goals.linked_account_id uuid NULL
+column savings_goals.name text NOT NULL
+column savings_goals.planned_monthly_contribution numeric(14,2) NULL
+column savings_goals.progress_mode text NOT NULL
+column savings_goals.status text NOT NULL DEFAULT 'active'::text
+column savings_goals.target_amount numeric(14,2) NOT NULL
+column savings_goals.target_date date NULL
+column savings_goals.updated_at timestamp with time zone NOT NULL DEFAULT now()
+column savings_goals.user_id uuid NOT NULL
+column sinking_funds.category_id uuid NOT NULL
+column sinking_funds.created_at timestamp with time zone NOT NULL DEFAULT now()
+column sinking_funds.due_date date NOT NULL
+column sinking_funds.id uuid NOT NULL DEFAULT gen_random_uuid()
+column sinking_funds.recurrence text NOT NULL DEFAULT 'none'::text
+column sinking_funds.target_amount numeric(14,2) NOT NULL
+column sinking_funds.updated_at timestamp with time zone NOT NULL DEFAULT now()
+column sinking_funds.user_id uuid NOT NULL
+column spending_limits.cap_amount numeric(14,2) NOT NULL
+column spending_limits.category_id uuid NULL
+column spending_limits.created_at timestamp with time zone NOT NULL DEFAULT now()
+column spending_limits.id uuid NOT NULL DEFAULT gen_random_uuid()
+column spending_limits.is_active boolean NOT NULL DEFAULT true
+column spending_limits.name text NOT NULL
+column spending_limits.period text NOT NULL
+column spending_limits.updated_at timestamp with time zone NOT NULL DEFAULT now()
+column spending_limits.user_id uuid NOT NULL
+column transactions.account_id uuid NOT NULL
+column transactions.amount numeric(14,2) NOT NULL
+column transactions.authorized_date date NULL
+column transactions.category_id uuid NULL
+column transactions.category_source text NOT NULL DEFAULT 'none'::text
+column transactions.created_at timestamp with time zone NOT NULL DEFAULT now()
+column transactions.currency character(3) NOT NULL DEFAULT 'USD'::bpchar
+column transactions.description text NOT NULL
+column transactions.external_transaction_id text NULL
+column transactions.id uuid NOT NULL DEFAULT gen_random_uuid()
+column transactions.import_hash text NULL
+column transactions.is_excluded boolean NOT NULL DEFAULT false
+column transactions.is_pending boolean NOT NULL DEFAULT false
+column transactions.merchant_key text NULL
+column transactions.merchant_name text NULL
+column transactions.notes text NULL
+column transactions.pending_external_id text NULL
+column transactions.posted_date date NOT NULL
+column transactions.provider_category text NULL
+column transactions.recurring_item_id uuid NULL
+column transactions.transfer_pair_id uuid NULL
+column transactions.updated_at timestamp with time zone NOT NULL DEFAULT now()
+column transactions.user_id uuid NOT NULL
+column user_claims.claim_type text NULL
+column user_claims.claim_value text NULL
+column user_claims.id integer NOT NULL
+column user_claims.user_id uuid NOT NULL
+column user_logins.login_provider text NOT NULL
+column user_logins.provider_display_name text NULL
+column user_logins.provider_key text NOT NULL
+column user_logins.user_id uuid NOT NULL
+column user_roles.role_id uuid NOT NULL
+column user_roles.user_id uuid NOT NULL
+column user_tokens.login_provider text NOT NULL
+column user_tokens.name text NOT NULL
+column user_tokens.user_id uuid NOT NULL
+column user_tokens.value text NULL
+column users.access_failed_count integer NOT NULL
+column users.concurrency_stamp text NULL
+column users.created_at timestamp with time zone NOT NULL DEFAULT now()
+column users.display_name text NOT NULL
+column users.email character varying(256) NULL
+column users.email_confirmed boolean NOT NULL
+column users.id uuid NOT NULL DEFAULT gen_random_uuid()
+column users.is_demo boolean NOT NULL DEFAULT false
+column users.last_lockout_at timestamp with time zone NULL
+column users.lockout_count smallint NOT NULL DEFAULT 0
+column users.lockout_enabled boolean NOT NULL
+column users.lockout_end timestamp with time zone NULL
+column users.normalized_email character varying(256) NULL
+column users.normalized_user_name character varying(256) NULL
+column users.password_hash text NULL
+column users.phone_number text NULL
+column users.phone_number_confirmed boolean NOT NULL
+column users.real_linking_enabled boolean NOT NULL DEFAULT false
+column users.security_stamp text NULL
+column users.time_zone text NOT NULL DEFAULT 'America/New_York'::text
+column users.two_factor_enabled boolean NOT NULL
+column users.updated_at timestamp with time zone NOT NULL DEFAULT now()
+column users.user_name character varying(256) NULL
+column webhook_events.dedupe_key text NOT NULL
+column webhook_events.id uuid NOT NULL DEFAULT gen_random_uuid()
+column webhook_events.payload jsonb NOT NULL
+column webhook_events.processed_at timestamp with time zone NULL
+column webhook_events.provider text NOT NULL
+column webhook_events.received_at timestamp with time zone NOT NULL
+column webhook_events.status text NOT NULL
+index CREATE INDEX ix_snapshots_user_date ON public.account_balance_snapshots USING btree (user_id, snapshot_date)
+index CREATE UNIQUE INDEX pk_account_balance_snapshots ON public.account_balance_snapshots USING btree (account_id, snapshot_date)
+index CREATE INDEX ix_accounts_user ON public.accounts USING btree (user_id)
+index CREATE UNIQUE INDEX pk_accounts ON public.accounts USING btree (id)
+index CREATE UNIQUE INDEX ux_accounts_external ON public.accounts USING btree (connection_id, external_account_id) WHERE (connection_id IS NOT NULL)
+index CREATE INDEX ix_audit_email_time ON public.audit_events USING btree (attempted_email, created_at DESC) WHERE (event_type = 'login_attempt'::text)
+index CREATE INDEX ix_audit_ip_time ON public.audit_events USING btree (ip_address, created_at DESC) WHERE (event_type = 'login_attempt'::text)
+index CREATE INDEX ix_audit_user_time ON public.audit_events USING btree (user_id, created_at DESC)
+index CREATE UNIQUE INDEX pk_audit_events ON public.audit_events USING btree (id)
+index CREATE UNIQUE INDEX pk_budget_months ON public.budget_months USING btree (id)
+index CREATE UNIQUE INDEX ux_budget_months ON public.budget_months USING btree (user_id, month)
+index CREATE UNIQUE INDEX pk_budget_profiles ON public.budget_profiles USING btree (user_id)
+index CREATE UNIQUE INDEX pk_budget_styles ON public.budget_styles USING btree (id)
+index CREATE UNIQUE INDEX ux_budget_styles_code ON public.budget_styles USING btree (code)
+index CREATE UNIQUE INDEX ux_budget_styles_default ON public.budget_styles USING btree (is_default) WHERE is_default
+index CREATE UNIQUE INDEX pk_categories ON public.categories USING btree (id)
+index CREATE UNIQUE INDEX ux_categories_name ON public.categories USING btree (user_id, parent_id, lower(name)) WHERE (NOT is_archived)
+index CREATE UNIQUE INDEX ux_categories_template ON public.categories USING btree (user_id, template_code) WHERE (template_code IS NOT NULL)
+index CREATE INDEX ix_rules_user_priority ON public.categorization_rules USING btree (user_id, priority) WHERE is_active
+index CREATE UNIQUE INDEX pk_categorization_rules ON public.categorization_rules USING btree (id)
+index CREATE UNIQUE INDEX pk_category_budgets ON public.category_budgets USING btree (id)
+index CREATE UNIQUE INDEX ux_category_budgets ON public.category_budgets USING btree (budget_month_id, category_id)
+index CREATE UNIQUE INDEX pk_category_templates ON public.category_templates USING btree (code)
+index CREATE INDEX ix_connections_user ON public.connections USING btree (user_id)
+index CREATE UNIQUE INDEX pk_connections ON public.connections USING btree (id)
+index CREATE UNIQUE INDEX ux_connections_item ON public.connections USING btree (provider, environment, external_item_id) WHERE (external_item_id IS NOT NULL)
+index CREATE UNIQUE INDEX ux_connections_user_institution ON public.connections USING btree (user_id, provider, environment, institution_id) WHERE ((status <> 'disconnected'::text) AND (institution_id IS NOT NULL))
+index CREATE UNIQUE INDEX pk_data_protection_keys ON public.data_protection_keys USING btree (id)
+index CREATE INDEX ix_contrib_goal_date ON public.goal_contributions USING btree (goal_id, contribution_date)
+index CREATE UNIQUE INDEX pk_goal_contributions ON public.goal_contributions USING btree (id)
+index CREATE UNIQUE INDEX pk_idempotency_keys ON public.idempotency_keys USING btree (user_id, key)
+index CREATE INDEX ix_job_runs_name_started ON public.job_runs USING btree (job_name, started_at DESC)
+index CREATE UNIQUE INDEX pk_job_runs ON public.job_runs USING btree (id)
+index CREATE UNIQUE INDEX pk_provider_category_map ON public.provider_category_map USING btree (provider, provider_category)
+index CREATE INDEX ix_recurring_user_status ON public.recurring_items USING btree (user_id, status)
+index CREATE UNIQUE INDEX pk_recurring_items ON public.recurring_items USING btree (id)
+index CREATE UNIQUE INDEX ux_recurring_detected ON public.recurring_items USING btree (user_id, direction, merchant_key, cadence) WHERE ((source = 'detected'::text) AND (merchant_key IS NOT NULL))
+index CREATE INDEX ix_role_claims_role_id ON public.role_claims USING btree (role_id)
+index CREATE UNIQUE INDEX pk_role_claims ON public.role_claims USING btree (id)
+index CREATE UNIQUE INDEX pk_roles ON public.roles USING btree (id)
+index CREATE UNIQUE INDEX ux_roles_normalized_name ON public.roles USING btree (normalized_name)
+index CREATE INDEX ix_goals_user_status ON public.savings_goals USING btree (user_id, status)
+index CREATE UNIQUE INDEX pk_savings_goals ON public.savings_goals USING btree (id)
+index CREATE UNIQUE INDEX pk_sinking_funds ON public.sinking_funds USING btree (id)
+index CREATE UNIQUE INDEX ux_sinking_funds_category ON public.sinking_funds USING btree (category_id)
+index CREATE UNIQUE INDEX pk_spending_limits ON public.spending_limits USING btree (id)
+index CREATE INDEX ix_tx_account_date ON public.transactions USING btree (account_id, posted_date DESC)
+index CREATE INDEX ix_tx_user_category_date ON public.transactions USING btree (user_id, category_id, posted_date)
+index CREATE INDEX ix_tx_user_date ON public.transactions USING btree (user_id, posted_date DESC)
+index CREATE INDEX ix_tx_user_merchant ON public.transactions USING btree (user_id, merchant_key) WHERE (merchant_key IS NOT NULL)
+index CREATE UNIQUE INDEX pk_transactions ON public.transactions USING btree (id)
+index CREATE UNIQUE INDEX ux_tx_external ON public.transactions USING btree (account_id, external_transaction_id) WHERE (external_transaction_id IS NOT NULL)
+index CREATE UNIQUE INDEX ux_tx_import ON public.transactions USING btree (account_id, import_hash) WHERE (import_hash IS NOT NULL)
+index CREATE INDEX ix_user_claims_user_id ON public.user_claims USING btree (user_id)
+index CREATE UNIQUE INDEX pk_user_claims ON public.user_claims USING btree (id)
+index CREATE INDEX ix_user_logins_user_id ON public.user_logins USING btree (user_id)
+index CREATE UNIQUE INDEX pk_user_logins ON public.user_logins USING btree (login_provider, provider_key)
+index CREATE INDEX ix_user_roles_role_id ON public.user_roles USING btree (role_id)
+index CREATE UNIQUE INDEX pk_user_roles ON public.user_roles USING btree (user_id, role_id)
+index CREATE UNIQUE INDEX pk_user_tokens ON public.user_tokens USING btree (user_id, login_provider, name)
+index CREATE UNIQUE INDEX pk_users ON public.users USING btree (id)
+index CREATE UNIQUE INDEX ux_users_normalized_email ON public.users USING btree (normalized_email)
+index CREATE UNIQUE INDEX ux_users_normalized_user_name ON public.users USING btree (normalized_user_name)
+index CREATE UNIQUE INDEX pk_webhook_events ON public.webhook_events USING btree (id)
+index CREATE UNIQUE INDEX ux_webhook_events_dedupe ON public.webhook_events USING btree (provider, dedupe_key)
+constraint account_balance_snapshots fk_account_balance_snapshots_accounts_account_id FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+constraint account_balance_snapshots fk_account_balance_snapshots_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint account_balance_snapshots pk_account_balance_snapshots PRIMARY KEY (account_id, snapshot_date)
+constraint accounts ck_accounts_classification CHECK ((classification = ANY (ARRAY['asset'::text, 'liability'::text])))
+constraint accounts ck_accounts_mask CHECK ((char_length(mask) <= 4))
+constraint accounts ck_accounts_type CHECK ((type = ANY (ARRAY['depository'::text, 'credit'::text, 'loan'::text, 'investment'::text, 'other'::text])))
+constraint accounts fk_accounts_connections_connection_id FOREIGN KEY (connection_id) REFERENCES connections(id) ON DELETE SET NULL
+constraint accounts fk_accounts_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint accounts pk_accounts PRIMARY KEY (id)
+constraint audit_events ck_audit_events_attempted_email CHECK ((char_length(attempted_email) <= 256))
+constraint audit_events ck_audit_events_event_type CHECK ((event_type = ANY (ARRAY['login_attempt'::text, 'logout'::text, 'lockout_started'::text, 'lockout_cleared'::text, 'password_changed'::text, 'password_reset_requested'::text, 'mfa_enabled'::text, 'mfa_disabled'::text, 'mfa_challenge'::text, 'recovery_code_used'::text, 'connection_linked'::text, 'connection_removed'::text, 'real_linking_toggled'::text, 'data_exported'::text, 'account_deleted'::text])))
+constraint audit_events ck_audit_events_failure_reason CHECK ((failure_reason = ANY (ARRAY['bad_password'::text, 'unknown_user'::text, 'locked_out'::text, 'mfa_failed'::text, 'email_unconfirmed'::text, 'rate_limited'::text])))
+constraint audit_events ck_audit_events_outcome CHECK ((outcome = ANY (ARRAY['success'::text, 'failure'::text])))
+constraint audit_events ck_audit_events_user_agent CHECK ((char_length(user_agent) <= 256))
+constraint audit_events fk_audit_events_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+constraint audit_events pk_audit_events PRIMARY KEY (id)
+constraint budget_months ck_budget_months_first_day CHECK ((EXTRACT(day FROM month) = (1)::numeric))
+constraint budget_months ck_budget_months_status CHECK ((status = ANY (ARRAY['open'::text, 'closed'::text])))
+constraint budget_months fk_budget_months_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint budget_months pk_budget_months PRIMARY KEY (id)
+constraint budget_profiles ck_budget_profiles_income_mode CHECK ((income_mode = ANY (ARRAY['recurring'::text, 'median_3m'::text, 'min_3m'::text, 'manual'::text])))
+constraint budget_profiles ck_budget_profiles_lookahead CHECK (((income_lookahead_days >= 0) AND (income_lookahead_days <= 7)))
+constraint budget_profiles ck_budget_profiles_manual_income CHECK ((manual_monthly_income >= (0)::numeric))
+constraint budget_profiles ck_budget_profiles_manual_income_required CHECK (((income_mode <> 'manual'::text) OR (manual_monthly_income IS NOT NULL)))
+constraint budget_profiles ck_budget_profiles_pct_range CHECK ((((needs_pct >= 0) AND (needs_pct <= 100)) AND ((wants_pct >= 0) AND (wants_pct <= 100)) AND ((savings_pct >= 0) AND (savings_pct <= 100))))
+constraint budget_profiles ck_budget_profiles_pct_sum CHECK ((((needs_pct + wants_pct) + savings_pct) = 100))
+constraint budget_profiles ck_budget_profiles_safety_buffer CHECK ((safety_buffer >= (0)::numeric))
+constraint budget_profiles fk_budget_profiles_budget_styles_budget_style_id FOREIGN KEY (budget_style_id) REFERENCES budget_styles(id)
+constraint budget_profiles fk_budget_profiles_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint budget_profiles pk_budget_profiles PRIMARY KEY (user_id)
+constraint budget_styles ck_budget_styles_pct_range CHECK ((((needs_pct >= 0) AND (needs_pct <= 100)) AND ((wants_pct >= 0) AND (wants_pct <= 100)) AND ((savings_pct >= 0) AND (savings_pct <= 100))))
+constraint budget_styles ck_budget_styles_pct_sum CHECK ((((needs_pct + wants_pct) + savings_pct) = 100))
+constraint budget_styles pk_budget_styles PRIMARY KEY (id)
+constraint categories ck_categories_bucket CHECK ((bucket = ANY (ARRAY['need'::text, 'want'::text, 'savings'::text])))
+constraint categories ck_categories_kind CHECK ((kind = ANY (ARRAY['income'::text, 'fixed'::text, 'flexible'::text, 'sinking'::text, 'transfer'::text])))
+constraint categories ck_categories_name CHECK ((char_length(name) <= 60))
+constraint categories ck_categories_shape CHECK ((((parent_id IS NULL) AND (kind IS NULL) AND (bucket IS NULL)) OR ((parent_id IS NOT NULL) AND (kind = ANY (ARRAY['income'::text, 'transfer'::text])) AND (bucket IS NULL)) OR ((parent_id IS NOT NULL) AND (kind = ANY (ARRAY['fixed'::text, 'flexible'::text, 'sinking'::text])) AND (bucket IS NOT NULL))))
+constraint categories fk_categories_categories_parent_id FOREIGN KEY (parent_id) REFERENCES categories(id) ON DELETE CASCADE
+constraint categories fk_categories_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint categories pk_categories PRIMARY KEY (id)
+constraint categorization_rules ck_categorization_rules_amount_range CHECK (((amount_min IS NULL) OR (amount_max IS NULL) OR (amount_min <= amount_max)))
+constraint categorization_rules ck_categorization_rules_match_field CHECK ((match_field = ANY (ARRAY['merchant'::text, 'description'::text])))
+constraint categorization_rules ck_categorization_rules_match_type CHECK ((match_type = ANY (ARRAY['equals'::text, 'contains'::text, 'starts_with'::text])))
+constraint categorization_rules ck_categorization_rules_match_value CHECK (((char_length(match_value) >= 1) AND (char_length(match_value) <= 100)))
+constraint categorization_rules fk_categorization_rules_accounts_account_id FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+constraint categorization_rules fk_categorization_rules_categories_category_id FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
+constraint categorization_rules fk_categorization_rules_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint categorization_rules pk_categorization_rules PRIMARY KEY (id)
+constraint category_budgets ck_category_budgets_planned_amount CHECK ((planned_amount >= (0)::numeric))
+constraint category_budgets ck_category_budgets_rollover_mode CHECK ((rollover_mode = ANY (ARRAY['none'::text, 'surplus'::text, 'surplus_and_deficit'::text])))
+constraint category_budgets fk_category_budgets_budget_months_budget_month_id FOREIGN KEY (budget_month_id) REFERENCES budget_months(id) ON DELETE CASCADE
+constraint category_budgets fk_category_budgets_categories_category_id FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
+constraint category_budgets fk_category_budgets_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint category_budgets pk_category_budgets PRIMARY KEY (id)
+constraint category_templates ck_category_templates_bucket CHECK ((bucket = ANY (ARRAY['need'::text, 'want'::text, 'savings'::text])))
+constraint category_templates ck_category_templates_kind CHECK ((kind = ANY (ARRAY['income'::text, 'fixed'::text, 'flexible'::text, 'sinking'::text, 'transfer'::text])))
+constraint category_templates ck_category_templates_shape CHECK ((((parent_code IS NULL) AND (kind IS NULL) AND (bucket IS NULL)) OR ((parent_code IS NOT NULL) AND (kind = ANY (ARRAY['income'::text, 'transfer'::text])) AND (bucket IS NULL)) OR ((parent_code IS NOT NULL) AND (kind = ANY (ARRAY['fixed'::text, 'flexible'::text, 'sinking'::text])) AND (bucket IS NOT NULL))))
+constraint category_templates fk_category_templates_category_templates_parent_code FOREIGN KEY (parent_code) REFERENCES category_templates(code)
+constraint category_templates pk_category_templates PRIMARY KEY (code)
+constraint connections ck_connections_environment CHECK ((environment = ANY (ARRAY['sandbox'::text, 'production'::text])))
+constraint connections ck_connections_provider CHECK ((provider = ANY (ARRAY['plaid'::text, 'simplefin'::text, 'schwab'::text])))
+constraint connections ck_connections_status CHECK ((status = ANY (ARRAY['active'::text, 'reauth_required'::text, 'error'::text, 'disconnected'::text])))
+constraint connections fk_connections_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint connections pk_connections PRIMARY KEY (id)
+constraint data_protection_keys pk_data_protection_keys PRIMARY KEY (id)
+constraint goal_contributions ck_goal_contributions_amount CHECK ((amount <> (0)::numeric))
+constraint goal_contributions fk_goal_contributions_savings_goals_goal_id FOREIGN KEY (goal_id) REFERENCES savings_goals(id) ON DELETE CASCADE
+constraint goal_contributions fk_goal_contributions_transactions_transaction_id FOREIGN KEY (transaction_id) REFERENCES transactions(id) ON DELETE SET NULL
+constraint goal_contributions fk_goal_contributions_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint goal_contributions pk_goal_contributions PRIMARY KEY (id)
+constraint idempotency_keys fk_idempotency_keys_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint idempotency_keys pk_idempotency_keys PRIMARY KEY (user_id, key)
+constraint job_runs ck_job_runs_status CHECK ((status = ANY (ARRAY['running'::text, 'succeeded'::text, 'failed'::text])))
+constraint job_runs pk_job_runs PRIMARY KEY (id)
+constraint provider_category_map fk_provider_category_map_category_templates_template_code FOREIGN KEY (template_code) REFERENCES category_templates(code)
+constraint provider_category_map pk_provider_category_map PRIMARY KEY (provider, provider_category)
+constraint recurring_items ck_recurring_items_cadence CHECK ((cadence = ANY (ARRAY['weekly'::text, 'biweekly'::text, 'semimonthly'::text, 'monthly'::text, 'quarterly'::text, 'annual'::text])))
+constraint recurring_items ck_recurring_items_direction CHECK ((direction = ANY (ARRAY['income'::text, 'expense'::text])))
+constraint recurring_items ck_recurring_items_expected_amount CHECK ((expected_amount > (0)::numeric))
+constraint recurring_items ck_recurring_items_source CHECK ((source = ANY (ARRAY['detected'::text, 'manual'::text])))
+constraint recurring_items ck_recurring_items_status CHECK ((status = ANY (ARRAY['suggested'::text, 'confirmed'::text, 'dismissed'::text])))
+constraint recurring_items ck_recurring_items_tolerance CHECK (((amount_tolerance_pct >= 0) AND (amount_tolerance_pct <= 50)))
+constraint recurring_items fk_recurring_items_accounts_account_id FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE SET NULL
+constraint recurring_items fk_recurring_items_categories_category_id FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+constraint recurring_items fk_recurring_items_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint recurring_items pk_recurring_items PRIMARY KEY (id)
+constraint role_claims fk_role_claims_roles_role_id FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
+constraint role_claims pk_role_claims PRIMARY KEY (id)
+constraint roles pk_roles PRIMARY KEY (id)
+constraint savings_goals ck_goal_link CHECK (((progress_mode <> 'account_balance'::text) OR (linked_account_id IS NOT NULL)))
+constraint savings_goals ck_goal_plan CHECK (((target_date IS NOT NULL) OR (planned_monthly_contribution IS NOT NULL)))
+constraint savings_goals ck_savings_goals_name CHECK ((char_length(name) <= 80))
+constraint savings_goals ck_savings_goals_planned_contribution CHECK ((planned_monthly_contribution >= (0)::numeric))
+constraint savings_goals ck_savings_goals_progress_mode CHECK ((progress_mode = ANY (ARRAY['account_balance'::text, 'contributions'::text])))
+constraint savings_goals ck_savings_goals_status CHECK ((status = ANY (ARRAY['active'::text, 'achieved'::text, 'archived'::text])))
+constraint savings_goals ck_savings_goals_target_amount CHECK ((target_amount > (0)::numeric))
+constraint savings_goals fk_savings_goals_accounts_linked_account_id FOREIGN KEY (linked_account_id) REFERENCES accounts(id) ON DELETE SET NULL
+constraint savings_goals fk_savings_goals_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint savings_goals pk_savings_goals PRIMARY KEY (id)
+constraint sinking_funds ck_sinking_funds_recurrence CHECK ((recurrence = ANY (ARRAY['none'::text, 'annual'::text])))
+constraint sinking_funds ck_sinking_funds_target_amount CHECK ((target_amount > (0)::numeric))
+constraint sinking_funds fk_sinking_funds_categories_category_id FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
+constraint sinking_funds fk_sinking_funds_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint sinking_funds pk_sinking_funds PRIMARY KEY (id)
+constraint spending_limits ck_spending_limits_cap_amount CHECK ((cap_amount > (0)::numeric))
+constraint spending_limits ck_spending_limits_period CHECK ((period = ANY (ARRAY['week'::text, 'month'::text, 'year'::text])))
+constraint spending_limits fk_spending_limits_categories_category_id FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
+constraint spending_limits fk_spending_limits_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint spending_limits pk_spending_limits PRIMARY KEY (id)
+constraint transactions ck_transactions_amount CHECK ((amount <> (0)::numeric))
+constraint transactions ck_transactions_category_source CHECK ((category_source = ANY (ARRAY['user'::text, 'rule'::text, 'history'::text, 'provider'::text, 'none'::text])))
+constraint transactions ck_transactions_notes CHECK ((char_length(notes) <= 500))
+constraint transactions fk_transactions_accounts_account_id FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+constraint transactions fk_transactions_categories_category_id FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+constraint transactions fk_transactions_recurring_items_recurring_item_id FOREIGN KEY (recurring_item_id) REFERENCES recurring_items(id) ON DELETE SET NULL
+constraint transactions fk_transactions_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint transactions pk_transactions PRIMARY KEY (id)
+constraint user_claims fk_user_claims_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint user_claims pk_user_claims PRIMARY KEY (id)
+constraint user_logins fk_user_logins_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint user_logins pk_user_logins PRIMARY KEY (login_provider, provider_key)
+constraint user_roles fk_user_roles_roles_role_id FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
+constraint user_roles fk_user_roles_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint user_roles pk_user_roles PRIMARY KEY (user_id, role_id)
+constraint user_tokens fk_user_tokens_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+constraint user_tokens pk_user_tokens PRIMARY KEY (user_id, login_provider, name)
+constraint users ck_users_display_name CHECK ((char_length(display_name) <= 80))
+constraint users pk_users PRIMARY KEY (id)
+constraint webhook_events ck_webhook_events_status CHECK ((status = ANY (ARRAY['received'::text, 'processed'::text, 'failed'::text])))
+constraint webhook_events pk_webhook_events PRIMARY KEY (id)

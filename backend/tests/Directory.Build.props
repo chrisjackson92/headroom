@@ -6,6 +6,9 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- Run through VSTest (xunit.runner.visualstudio) so `dotnet test` and coverlet.collector work on the .NET 10 SDK
+         without opting the whole repo into the Microsoft.Testing.Platform runner. -->
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
   </PropertyGroup>
 
   <ItemGroup>

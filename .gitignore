@@ -41,3 +41,6 @@ Thumbs.db
 
 # ── Agent tooling (local settings only) ──────────────────
 .claude/settings.local.json
+
+# Snapshot test output (schema drift)
+*.received.txt
