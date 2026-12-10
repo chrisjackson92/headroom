@@ -3,7 +3,7 @@
  *
  * **Design decisions:**
  * - `NavLink` sets `aria-current="page"` on the active item; the active style is also not
- *   colour-only (weight + indicator bar).
+ *   colour-only (weight + tint; a side bar on a rounded item is an Impeccable `side-tab` finding).
  * - Hidden below `md`, where `MobileTabBar` takes over (BLU-004 §6.2).
  *
  * Used by: `AppShell`.
@@ -29,9 +29,9 @@ function SidebarLink({ item }: { item: NavItem }) {
         to={item.to}
         className={({ isActive }) =>
           cn(
-            "flex min-h-11 items-center gap-3 rounded-md border-l-4 border-transparent px-3",
+            "flex min-h-11 items-center gap-3 rounded-md px-3",
             "text-text-secondary hover:bg-accent hover:text-text-primary",
-            isActive && "border-primary bg-accent font-semibold text-text-primary",
+            isActive && "bg-accent font-semibold text-text-primary",
           )
         }
         data-testid={item.testId}
