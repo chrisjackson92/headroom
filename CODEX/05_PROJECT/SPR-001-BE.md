@@ -2,13 +2,13 @@
 id: SPR-001-BE
 title: "Foundation — Solution, Database, Pipeline, CI"
 type: how-to
-status: ACTIVE
+status: REVIEW
 owner: architect
 agents: [coder, tester]
 tags: [project-management, sprint, workflow, backend]
 related: [BCK-001, AGT-002-BE, BLU-002, BLU-002-SD, BLU-003, CON-001, CON-002, GOV-008]
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 version: 1.0.0
 ---
 
@@ -62,7 +62,7 @@ version: 1.0.0
   - `dotnet build -warnaserror` passes from a clean clone
   - Using `DateTime.UtcNow` anywhere in `src/` fails the build (demonstrated once, then reverted)
   - Only BLU-003 §12 allowlisted packages referenced (EVO-002 item 2)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-002: Local environment
 - **Backlog:** B-002
@@ -79,7 +79,7 @@ version: 1.0.0
   - `docker compose up -d` → both services healthy
   - API boots on `:5080` with only user-secrets configured
   - Missing `ConnectionStrings:Headroom` → startup fails with a clear message naming the key (test)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-003: Persistence and full schema
 - **Backlog:** B-003
@@ -98,7 +98,7 @@ version: 1.0.0
   - Schema snapshot test (information_schema tables/columns/types/indexes/checks) matches BLU-002
   - Isolation test: for **every** user-owned entity, user A's context cannot read user B's rows
   - `IgnoreQueryFilters()` appears only in allowlisted files (architecture test)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-004: Reference seed
 - **Backlog:** B-004
@@ -112,7 +112,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - BLU-002-SD verification query returns the documented counts
   - Running the seed twice changes nothing (test)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-005: HTTP pipeline
 - **Backlog:** B-005
@@ -131,7 +131,7 @@ version: 1.0.0
   - Header test runs over a 200, a 404, a 422, and a 500
   - `/health/ready` → 503 when the DB is down
   - Spoofed `X-Forwarded-For` from an untrusted IP is ignored
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-006: Observability
 - **Backlog:** B-006
@@ -146,7 +146,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Log-capture test: an object with sensitive properties is logged redacted
   - Request log line contains method, route template, status, elapsed, `TraceId`, no query string values
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-007: OpenAPI and SPA hosting
 - **Backlog:** B-007
@@ -162,7 +162,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - `GET /accounts/123` (client route) → `index.html`; `GET /api/nope` → 404 Problem JSON, never HTML
   - Changing a DTO without regenerating `openapi.json` fails the drift test
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-008: Jobs host
 - **Backlog:** B-008
@@ -179,7 +179,7 @@ version: 1.0.0
   - Unknown job → exit 2 with usage text
   - Two concurrent runs of the same job → one runs, the other records `skipped` and exits 0
   - A throwing user in a batch is logged and counted; the run still succeeds
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-009: Architecture tests, Docker, CI
 - **Backlog:** B-009
@@ -194,7 +194,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - CI green on the sprint PR; deliberately breaking a layer rule fails CI
   - `docker build` succeeds; container serves `/health/live` 200 and `index.html` (with the FE build present)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ---
 
@@ -202,15 +202,15 @@ version: 1.0.0
 
 | Task | Agent | Status | Branch | Audited |
 |:-----|:------|:-------|:-------|:--------|
-| T-001 | BE | [ ] | `feature/SPR-001-BE-foundation` | [ ] |
-| T-002 | BE | [ ] | `feature/SPR-001-BE-foundation` | [ ] |
-| T-003 | BE | [ ] | `feature/SPR-001-BE-foundation` | [ ] |
-| T-004 | BE | [ ] | `feature/SPR-001-BE-foundation` | [ ] |
-| T-005 | BE | [ ] | `feature/SPR-001-BE-foundation` | [ ] |
-| T-006 | BE | [ ] | `feature/SPR-001-BE-foundation` | [ ] |
-| T-007 | BE | [ ] | `feature/SPR-001-BE-foundation` | [ ] |
-| T-008 | BE | [ ] | `feature/SPR-001-BE-foundation` | [ ] |
-| T-009 | BE | [ ] | `feature/SPR-001-BE-foundation` | [ ] |
+| T-001 | BE | [x] | `feature/SPR-001-BE-foundation` | [ ] |
+| T-002 | BE | [x] | `feature/SPR-001-BE-foundation` | [ ] |
+| T-003 | BE | [x] | `feature/SPR-001-BE-foundation` | [ ] |
+| T-004 | BE | [x] | `feature/SPR-001-BE-foundation` | [ ] |
+| T-005 | BE | [x] | `feature/SPR-001-BE-foundation` | [ ] |
+| T-006 | BE | [x] | `feature/SPR-001-BE-foundation` | [ ] |
+| T-007 | BE | [x] | `feature/SPR-001-BE-foundation` | [ ] |
+| T-008 | BE | [x] | `feature/SPR-001-BE-foundation` | [ ] |
+| T-009 | BE | [x] | `feature/SPR-001-BE-foundation` | [ ] |
 
 ---
 
@@ -219,6 +219,19 @@ version: 1.0.0
 | # | Blocker | Filed by | DEF/EVO ID | Status |
 |:--|:--------|:---------|:-----------|:-------|
 | 1 | EVO-002 approval (idempotency table, allowlist, PR rule, carry recalculation) | Architect | EVO-002 | Resolved 2026-12-09 |
+| 2 | T-009: `index.html` served from the FE build is **deferred to A-019 (Architect integration)**. `frontend/` is not on this branch; the .NET stages were verified with an uncommitted stub `wwwroot/index.html` (`/health/live` 200, client route → stub shell, `/api/nope` → Problem JSON, non-root user). CI does not run `docker build` until `frontend/` exists | AGT-002-BE | — | Open |
+| 3 | Question (BLU-002 §3.18 vs T-008): the `job_runs.status` CHECK has no `skipped`. A skipped run is recorded as `succeeded` with `detail.outcome = "skipped"`. Add `skipped` to the CHECK? | AGT-002-BE | — | Open |
+| 4 | Question (BLU-003 §10): `Plaid:Sandbox:*` is marked required, but no keys exist this sprint. Implemented as optional until SPR-003 (only `Plaid:WebhookUrl` is required). Confirm | AGT-002-BE | — | Open |
+| 5 | Question (BLU-002 §4 "no speculative indexes"): EF's automatic FK indexes are disabled, so these FK columns have no leading index: budget_profiles.budget_style_id, categories.parent_id, categorization_rules.account_id/category_id, category_budgets.category_id/user_id, category_templates.parent_code, goal_contributions.transaction_id/user_id, provider_category_map.template_code, recurring_items.account_id/category_id, savings_goals.linked_account_id, sinking_funds.user_id, spending_limits.category_id/user_id, transactions.category_id (partly covered by ix_tx_user_category_date)/recurring_item_id. Parent deletes (ON DELETE CASCADE/SET NULL) scan these tables. Add indexes? | AGT-002-BE | — | Open |
+| 6 | Question (BLU-002 §3.7): in `ux_categories_name (user_id, parent_id, lower(name))`, group rows have parent_id NULL, so NULLs are distinct and group names are not unique per user. Literal DDL kept; consider `NULLS NOT DISTINCT` (PG 15+) | AGT-002-BE | — | Open |
+| 7 | Question (BLU-002 §3.18): webhook_events columns have no NULL markers. Implemented as NOT NULL except `processed_at`, with no defaults and no provider CHECK. Confirm | AGT-002-BE | — | Open |
+| 8 | Question (BLU-002 §3.3): "manual_monthly_income required when income_mode = manual" is implemented as CHECK `ck_budget_profiles_manual_income_required`. Confirm | AGT-002-BE | — | Open |
+| 9 | Note (BLU-003 §3): Identity `User`/`Role` live in Infrastructure (`Persistence/Identity`) because Domain must not reference Identity. The Identity schema v3 passkeys table is not created (not in BLU-002) | AGT-002-BE | — | Open |
+| 10 | Note (BLU-002 §1.1 says EF Core 9): EF Core 10 / Npgsql 10 is used per BLU-003 §12 (.NET 10). The OTel EF Core instrumentation is prerelease only (1.21.0-beta.2) | AGT-002-BE | — | Open |
+| 11 | Note (BLU-003 §12): FsCheck.Xunit targets xunit v2; with xunit.v3 the package is FsCheck.Xunit.v3. FsCheck is unused this sprint; decide before SPR-005 | AGT-002-BE | — | Open |
+| 12 | Note (GOV-006): logs carry `TraceId` = W3C traceparent (as in the CON-001 example) via LogContext. GOV-006 also mentions CorrelationId; none is added | AGT-002-BE | — | Open |
+| 13 | Note: `.github/dependabot.yml` nuget/docker entries are left to the Architect (the file says they are added at the end of SPR-001) | AGT-002-BE | — | Open |
+| 14 | Fix found by tests (T-005), please review: ForwardedHeadersMiddleware trusts **every** peer when KnownIPNetworks and KnownProxies are both empty; forwarded headers are now disabled unless `Security:TrustedProxyNetworks` is set. In addition, `MapControllers().RequireRateLimiting()` overrode `[EnableRateLimiting]`, so a convention now applies `standard` only to actions without a policy | AGT-002-BE | — | Open |
 
 ---
 
@@ -226,7 +239,7 @@ version: 1.0.0
 
 - [ ] All tasks pass acceptance criteria
 - [ ] All GOV compliance checks pass (Architect audit)
-- [ ] All checks pass: `dotnet build backend/Headroom.sln -warnaserror && dotnet test backend/Headroom.sln && dotnet format backend/Headroom.sln --verify-no-changes`
+- [x] All checks pass: `dotnet build backend/Headroom.sln -warnaserror && dotnet test backend/Headroom.sln && dotnet format backend/Headroom.sln --verify-no-changes`
 - [ ] CI green on the sprint PR
 - [ ] `backend/openapi.json` regenerated and matches CON-002 for this sprint's routes
 - [ ] Architect audit complete (VER-001 checklist)
