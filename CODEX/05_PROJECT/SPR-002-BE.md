@@ -59,7 +59,7 @@ version: 1.0.0
   - Merged as an early **contract-stub PR** after Architect parity check (EVO-002 item 3) so the paired FE sprint can run `gen:api` on day one
 - **Acceptance criteria:**
   - Architect parity check: route, method, auth policy, DTO fields, and status codes match CON-002 exactly
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (contract-stub PR; awaiting Architect parity check)
 
 ### T-019: Identity foundation
 - **Backlog:** B-010
@@ -202,7 +202,7 @@ version: 1.0.0
 
 | Task | Agent | Status | Branch | Audited |
 |:-----|:------|:-------|:-------|:--------|
-| T-018 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |
+| T-018 | BE | [x] | `feature/SPR-002-BE-identity` | [ ] |
 | T-019 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |
 | T-020 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |
 | T-021 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |

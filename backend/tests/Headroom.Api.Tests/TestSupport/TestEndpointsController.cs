@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Logging;
@@ -7,6 +8,7 @@ namespace Headroom.Api.Tests.TestSupport;
 
 /// <summary>Test-only endpoints, added to the host through an application part. Never shipped.</summary>
 [ApiController]
+[AllowAnonymous]
 [Route("api/test")]
 public sealed partial class TestEndpointsController(ILogger<TestEndpointsController> logger) : ControllerBase
 {

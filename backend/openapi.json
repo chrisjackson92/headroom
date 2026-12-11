@@ -5,6 +5,957 @@
     "version": "v1"
   },
   "paths": {
+    "/api/auth/csrf": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Issues the `XSRF-TOKEN` cookie.",
+        "operationId": "authCsrf",
+        "responses": {
+          "204": {
+            "description": "501 until implemented."
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Registers an account; the answer never reveals whether the email exists.",
+        "operationId": "authRegister",
+        "requestBody": {
+          "description": "Registration.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptedDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomValidationProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/confirm-email": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Confirms an email address.",
+        "operationId": "authConfirmEmail",
+        "requestBody": {
+          "description": "User ID and token.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmEmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/resend-confirmation": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Sends the confirmation email again.",
+        "operationId": "authResendConfirmation",
+        "requestBody": {
+          "description": "Email.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendConfirmationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptedDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Signs in with email and password.",
+        "operationId": "authLogin",
+        "requestBody": {
+          "description": "Credentials.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResultDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login/mfa": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Completes sign-in with a second factor (needs the two-factor cookie).",
+        "operationId": "authLoginMfa",
+        "requestBody": {
+          "description": "Code or recovery code.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginMfaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResultDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Ends the session.",
+        "operationId": "authLogout",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "The signed-in user.",
+        "operationId": "authMe",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/forgot-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Emails a reset link if the account exists.",
+        "operationId": "authForgotPassword",
+        "requestBody": {
+          "description": "Email.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptedDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/reset-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Sets a new password from an emailed token.",
+        "operationId": "authResetPassword",
+        "requestBody": {
+          "description": "Email, token and new password.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomValidationProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "patch": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Updates display name and time zone.",
+        "operationId": "meUpdate",
+        "requestBody": {
+          "description": "Fields to change.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomValidationProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/change-password": {
+      "post": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Changes the password and revokes other sessions.",
+        "operationId": "meChangePassword",
+        "requestBody": {
+          "description": "Current and new password.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomValidationProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/mfa": {
+      "get": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "MFA status.",
+        "operationId": "meMfaStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaStatusDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/mfa/setup": {
+      "post": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Returns the authenticator key to enroll.",
+        "operationId": "meMfaSetup",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaSetupDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/mfa/enable": {
+      "post": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Enables MFA and returns recovery codes once.",
+        "operationId": "meMfaEnable",
+        "requestBody": {
+          "description": "Authenticator code.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomValidationProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/mfa/disable": {
+      "post": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Disables MFA.",
+        "operationId": "meMfaDisable",
+        "requestBody": {
+          "description": "Password and authenticator code.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaDisableRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/mfa/recovery-codes": {
+      "post": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Replaces the recovery codes.",
+        "operationId": "meMfaRecoveryCodes",
+        "requestBody": {
+          "description": "Authenticator code.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/sessions/revoke-all": {
+      "post": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Signs out everywhere, including here.",
+        "operationId": "meRevokeAllSessions",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/security-events": {
+      "get": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "The user's own sign-in and security history.",
+        "operationId": "meSecurityEvents",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Page size, 1–200, default 50.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Cursor from the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfSecurityEventDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health/live": {
       "get": {
         "summary": "Process is up (CON-002 §14).",
@@ -54,6 +1005,69 @@
   },
   "components": {
     "schemas": {
+      "AcceptedDto": {
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Always the same generic text for a given route."
+          }
+        },
+        "description": "A 202 body that is the same whatever happened (CON-001 §2.5: no account enumeration)."
+      },
+      "ChangePasswordRequest": {
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "description": "Current password."
+          },
+          "newPassword": {
+            "type": "string",
+            "description": "New password (CON-001 §2.5)."
+          }
+        },
+        "description": "Body of `POST /api/me/change-password`."
+      },
+      "ConfirmEmailRequest": {
+        "required": [
+          "userId",
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "User ID from the emailed link.",
+            "format": "uuid"
+          },
+          "token": {
+            "type": "string",
+            "description": "Token from the emailed link."
+          }
+        },
+        "description": "Body of `POST /api/auth/confirm-email`."
+      },
+      "ForgotPasswordRequest": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address."
+          }
+        },
+        "description": "Body of `POST /api/auth/forgot-password`."
+      },
       "HeadroomProblem": {
         "required": [
           "type",
@@ -145,7 +1159,384 @@
           }
         },
         "description": "RFC 9457 validation problem (CON-001 §3.1)."
+      },
+      "LoginMfaRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Six-digit authenticator code."
+          },
+          "recoveryCode": {
+            "type": "string",
+            "description": "Single-use recovery code."
+          }
+        },
+        "description": "Body of `POST /api/auth/login/mfa`. Exactly one of the two fields."
+      },
+      "LoginRequest": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address."
+          },
+          "password": {
+            "type": "string",
+            "description": "Password."
+          }
+        },
+        "description": "Body of `POST /api/auth/login`."
+      },
+      "LoginResultDto": {
+        "required": [
+          "status",
+          "user"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "Outcome.",
+            "$ref": "#/components/schemas/LoginStatus"
+          },
+          "user": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The signed-in user, or `null` when a second factor is needed.",
+                "$ref": "#/components/schemas/MeDto"
+              }
+            ]
+          }
+        },
+        "description": "Result of a sign-in step."
+      },
+      "LoginStatus": {
+        "enum": [
+          "signedIn",
+          "mfaRequired"
+        ],
+        "description": "How far sign-in got (CON-002 §1)."
+      },
+      "MeDto": {
+        "required": [
+          "id",
+          "email",
+          "displayName",
+          "timeZone",
+          "isDemo",
+          "isAdmin",
+          "emailConfirmed",
+          "mfaEnabled",
+          "realLinkingEnabled",
+          "budgetWizardCompleted"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "User ID.",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email address."
+          },
+          "displayName": {
+            "type": "string",
+            "description": "Display name."
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "IANA time zone ID."
+          },
+          "isDemo": {
+            "type": "boolean",
+            "description": "The shared demo user."
+          },
+          "isAdmin": {
+            "type": "boolean",
+            "description": "Has the `admin` role."
+          },
+          "emailConfirmed": {
+            "type": "boolean",
+            "description": "Email address confirmed."
+          },
+          "mfaEnabled": {
+            "type": "boolean",
+            "description": "TOTP enrolled."
+          },
+          "realLinkingEnabled": {
+            "type": "boolean",
+            "description": "Allowlisted for production providers."
+          },
+          "budgetWizardCompleted": {
+            "type": "boolean",
+            "description": "Budget setup wizard finished."
+          }
+        },
+        "description": "The signed-in user (CON-002 §1)."
+      },
+      "MfaCodeRequest": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Six-digit authenticator code."
+          }
+        },
+        "description": "Body of `POST /api/me/mfa/enable` and `/recovery-codes`."
+      },
+      "MfaDisableRequest": {
+        "required": [
+          "password",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "description": "Current password."
+          },
+          "code": {
+            "type": "string",
+            "description": "Six-digit authenticator code."
+          }
+        },
+        "description": "Body of `POST /api/me/mfa/disable`."
+      },
+      "MfaSetupDto": {
+        "required": [
+          "sharedKey",
+          "authenticatorUri"
+        ],
+        "type": "object",
+        "properties": {
+          "sharedKey": {
+            "type": "string",
+            "description": "Base32 key for manual entry."
+          },
+          "authenticatorUri": {
+            "type": "string",
+            "description": "`otpauth://` URI for a QR code."
+          }
+        },
+        "description": "Response of `POST /api/me/mfa/setup`."
+      },
+      "MfaStatusDto": {
+        "required": [
+          "enabled",
+          "recoveryCodesRemaining"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "TOTP enrolled."
+          },
+          "recoveryCodesRemaining": {
+            "type": "integer",
+            "description": "Unused recovery codes.",
+            "format": "int32"
+          }
+        },
+        "description": "Response of `GET /api/me/mfa`."
+      },
+      "PageOfSecurityEventDto": {
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecurityEventDto"
+            },
+            "description": "Items in order."
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Opaque cursor for the next page, or `null` on the last page."
+          }
+        },
+        "description": "A keyset page (CON-001 §8, CON-002 §2)."
+      },
+      "RecoveryCodesDto": {
+        "required": [
+          "recoveryCodes"
+        ],
+        "type": "object",
+        "properties": {
+          "recoveryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The codes."
+          }
+        },
+        "description": "Newly generated recovery codes, shown once."
+      },
+      "RegisterRequest": {
+        "required": [
+          "email",
+          "password",
+          "displayName",
+          "timeZone"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address; also the sign-in name."
+          },
+          "password": {
+            "type": "string",
+            "description": "Password (CON-001 §2.5)."
+          },
+          "displayName": {
+            "type": "string",
+            "description": "Name shown in the app, at most 80 characters."
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "IANA time zone ID."
+          }
+        },
+        "description": "Body of `POST /api/auth/register`."
+      },
+      "ResendConfirmationRequest": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address."
+          }
+        },
+        "description": "Body of `POST /api/auth/resend-confirmation`."
+      },
+      "ResetPasswordRequest": {
+        "required": [
+          "email",
+          "token",
+          "newPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address from the emailed link."
+          },
+          "token": {
+            "type": "string",
+            "description": "Token from the emailed link."
+          },
+          "newPassword": {
+            "type": "string",
+            "description": "New password (CON-001 §2.5)."
+          }
+        },
+        "description": "Body of `POST /api/auth/reset-password`."
+      },
+      "SecurityEventDto": {
+        "required": [
+          "id",
+          "occurredAt",
+          "eventType",
+          "outcome",
+          "ipAddress",
+          "userAgent"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Event ID.",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "description": "When it happened (UTC).",
+            "format": "date-time"
+          },
+          "eventType": {
+            "type": "string",
+            "description": "Event type in camelCase, e.g. `loginAttempt`."
+          },
+          "outcome": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Success or failure, when applicable.",
+                "$ref": "#/components/schemas/SecurityEventOutcome"
+              }
+            ]
+          },
+          "ipAddress": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Client IP address."
+          },
+          "userAgent": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Client user agent."
+          }
+        },
+        "description": "One entry of the user's security history. The internal failure reason is never exposed."
+      },
+      "SecurityEventOutcome": {
+        "enum": [
+          "success",
+          "failure",
+          null
+        ]
+      },
+      "UpdateMeRequest": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "description": "New display name."
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "New IANA time zone ID."
+          }
+        },
+        "description": "Body of `PATCH /api/me`. An omitted field is unchanged."
       }
     }
-  }
+  },
+  "tags": [
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Me"
+    }
+  ]
 }
