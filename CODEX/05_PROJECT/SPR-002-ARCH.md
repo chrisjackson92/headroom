@@ -50,7 +50,7 @@ version: 1.0.0
 - **Category:** ARCH-INFRA
 - **Dependencies:** Human signs up
 - **Deliverable:** Subscription ready
-- **Status:** [ ] Not Started
+- **Status:** [x] Done 2026-12-12 (region eastus2; alerts to the Human's chosen address)
 
 ### A-021: Bicep (`infra/azure`): Log Analytics (0.15 GB cap), Container Apps env, Key Vault (RBAC) + KEK `hr-kek`, PostgreSQL B1ms (firewall, TLS, 7-day backups), ACS Email, user-assigned managed identity
 - **Category:** ARCH-INFRA
@@ -100,7 +100,7 @@ version: 1.0.0
 
 | Task | Category | Status | Human needed |
 |:-----|:---------|:-------|:-------------|
-| A-020 | ARCH-INFRA | [ ] | 👤 |
+| A-020 | ARCH-INFRA | [x] | 2026-12-12: `rg-headroom-prod` (eastus2), budgets $15/$20, providers registered |
 | A-021 | ARCH-INFRA | [ ] | — |
 | A-022 | ARCH-DEPLOY | [ ] | — |
 | A-023 | ARCH-INFRA | [ ] | — |
