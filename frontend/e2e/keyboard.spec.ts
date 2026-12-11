@@ -113,7 +113,7 @@ test.describe("mobile tab order @mobile", () => {
 
   test("bottom tabs run left to right", async ({ page }) => {
     await open(page, "/dashboard");
-    await tabSequence(page, 3);
+    await tabSequence(page, 4);
     let previous = await focusedBox(page);
     for (let i = 0; i < 4; i += 1) {
       await page.keyboard.press("Tab");

@@ -2,7 +2,7 @@
 id: SPR-002-FE
 title: "Identity & Security — Auth Screens, MFA, Settings"
 type: how-to
-status: PLANNING
+status: REVIEW
 owner: architect
 agents: [coder, tester]
 tags: [project-management, sprint, workflow, frontend]
@@ -147,7 +147,7 @@ version: 1.0.0
   - Landing (value proposition, screenshots placeholder, 'Try the demo' button stub until SPR-007); `/privacy` incl. IP logging, data retention, deletion, Plaid disclosure
 - **Acceptance criteria:**
   - Lighthouse a11y = 100 on both pages
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-099: Destructive tokens and enter/exit animations
 - **Backlog:** EVO follow-up
@@ -176,7 +176,7 @@ version: 1.0.0
 | T-031 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 | T-032 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 | T-033 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
-| T-034 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
+| T-034 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 | T-099 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 
 ---
@@ -187,6 +187,8 @@ version: 1.0.0
 |:--|:--------|:---------|:-----------|:-------|
 | 1 | EVO-002 approval (idempotency table, allowlist, PR rule, carry recalculation) | Architect | EVO-002 | Resolved 2026-12-09 |
 | 2 | T-029 criterion "lockout message shows the retry window from the Problem response" conflicts with CON-001 §2.4: a locked account answers `401 invalid_credentials` with no window. Implemented per contract: generic hint after 3 consecutive failures (in-memory count); `429` uses the `Retry-After` header | FE | n/a (CON-001 §2.4) | Resolved by Architect |
+| 3 | T-034 privacy policy states no retention periods or deletion SLA: none are fixed in any CON-/BLU-/BCK- doc. Wording is general; owner to supply figures before launch | FE | n/a | Open (owner decision) |
+| 4 | T-034 "Lighthouse a11y = 100" could not be run: `@lhci/cli` is not installed and adding it is outside BLU-004 §11. axe (WCAG 2.2 AA, light and dark, 390 and 1280 px) reports zero violations on both pages | FE | n/a | Open (unverified) |
 
 ---
 
