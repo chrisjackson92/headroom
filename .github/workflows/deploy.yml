@@ -1,0 +1,213 @@
+# Deploy to Azure (SPR-002-ARCH A-022; GOV-008 §6, §8, §9, §10).
+#   build  : one Docker image -> ghcr.io (GITHUB_TOKEN), plus the EF migration bundle artifact
+#   deploy : GitHub OIDC -> Azure (no stored cloud secrets), migrate, then app.bicep (API + cron Jobs)
+#
+# Manual only for now. When releases are wanted, add:
+#   push:
+#     tags: ['v*']
+# The `production` environment is the OIDC subject (repo:chrisjackson92/headroom:environment:production) and can
+# carry required reviewers. One-time setup: infra/azure/scripts/bootstrap-oidc.ps1 and infra/azure/README.md.
+#
+# Repository VARIABLES (not secrets): AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID,
+# optional AZURE_RESOURCE_GROUP (default rg-headroom-prod), optional TRUSTED_PROXY_NETWORKS (comma-separated CIDRs).
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_migrations:
+        description: Apply EF migrations before deploying
+        type: boolean
+        default: true
+      deploy_jobs:
+        description: Create or update the cron Jobs (GOV-008 §8)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  ContinuousIntegrationBuild: "true"
+  REGISTRY: ghcr.io
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.ref.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image name (ghcr requires lowercase)
+        id: name
+        env:
+          REPO: ${{ github.repository }}
+        run: echo "image=${REGISTRY}/${REPO,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push (full Dockerfile)
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.name.outputs.image }}:${{ github.sha }}
+            ${{ steps.name.outputs.image }}:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Pin the image by digest
+        id: ref
+        env:
+          IMAGE: ${{ steps.name.outputs.image }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: echo "image=${IMAGE}@${DIGEST}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: EF migration bundle (linux-x64, self-contained)
+        run: |
+          dotnet tool restore
+          dotnet ef migrations bundle \
+            --project backend/src/Headroom.Infrastructure \
+            --startup-project backend/src/Headroom.Infrastructure \
+            --self-contained --target-runtime linux-x64 \
+            --output "${RUNNER_TEMP}/efbundle" --force
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: efbundle
+          path: ${{ runner.temp }}/efbundle
+          retention-days: 7
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # GitHub OIDC token for azure/login
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP || 'rg-headroom-prod' }}
+      IMAGE: ${{ needs.build.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Require the Azure identifiers (repository variables)
+        env:
+          CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          for v in CLIENT_ID TENANT_ID SUBSCRIPTION_ID; do
+            if [ -z "${!v}" ]; then
+              echo "::error::Repository variable AZURE_${v} is not set. Run infra/azure/scripts/bootstrap-oidc.ps1."
+              exit 1
+            fi
+          done
+
+      - name: Azure login (OIDC, no client secret)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Locate Key Vault and PostgreSQL; check required secrets exist
+        run: |
+          KV=$(az keyvault list -g "$RG" --query "[0].name" -o tsv)
+          PG=$(az postgres flexible-server list -g "$RG" --query "[0].name" -o tsv)
+          if [ -z "$KV" ] || [ -z "$PG" ]; then
+            echo "::error::Key Vault or PostgreSQL not found in $RG. Deploy infra/azure/main.bicep first (firstDeploy=true)."
+            exit 1
+          fi
+          for s in connection-string-headroom acs-connection-string; do
+            if ! az keyvault secret show --vault-name "$KV" --name "$s" --query id -o tsv > /dev/null; then
+              echo "::error::Key Vault secret '$s' is missing (see infra/azure/README.md, one-time steps)."
+              exit 1
+            fi
+          done
+          echo "KV=$KV" >> "$GITHUB_ENV"
+          echo "PG=$PG" >> "$GITHUB_ENV"
+
+      - name: Download migration bundle
+        if: ${{ inputs.run_migrations }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: efbundle
+          path: ${{ runner.temp }}/bundle
+
+      # The server's firewall admits only Azure services, so the runner gets a temporary single-IP rule that is
+      # removed in the always() step below, even if the migration fails.
+      - name: Open a temporary firewall rule for this runner
+        if: ${{ inputs.run_migrations }}
+        run: |
+          IP=$(curl -fsS https://api.ipify.org)
+          echo "::add-mask::$IP"
+          az postgres flexible-server firewall-rule create -g "$RG" -n "$PG" \
+            --rule-name "gha-${GITHUB_RUN_ID}" --start-ip-address "$IP" --end-ip-address "$IP" -o none
+
+      - name: Apply EF migrations
+        if: ${{ inputs.run_migrations }}
+        run: |
+          CONN=$(az keyvault secret show --vault-name "$KV" --name connection-string-headroom --query value -o tsv)
+          echo "::add-mask::$CONN"
+          # The password is also masked on its own in case a tool echoes only that part.
+          PW=$(printf '%s' "$CONN" | sed -n 's/.*Password=\([^;]*\).*/\1/p')
+          if [ -n "$PW" ]; then echo "::add-mask::$PW"; fi
+          chmod +x "${RUNNER_TEMP}/bundle/efbundle"
+          "${RUNNER_TEMP}/bundle/efbundle" --connection "$CONN"
+
+      - name: Remove the temporary firewall rule
+        if: ${{ always() && inputs.run_migrations }}
+        run: |
+          az postgres flexible-server firewall-rule delete -g "$RG" -n "$PG" \
+            --rule-name "gha-${GITHUB_RUN_ID}" --yes -o none || true
+
+      - name: Deploy API and Jobs (infra/azure/app.bicep)
+        id: bicep
+        env:
+          PROXIES: ${{ vars.TRUSTED_PROXY_NETWORKS }}
+          DEPLOY_JOBS: ${{ inputs.deploy_jobs }}
+        run: |
+          ARGS=(image="$IMAGE" deployJobs="$DEPLOY_JOBS")
+          if [ -n "$PROXIES" ]; then
+            ARGS+=("trustedProxyNetworks=$(printf '%s' "$PROXIES" | jq -Rc 'split(",") | map(gsub("^\\s+|\\s+$"; ""))')")
+          fi
+          az deployment group create -g "$RG" --name "app-${GITHUB_RUN_ID}" \
+            --template-file infra/azure/app.bicep --parameters "${ARGS[@]}" \
+            --query properties.outputs.appFqdn.value -o tsv > "${RUNNER_TEMP}/fqdn"
+          echo "fqdn=$(cat "${RUNNER_TEMP}/fqdn")" >> "$GITHUB_OUTPUT"
+
+      # min replicas = 0, so the first request is a cold start (GOV-008 §10); curl retries cover it.
+      - name: Smoke test /health/ready
+        env:
+          FQDN: ${{ steps.bicep.outputs.fqdn }}
+        run: |
+          curl -fsS --retry 12 --retry-delay 5 --retry-all-errors --max-time 20 "https://${FQDN}/health/ready"
