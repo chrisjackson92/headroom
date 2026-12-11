@@ -43,3 +43,4 @@ Thumbs.db
 
 # ── Agent tooling (local settings only) ──────────────────
 .claude/settings.local.json
+.claude/worktrees/
