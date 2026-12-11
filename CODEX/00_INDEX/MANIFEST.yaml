@@ -788,3 +788,15 @@ documents:
       APPROVED + applied 2026-12-09: idempotency_keys table (BLU-002), explicit package
       allowlist incl. 7 small new deps (BLU-003/004), branch-per-sprint + contract-stub PR
       (GOV-003 §19), nightly carry-chain recalculation for closed months (BLU-005 §3).
+
+  - id: EVO-003
+    path: 60_EVOLUTION/EVO-003_SPR-001-FE_Findings.md
+    title: "SPR-001-FE Findings — Destructive Text Contrast, Allowlist Companions, shadcn Animation CSS"
+    type: proposal
+    status: PROPOSED
+    tags: [evolution, frontend, accessibility, dependencies]
+    agents: [coder, architect]
+    summary: >
+      From SPR-001-FE: --destructive fails 4.5:1 as text (propose #c62828 / #f97066); ratify
+      peer/companion packages in BLU-004 §11; own animation keyframes instead of tw-animate-css;
+      /health outside dev proxy (info).

@@ -1,0 +1,62 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Headroom API (frontend bootstrap fixture)",
+    "version": "0.0.0-bootstrap",
+    "description": "Bootstrap fixture used by `npm run gen:api:bootstrap` until the backend commits backend/openapi.json (SPR-001-BE T-007). Contains ONLY the CON-002 §14 health routes and the CON-001 §3 Problem Details schema. Do not add routes here: routes come from the backend's generated document."
+  },
+  "paths": {
+    "/health/live": {
+      "get": {
+        "operationId": "getHealthLive",
+        "summary": "Process is up (CON-002 §14).",
+        "tags": ["Health"],
+        "responses": {
+          "200": {
+            "description": "Healthy",
+            "content": { "text/plain": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "getHealthReady",
+        "summary": "Database reachable (CON-002 §14).",
+        "tags": ["Health"],
+        "responses": {
+          "200": {
+            "description": "Healthy",
+            "content": { "text/plain": { "schema": { "type": "string" } } }
+          },
+          "503": {
+            "description": "Unhealthy",
+            "content": { "text/plain": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProblemDetails": {
+        "type": "object",
+        "description": "RFC 9457 Problem Details with the CON-001 §3 extensions `code` and `traceId`, and `errors` for 422 validation failures (CON-001 §3.1).",
+        "required": ["type", "title", "status", "code", "traceId"],
+        "properties": {
+          "type": { "type": "string" },
+          "title": { "type": "string" },
+          "status": { "type": "integer", "format": "int32" },
+          "detail": { "type": ["string", "null"] },
+          "instance": { "type": ["string", "null"] },
+          "code": { "type": "string" },
+          "traceId": { "type": "string" },
+          "errors": {
+            "type": ["object", "null"],
+            "additionalProperties": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "fixture-banned-live",
+  "private": true,
+  "scripts": {
+    "design": "npx impeccable live"
+  }
+}

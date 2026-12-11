@@ -1,0 +1,14 @@
+# Generated: never formatted by hand (GOV-003 §18.4)
+src/lib/api/schema.d.ts
+PRODUCT.md
+DESIGN.md
+# Vendored shadcn/ui primitives keep the CLI's formatting so `shadcn add --diff` stays readable
+src/components/ui/
+# Build and test output
+dist/
+coverage/
+storybook-static/
+playwright-report/
+test-results/
+e2e/**/*-snapshots/
+package-lock.json
