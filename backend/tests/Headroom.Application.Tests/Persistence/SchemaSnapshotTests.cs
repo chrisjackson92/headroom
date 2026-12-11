@@ -1,7 +1,6 @@
 // Schema snapshot (GOV-002 §7, SPR-001-BE T-003): every table, column, type, nullability, default, index,
 // and constraint of the migrated database, compared with Snapshots/schema.txt. The snapshot was reviewed line
 // by line against BLU-002. On mismatch the actual schema is written to Snapshots/schema.received.txt.
-using System.Runtime.CompilerServices;
 using System.Text;
 using Headroom.Application.Tests.TestSupport;
 using Npgsql;
@@ -79,6 +78,18 @@ public sealed class SchemaSnapshotTests(PostgresFixture fixture)
         return reader.ReadToEnd().Replace("\r\n", "\n", StringComparison.Ordinal);
     }
 
-    private static string SnapshotPath(string fileName, [CallerFilePath] string thisFile = "") =>
-        Path.Combine(Path.GetDirectoryName(thisFile)!, "Snapshots", fileName);
+    // Walks up from the test output directory ([CallerFilePath] is "/_/..." under ContinuousIntegrationBuild).
+    private static string SnapshotPath(string fileName)
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            var snapshots = Path.Combine(dir.FullName, "backend", "tests", "Headroom.Application.Tests", "Persistence", "Snapshots");
+            if (Directory.Exists(snapshots))
+            {
+                return Path.Combine(snapshots, fileName);
+            }
+        }
+
+        return Path.Combine(AppContext.BaseDirectory, fileName);
+    }
 }

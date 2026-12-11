@@ -1,7 +1,6 @@
 // SECURITY-CRITICAL: requires independent review
 // IgnoreQueryFilters() bypasses per-user isolation (BLU-002 §1.1, BLU-003 §4.4). Every call site in backend/src
 // must be listed here with a reason; the list starts empty. Adding an entry needs Architect approval.
-using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 
 namespace Headroom.ArchitectureTests;
@@ -56,8 +55,19 @@ public sealed partial class IgnoreQueryFiltersAllowlistTests
         path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
         || path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal);
 
-    private static string SourceRoot([CallerFilePath] string thisFile = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(thisFile)!, "..", "..", "src"));
+    // Walks up from the test output directory ([CallerFilePath] is "/_/..." under ContinuousIntegrationBuild).
+    private static string SourceRoot()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "backend", "Headroom.sln")))
+            {
+                return Path.Combine(dir.FullName, "backend", "src");
+            }
+        }
+
+        throw new DirectoryNotFoundException("backend/Headroom.sln not found above the test output directory.");
+    }
 
     [GeneratedRegex(@"\bIgnoreQueryFilters\s*\(")]
     private static partial Regex CallPattern();
