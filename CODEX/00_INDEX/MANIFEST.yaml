@@ -837,7 +837,7 @@ documents:
     path: 60_EVOLUTION/EVO-006_Auth_Contract_Gaps.md
     title: "Auth Contract Gaps — Resend-Confirmation Rate Limit, Middleware Order"
     type: proposal
-    status: PROPOSED
+    status: APPROVED
     tags: [evolution, security, contract, api]
     agents: [architect, coder]
     summary: >

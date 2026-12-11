@@ -8,8 +8,8 @@ agents: [developer, tester]
 tags: [architecture, contract, api, transport, cors, error-handling, security, auth]
 related: [BLU-003, BLU-004, CON-002, GOV-004, GOV-008, BLU-002]
 created: 2026-12-09
-updated: 2026-12-09
-version: 1.0.0
+updated: 2026-12-12
+version: 1.0.1
 ---
 
 > **BLUF:**
@@ -83,7 +83,7 @@ POST /api/auth/logout       {}  → 204
 GET  /api/auth/me               → 200 MeDto | 401
 ```
 
-TOTP follows RFC 6238 (Identity authenticator): 6 digits, 30-second step, ±1 step tolerance. Ten single-use recovery codes are generated at enrollment. **MFA is mandatory** before a user can create a `production` connection (PRJ-001 §5.1).
+TOTP follows RFC 6238 (Identity authenticator): 6 digits, 30-second step, ±2 step tolerance (the ASP.NET Identity authenticator default; EVO-006 item 3). Ten single-use recovery codes are generated at enrollment. **MFA is mandatory** before a user can create a `production` connection (PRJ-001 §5.1).
 
 ### 2.4 Account Lockout Policy (Human-approved 2026-12-09)
 
@@ -235,7 +235,7 @@ The Plaid domains in the CSP must be confirmed against Plaid Link's current docu
 
 | Policy | Applies to | Partition | Limit |
 |:-------|:-----------|:----------|:------|
-| `auth` | `/api/auth/login`, `/login/mfa`, `/register`, `/forgot-password`, `/reset-password`, `/confirm-email` | Client IP | **10 requests / minute**, fixed window |
+| `auth` | `/api/auth/login`, `/login/mfa`, `/register`, `/forgot-password`, `/reset-password`, `/confirm-email`, `/resend-confirmation` | Client IP | **10 requests / minute**, fixed window |
 | `demo` | `/api/auth/demo` | Client IP | 10 / minute |
 | `sync` | `POST /api/connections/{id}/sync` | User | 6 / hour |
 | `standard` | All other authenticated routes | User | 120 / minute, sliding window |
