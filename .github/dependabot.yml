@@ -6,26 +6,34 @@ updates:
     schedule:
       interval: weekly
     commit-message:
-      prefix: chore
-      include: scope
+      prefix: "chore(deps)"
   - package-ecosystem: nuget
     directory: /backend
     schedule:
       interval: weekly
+    # Majors move the approved stack (.NET 10 LTS, Node 24 LTS); take them through an EVO, not a bot PR.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message:
-      prefix: chore
-      include: scope
+      prefix: "chore(deps)"
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    # Majors move the approved stack (.NET 10 LTS, Node 24 LTS); take them through an EVO, not a bot PR.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message:
-      prefix: chore
-      include: scope
+      prefix: "chore(deps)"
   - package-ecosystem: npm
     directory: /frontend
     schedule:
       interval: weekly
+    # Majors move the approved stack (.NET 10 LTS, Node 24 LTS); take them through an EVO, not a bot PR.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message:
-      prefix: chore
-      include: scope
+      prefix: "chore(deps)"
