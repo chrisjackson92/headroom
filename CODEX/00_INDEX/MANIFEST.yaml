@@ -821,3 +821,14 @@ documents:
     summary: >
       APPROVED + applied 2026-12-11: job_runs 'skipped', companion packages and OTel EF
       prerelease, Plaid options required from SPR-003, NULLS NOT DISTINCT category names.
+
+  - id: EVO-005
+    path: 60_EVOLUTION/EVO-005_Analyzer_Suppressions_Auth.md
+    title: "Two Analyzer Suppressions Required by the Auth Contract (S3330, S4790/CA5350)"
+    type: proposal
+    status: APPROVED
+    tags: [evolution, security, coding, backend]
+    agents: [architect, coder]
+    summary: >
+      Architect-approved §18.1 suppressions: JS-readable XSRF-TOKEN cookie (CON-001 §2.2) and
+      SHA-1 for the HIBP range protocol. Line-scoped only; Human reviews with SPR-002-BE.
