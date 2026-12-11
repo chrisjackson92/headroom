@@ -832,3 +832,14 @@ documents:
     summary: >
       Architect-approved §18.1 suppressions: JS-readable XSRF-TOKEN cookie (CON-001 §2.2) and
       SHA-1 for the HIBP range protocol. Line-scoped only; Human reviews with SPR-002-BE.
+
+  - id: EVO-006
+    path: 60_EVOLUTION/EVO-006_Auth_Contract_Gaps.md
+    title: "Auth Contract Gaps — Resend-Confirmation Rate Limit, Middleware Order"
+    type: proposal
+    status: PROPOSED
+    tags: [evolution, security, contract, api]
+    agents: [architect, coder]
+    summary: >
+      Add resend-confirmation to the auth rate limit (CON-001 §6); authentication before the
+      rate limiter (BLU-003 §1.2).
