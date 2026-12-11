@@ -86,7 +86,7 @@ version: 1.0.0
 - **Category:** ARCH-AUDIT
 - **Dependencies:** F-007
 - **Deliverable:** Review note in SPR-001-ARCH
-- **Status:** [ ] Not Started
+- **Status:** [x] Done 2026-12-10
 
 ### A-016: Runbook RUN-001 Local Development (compose, secrets, ports, Mailpit, gen:api)
 - **Category:** ARCH-CODEX
@@ -124,7 +124,7 @@ version: 1.0.0
 | A-012 | ARCH-INFRA | [x] | — |
 | A-013 | ARCH-CODEX | [x] | — |
 | A-014 | ARCH-INFRA | [ ] | 👤 |
-| A-015 | ARCH-AUDIT | [ ] | — |
+| A-015 | ARCH-AUDIT | [x] | — |
 | A-016 | ARCH-CODEX | [ ] | — |
 | A-017 | ARCH-AUDIT | [ ] | — |
 | A-018 | ARCH-AUDIT | [ ] | — |
@@ -162,3 +162,11 @@ version: 1.0.0
 - A-012: CODEOWNERS, PR template (GOV-003 §20 abridged), PR-title Conventional Commit check, Dependabot (actions).
 - A-013: VER-001 published.
 - **Azure CLI is not installed on the workstation**, so A-020 (Phase 2) needs it installed first.
+
+**2026-12-10: A-015 Impeccable review (`impeccable@4.13.2`)**
+- **Package contents:** no `preinstall`/`postinstall` scripts. The published files are the CLI launcher, the checksum list, and the LICENSE.
+- **Engine binary:** comes from the `@impeccable/cli-<os>-<arch>` optional dependency or a GitHub release download. Either way it is **SHA-256-verified** against `skill/scripts/engine-checksums.txt`, and the launcher refuses unverified downloads.
+- **Hook:** no hook ships in the npm package. Hooks come only from `impeccable install`.
+- **Verdict:** the CLI/detector is approved at 4.13.2. Skills may be installed for the FE agent with `npx impeccable install --no-hooks`, so the **hook stays disabled**. Enabling the hook needs a separate review of the generated hook manifest.
+- **Re-review trigger:** any version bump.
+- **SPR-001-FE audit:** PASS. Notes are in `SPR-001-FE.md`. Pending Human review of `client.ts` and the merge.

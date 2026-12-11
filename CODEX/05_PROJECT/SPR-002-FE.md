@@ -58,6 +58,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - `returnTo` accepts only same-origin relative paths (open-redirect test)
   - Cache cleared on sign-out (no previous user data visible)
+  - Bootstrap `GET /api/auth/me` → 401 on a public route means "anonymous": no `hr:unauthenticated` redirect. The event redirects only from `RequireAuth` routes (SPR-001-FE audit advisory)
 - **Status:** [ ] Not Started
 
 ### T-028: Register and confirm email
