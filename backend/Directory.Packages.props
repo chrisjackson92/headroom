@@ -25,7 +25,7 @@
   <ItemGroup Label="API">
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <!-- companion: build-time generation of backend/openapi.json for Microsoft.AspNetCore.OpenApi (BLU-003 §1.1, GOV-008 §6). -->
-    <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="11.0.1" />
     <PackageVersion Include="Scalar.AspNetCore" Version="3.4.4" />
   </ItemGroup>
 
