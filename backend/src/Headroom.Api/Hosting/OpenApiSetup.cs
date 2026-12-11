@@ -3,6 +3,9 @@
 // TypeScript types are exact (CON-001 §8): camelCase, enums as strings, every property present (required),
 // and RFC 9457 problem schemas with the code/traceId extensions. The health routes are added by hand because
 // MapHealthChecks endpoints carry no API metadata and are otherwise absent from the document.
+using Headroom.Api.Http;
+using Headroom.Application.Common;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
@@ -13,12 +16,17 @@ internal static class OpenApiSetup
 {
     public const string DocumentName = "v1";
 
+    private const string JsonMediaType = "application/json";
+    private const string ProblemSchemaName = "HeadroomProblem";
+    private const string ValidationProblemSchemaName = "HeadroomValidationProblem";
+
     public static IServiceCollection AddHeadroomOpenApi(this IServiceCollection services)
     {
         services.AddOpenApi(DocumentName, o =>
         {
             o.AddDocumentTransformer(TransformDocument);
-            o.AddSchemaTransformer(MarkAllPropertiesRequired);
+            o.AddOperationTransformer(NormalizeContent);
+            o.AddSchemaTransformer(MarkRequiredProperties);
         });
         return services;
     }
@@ -31,8 +39,10 @@ internal static class OpenApiSetup
         document.Servers = [];
         document.Components ??= new OpenApiComponents();
         document.Components.Schemas ??= new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal);
-        document.Components.Schemas["HeadroomProblem"] = ProblemSchema(withErrors: false);
-        document.Components.Schemas["HeadroomValidationProblem"] = ProblemSchema(withErrors: true);
+        document.Components.Schemas[ProblemSchemaName] = ProblemSchema(withErrors: false);
+        document.Components.Schemas[ValidationProblemSchemaName] = ProblemSchema(withErrors: true);
+        // Error responses reference the Headroom problem schemas; the framework schema is left unused.
+        document.Components.Schemas.Remove(nameof(ProblemDetails));
         AddHealthPaths(document);
         return Task.CompletedTask;
     }
@@ -69,15 +79,64 @@ internal static class OpenApiSetup
         },
     };
 
-    // CON-001 §8: nullable fields are always present with null, so every property is "required" in the schema.
-    private static Task MarkAllPropertiesRequired(OpenApiSchema schema, OpenApiSchemaTransformerContext context, CancellationToken cancellationToken)
+    // JSON only (CON-001 §7); every error response is a Headroom problem (CON-001 §3).
+    private static Task NormalizeContent(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
     {
-        if (schema.Properties is { Count: > 0 } properties)
+        if (operation.RequestBody?.Content is { } body)
         {
-            schema.Required ??= new HashSet<string>(StringComparer.Ordinal);
-            foreach (var name in properties.Keys)
+            foreach (var mediaType in body.Keys.Where(k => k != JsonMediaType).ToList())
+            {
+                body.Remove(mediaType);
+            }
+        }
+
+        foreach (var (status, response) in operation.Responses ?? [])
+        {
+            if (status[0] is '4' or '5' && response.Content?.TryGetValue(ProblemResponseAttribute.ProblemJson, out var content) == true)
+            {
+                var schema = status == "422" ? ValidationProblemSchemaName : ProblemSchemaName;
+                content.Schema = new OpenApiSchemaReference(schema, context.Document);
+            }
+        }
+
+        return Task.CompletedTask;
+    }
+
+    // CON-001 §8: nullable fields are always present with null, so every property is "required" in the schema,
+    // except request fields the contract lets the client omit ([OptionalField]).
+    private static Task MarkRequiredProperties(OpenApiSchema schema, OpenApiSchemaTransformerContext context, CancellationToken cancellationToken)
+    {
+        // The custom instant converter hides the type from the schema exporter.
+        var type = context.JsonTypeInfo.Type;
+        if (type == typeof(DateTimeOffset) || type == typeof(DateTimeOffset?))
+        {
+            schema.Type = type == typeof(DateTimeOffset) ? JsonSchemaType.String : JsonSchemaType.String | JsonSchemaType.Null;
+            schema.Format = "date-time";
+        }
+
+        if (schema.Properties is not { Count: > 0 } properties)
+        {
+            return Task.CompletedTask;
+        }
+
+        var optional = context.JsonTypeInfo.Properties
+            .Where(p => p.AttributeProvider?.IsDefined(typeof(OptionalFieldAttribute), inherit: false) == true)
+            .Select(p => p.Name)
+            .ToHashSet(StringComparer.Ordinal);
+        schema.Required ??= new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (name, property) in properties)
+        {
+            if (!optional.Contains(name))
             {
                 schema.Required.Add(name);
+                continue;
+            }
+
+            // An optional field is omitted rather than sent as null.
+            schema.Required.Remove(name);
+            if (property is OpenApiSchema { Type: { } declared } value)
+            {
+                value.Type = declared & ~JsonSchemaType.Null;
             }
         }
 

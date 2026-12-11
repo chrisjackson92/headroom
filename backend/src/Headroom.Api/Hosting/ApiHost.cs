@@ -1,10 +1,11 @@
 // API composition root. Reading guide: ConfigureServices registers everything; ConfigurePipeline follows the
 // BLU-003 §1.2 order: ForwardedHeaders → (log context, request log) → ExceptionHandler → SecurityHeaders →
-// static files/routing → RateLimiter → Authentication → Authorization → endpoints.
+// static files/routing → Authentication → RateLimiter → Authorization → endpoints.
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Headroom.Api.Auth;
 using Headroom.Api.Errors;
+using Headroom.Api.Http;
 using Headroom.Api.Middleware;
 using Headroom.Application.Abstractions;
 using Headroom.Application.Exceptions;
@@ -69,8 +70,8 @@ internal static class ApiHost
         services.AddHeadroomProblemDetails();
         services.AddHeadroomRateLimiting();
         services.AddHeadroomOpenApi();
-        services.AddAuthentication();
-        services.AddAuthorization();
+        services.AddHeadroomSessionCookie();
+        services.AddHeadroomAuthorization();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: [DatabaseHealthCheck.ReadyTag]);
         services.AddOptions<ForwardedHeadersOptions>().Configure<IOptions<SecurityOptions>>(ConfigureForwardedHeaders);
 
@@ -99,8 +100,10 @@ internal static class ApiHost
             app.UseCors(DevCorsPolicy);
         }
 
-        app.UseRateLimiter();
+        // Authentication precedes the rate limiter because the "standard" and "sync" limits partition by user
+        // (CON-001 §6); see the SPR-002-BE Blockers table (BLU-003 §1.2 lists the opposite order).
         app.UseAuthentication();
+        app.UseRateLimiter();
         app.UseAuthorization();
 
         MapEndpoints(app);
@@ -140,6 +143,9 @@ internal static class ApiHost
         json.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
         json.DefaultIgnoreCondition = JsonIgnoreCondition.Never;
         json.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false));
+        json.Converters.Add(new UtcInstantJsonConverter());
+        // CON-001 §8: numbers are JSON numbers, never strings.
+        json.NumberHandling = JsonNumberHandling.Strict;
     }
 
     // SECURITY-CRITICAL: requires independent review
