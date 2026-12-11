@@ -28,7 +28,7 @@
     "test-storybook": "vitest run --project storybook"
   },
   "dependencies": {
-    "@hookform/resolvers": "5.9.2",
+    "@hookform/resolvers": "7.0.12",
     "@tanstack/react-query": "5.108.7",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
