@@ -29,20 +29,29 @@ interface PageHeaderProps {
   /** Primary action(s) for the page. */
   actions?: ReactNode;
   className?: string;
+  /** The page is showing a form error summary: the document title gets an "Error: " prefix. */
+  hasError?: boolean;
 }
 
-/** "Dashboard · Headroom"; the landing page is just "Headroom". */
-export function documentTitle(title: string): string {
-  return title === APP_NAME ? APP_NAME : `${title} · ${APP_NAME}`;
+/** "Dashboard · Headroom"; the landing page is just "Headroom". With errors: "Error: …". */
+export function documentTitle(title: string, hasError = false): string {
+  const base = title === APP_NAME ? APP_NAME : `${title} · ${APP_NAME}`;
+  return hasError ? `Error: ${base}` : base;
 }
 
-export function PageHeader({ title, description, actions, className }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  description,
+  actions,
+  className,
+  hasError = false,
+}: PageHeaderProps) {
   return (
     <header
       className={cn("mb-6 flex flex-wrap items-start justify-between gap-4 md:mb-8", className)}
       data-testid="page-header"
     >
-      <title>{documentTitle(title)}</title>
+      <title>{documentTitle(title, hasError)}</title>
       <div className="min-w-0">
         <h1
           tabIndex={-1}

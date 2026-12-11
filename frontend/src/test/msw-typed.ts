@@ -51,6 +51,25 @@ export function mockRoute<
   return http[method](toMswPath(path), () => respond(status, body, headers));
 }
 
+/**
+ * Like `mockRoute`, but also records each request body so a test can assert what was sent.
+ * Returns the handler and the live list of bodies (`undefined` for requests without a body).
+ */
+export function recordRoute<
+  P extends keyof paths,
+  M extends HttpMethod,
+  S extends keyof Responses<P, M> & number,
+>(method: M, path: P, status: S, body: BodyOf<Responses<P, M>[S]>) {
+  const bodies: unknown[] = [];
+  const handler = http[method](toMswPath(path), async ({ request }) => {
+    const text = await request.text();
+    const parsed: unknown = text.length > 0 ? JSON.parse(text) : undefined;
+    bodies.push(parsed);
+    return respond(status, body);
+  });
+  return { handler, bodies };
+}
+
 /** A Problem Details error response for any documented route. */
 export function mockProblem(
   method: HttpMethod,

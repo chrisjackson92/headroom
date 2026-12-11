@@ -72,7 +72,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Server 422 → error summary focused + inline errors
   - Copy never reveals whether an email is registered
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-029: Login and MFA step
 - **Backlog:** F-012
@@ -170,7 +170,7 @@ version: 1.0.0
 | Task | Agent | Status | Branch | Audited |
 |:-----|:------|:-------|:-------|:--------|
 | T-027 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
-| T-028 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
+| T-028 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 | T-029 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
 | T-030 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
 | T-031 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |

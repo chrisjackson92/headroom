@@ -21,6 +21,12 @@ describe("PageHeader", () => {
     expect(document.title).toBe("Goals · Headroom");
   });
 
+  it("prefixes the document title with 'Error: ' when the page shows form errors (BLU-006 §7)", () => {
+    render(<PageHeader title="Sign in" hasError />);
+    expect(document.title).toBe("Error: Sign in · Headroom");
+    expect(documentTitle("Headroom", true)).toBe("Error: Headroom");
+  });
+
   it("omits optional parts", () => {
     render(<PageHeader title="Reports" />);
     expect(screen.queryByTestId("page-description")).not.toBeInTheDocument();
