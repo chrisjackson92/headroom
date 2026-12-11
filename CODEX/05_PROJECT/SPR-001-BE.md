@@ -249,7 +249,31 @@ version: 1.0.0
 
 ## Audit Notes (Architect)
 
-[Architect fills this in during audit.]
+**Audit date:** 2026-12-10   **PR:** #2   **Commit:** 18dd3e3
+**Sections:** P ✅  C ✅  Q ✅  T ✅  E/L/I ✅  U N/A  A ⏳ (A-019: full image with the FE build, after both PRs merge)
 
-**Verdict:** PASS / FAIL
-**Deploy approved:** YES / NO
+**Evidence reviewed**
+- CI green (`build-test`, `conventional-title`). 95 tests; line coverage 92.9% overall.
+- **Domain gate:** passes trivially; Domain has no logic yet.
+- **Migrations:** Up/Down/Up round trip.
+- **Isolation:** tests over all 16 user-owned entities.
+- **Seed:** counts match BLU-002-SD §5.
+- **Pipeline tests:** headers on 200/404/422/500, 503 readiness, spoofed XFF ignored, 429 + `Retry-After`, log redaction, `traceId` correlation.
+- **Jobs and architecture:** jobs exit codes and lock-skip; architecture rules proven by a deliberate violation.
+
+**SECURITY-CRITICAL code reviewed (Architect)**
+- **`AppDbContext.ApplyUserScopeFilters`:** per-instance filter over every `IUserOwned` entity + `audit_events`. It fails closed (no current user → no rows). The model-cached, per-context evaluation is proven by the A-vs-B isolation tests.
+- **`HttpCurrentUser`:** reads only the authenticated principal's `NameIdentifier`.
+- **`JobUserContext`:** single-user scope per job unit. This avoids `IgnoreQueryFilters` in jobs (the allowlist is empty).
+- **`ApiHost.ConfigureForwardedHeaders`:** fails closed. Forwarded headers are off unless `Security:TrustedProxyNetworks` is set; loopback default cleared. Runs first in the pipeline, before the rate limiter, so per-IP limits use the real client IP.
+- **Development CORS policy:** matches CON-001 §4 exactly (Development only, `localhost:5173`, listed headers and methods).
+
+**Findings**
+- **Good catches by the developer:** the ASP.NET forwarded-headers trust-all default, and `RequireRateLimiting` overriding per-action policies. Both are fixed with tests.
+- **Blockers 2–14 → EVO-004** (Human decision): `job_runs 'skipped'`, companion packages + OTel EF prerelease, Plaid options timing, category name `NULLS NOT DISTINCT`, EF Core version text. FK indexes are deferred to SPR-008-BE hardening.
+- **Housekeeping for the Architect:** Dependabot NuGet/npm/Docker entries; Docker image build in CI after the FE merge (A-019).
+- **Developer note:** a local-only dev DB password was printed in the agent transcript. It was never committed. Rotating it in `.env` is optional.
+
+**SECURITY-CRITICAL files reviewed by Human:** pending (`AppDbContext.cs`, `HttpCurrentUser.cs`, `JobUserContext.cs`, `ICurrentUser.cs`, `ApiHost.cs` forwarded headers)
+**Verdict:** PASS (merge after Human review)
+**Deploy approved:** N/A (no deploy target until A-022)
