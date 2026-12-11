@@ -70,7 +70,7 @@ public sealed class AuditTrailTests(ApiDatabase database) : IAsyncLifetime
         rows.Count(r => r.FailureReason == AuditFailureReason.LockedOut).ShouldBe(1);
         var started = rows.Single(r => r.EventType == AuditEventType.LockoutStarted);
         started.Outcome.ShouldBeNull();
-        JsonDocument.Parse(started.Detail!).RootElement.GetProperty("lockout_minutes").GetInt32().ShouldBe(15);
+        JsonElement.Parse(started.Detail!).GetProperty("lockout_minutes").GetInt32().ShouldBe(15);
     }
 
     /// <summary>A hostile user agent is bounded to the column size before it is stored.</summary>
