@@ -52,6 +52,7 @@ public sealed class RegistrationController(RegistrationService registration) : C
     /// <returns>The documented response.</returns>
     [HttpPost("resend-confirmation", Name = "authResendConfirmation")]
     [AllowAnonymous] // REF: CON-002 §1 (anon)
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
     [ProducesResponseType<AcceptedDto>(StatusCodes.Status202Accepted, "application/json")]
     [ProblemResponse(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> ResendConfirmation(ResendConfirmationRequest request, CancellationToken cancellationToken)

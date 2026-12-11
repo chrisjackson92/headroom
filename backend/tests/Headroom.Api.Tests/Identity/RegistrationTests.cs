@@ -96,6 +96,27 @@ public sealed class RegistrationTests(ApiDatabase database) : IAsyncLifetime
         _app.Mail.To(unknown).ShouldBeEmpty();
     }
 
+    /// <summary>Resend is limited like the other anonymous auth routes: the 11th request in a minute is 429.</summary>
+    [Fact]
+    public async Task ResendConfirmationIsRateLimited()
+    {
+        using var browser = _app.NewBrowser();
+        (await browser.GetAsync("/api/auth/csrf")).Dispose();
+        browser.FixedIp = Browser.NextIp();
+        var email = IdentityApp.NewEmail();
+
+        for (var i = 0; i < 10; i++)
+        {
+            using var allowed = await browser.PostAsync("/api/auth/resend-confirmation", new { email });
+            allowed.StatusCode.ShouldBe(HttpStatusCode.Accepted);
+        }
+
+        using var limited = await browser.PostAsync("/api/auth/resend-confirmation", new { email });
+        limited.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+        limited.Headers.RetryAfter.ShouldNotBeNull();
+        (await Problem.ReadAsync(limited)).Code.ShouldBe("rate_limited");
+    }
+
     /// <summary>A breached password is refused with a field error and no account is created.</summary>
     [Fact]
     public async Task BreachedPasswordIsRejected()

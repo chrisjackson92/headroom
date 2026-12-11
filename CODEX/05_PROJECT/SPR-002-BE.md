@@ -220,10 +220,10 @@ version: 1.0.0
 | # | Blocker | Filed by | DEF/EVO ID | Status |
 |:--|:--------|:---------|:-----------|:-------|
 | 1 | EVO-002 approval (idempotency table, allowlist, PR rule, carry recalculation) | Architect | EVO-002 | Resolved 2026-12-09 |
-| 2 | TOTP window: Identity's authenticator accepts ±2 steps, CON-001 §2.3 says ±1. A ±1 verifier needs a further SHA-1 suppression, which the Architect declined. Mitigation: failed second factors count toward lockout (tested). | AGT-002-BE | EVO-006 item 3 | Open (Human decision) |
+| 2 | TOTP window: Identity's authenticator accepts ±2 steps, CON-001 §2.3 says ±1. A ±1 verifier needs a further SHA-1 suppression, which the Architect declined. Mitigation: failed second factors count toward lockout (tested). | AGT-002-BE | EVO-006 item 3 | Resolved 2026-12-12 (Human approved option a: keep Identity ±2) |
 | 3 | SonarAnalyzer S3330 (readable `XSRF-TOKEN` cookie, CON-001 §2.2) and S4790/CA5350 (SHA-1 in the Pwned Passwords range protocol): two line-scoped suppressions with `REASON:` and `REF:` (`CsrfProtection.cs` `XsrfCookie.Issue`, `PwnedPasswordChecker.cs` `RangeHash`) | AGT-002-BE | EVO-005 | Resolved (approved by Architect) |
-| 4 | `POST /api/auth/resend-confirmation` is not on the `auth` rate-limit policy (CON-001 §6 lists other routes), so it can be used to mail a victim. Left as is until approved. | AGT-002-BE | EVO-006 | Open (Human decision) |
-| 5 | Authentication runs before the rate limiter (CON-001 §6 order vs BLU-003 §1.2) so limits can use the user ID | AGT-002-BE | EVO-006 | Accepted by Architect |
+| 4 | `POST /api/auth/resend-confirmation` was not on the `auth` rate-limit policy, so it could be used to mail a victim. Now on `auth` (10/min/IP), tested. | AGT-002-BE | EVO-006 item 1 | Resolved 2026-12-12 |
+| 5 | Authentication runs before the rate limiter (CON-001 §6 order vs BLU-003 §1.2) so limits can use the user ID | AGT-002-BE | EVO-006 item 2 | Resolved (accepted) |
 | 6 | BLU-002 §3.17 has no event type for registration, confirmation or resend, so none is audited; "sign out everywhere" is stored as `logout` with `{"scope":"all_sessions"}` and a reset as `password_changed` with `{"via":"reset"}` | AGT-002-BE | contract question | Open |
 | 7 | CON-001 writes `signed_in`, CON-002 `signedIn`; the camelCase CON-002 form is used. `GET /api/me/security-events` returns `eventType` in camelCase (`loginAttempt`). | AGT-002-BE | contract question | Open |
 | 8 | A wrong code on `POST /api/me/mfa/recovery-codes` has no status in CON-002 §2: answered 422 on `code` (not in OpenAPI). Setup when enrolled is 409; enable when enrolled is 422; disable when not enrolled is 409. | AGT-002-BE | contract question | Open |
