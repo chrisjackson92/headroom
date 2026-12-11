@@ -98,10 +98,11 @@ test.describe("desktop tab order @desktop", () => {
 test.describe("mobile tab order @mobile", () => {
   test("skip link → top bar brand → bottom tabs left to right", async ({ page }) => {
     await open(page, "/dashboard");
-    const stops = await tabSequence(page, 7);
+    const stops = await tabSequence(page, 8);
     expect(stops).toEqual([
       "skip-link",
       "top-bar-brand",
+      "user-menu-trigger",
       "tab-nav-dashboard",
       "tab-nav-transactions",
       "tab-nav-budget",

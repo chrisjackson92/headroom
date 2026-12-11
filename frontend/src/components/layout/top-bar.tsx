@@ -18,6 +18,7 @@ import { Link } from "react-router";
 import { PAGES } from "@/routes/route-manifest";
 
 import { APP_NAME } from "./page-header";
+import { UserMenu } from "./user-menu";
 
 export function TopBar() {
   return (
@@ -33,6 +34,9 @@ export function TopBar() {
       >
         {APP_NAME}
       </Link>
+      <div className="ml-auto">
+        <UserMenu />
+      </div>
     </header>
   );
 }
