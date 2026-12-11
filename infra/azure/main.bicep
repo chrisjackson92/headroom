@@ -11,9 +11,15 @@ param appName string = 'headroom'
 @description('Environment name used in resource names and tags.')
 param envName string = 'prod'
 
-@description('PostgreSQL admin password. Generated at deploy time; stored in Key Vault only. Do not supply a value.')
+@description('True ONLY on the very first deployment: generates the PostgreSQL admin password and stores it (and the connection string) in Key Vault. Every later deployment leaves the server password and both secrets untouched.')
+param firstDeploy bool = false
+
+@description('Generated at deploy time (newGuid() is only legal as a parameter default). Used only when firstDeploy is true; never supply a value.')
 @secure()
-param pgAdminPassword string = newGuid()
+param pgAdminPasswordSeed string = newGuid()
+
+// Empty means "do not touch the password or the Key Vault secrets" (see modules/postgres.bicep).
+var pgAdminPassword = firstDeploy ? pgAdminPasswordSeed : ''
 
 var tags = {
   app: appName

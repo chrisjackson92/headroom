@@ -8,8 +8,12 @@ param keyVaultName string
 param databaseName string = 'headroom'
 param adminLogin string = 'hradmin'
 
+@description('Admin password. Empty = leave the existing server password and Key Vault secrets untouched (every deployment after the first).')
 @secure()
 param adminPassword string
+
+var setPassword = !empty(adminPassword)
+var connectionSecretName = 'connection-string-headroom'
 
 resource vault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: keyVaultName
@@ -26,7 +30,7 @@ resource server 'Microsoft.DBforPostgreSQL/flexibleServers@2024-08-01' = {
   properties: {
     version: '16'
     administratorLogin: adminLogin
-    administratorLoginPassword: adminPassword
+    administratorLoginPassword: setPassword ? adminPassword : null
     authConfig: {
       activeDirectoryAuth: 'Disabled'
       passwordAuth: 'Enabled'
@@ -87,7 +91,7 @@ resource database 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2024-08-0
   }
 }
 
-resource passwordSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
+resource passwordSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (setPassword) {
   parent: vault
   name: 'pg-admin-password'
   properties: {
@@ -98,9 +102,9 @@ resource passwordSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
 
 // Full connection string (BLU-003 §10 ConnectionStrings__Headroom); the Container App
 // references this secret by URI (A-022).
-resource connectionSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
+resource connectionSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (setPassword) {
   parent: vault
-  name: 'connection-string-headroom'
+  name: connectionSecretName
   properties: {
     value: 'Host=${server.properties.fullyQualifiedDomainName};Port=5432;Database=${databaseName};Username=${adminLogin};Password=${adminPassword};Ssl Mode=Require'
     contentType: 'text/plain'
@@ -110,4 +114,4 @@ resource connectionSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
 output serverName string = server.name
 output fqdn string = server.properties.fullyQualifiedDomainName
 output databaseName string = database.name
-output connectionSecretUri string = connectionSecret.properties.secretUri
+output connectionSecretUri string = '${vault.properties.vaultUri}secrets/${connectionSecretName}'
