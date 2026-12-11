@@ -80,6 +80,8 @@ internal static class RateLimitPolicies
         http.Response.Headers.RetryAfter =
             Math.Max(1, (int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
 
+        await RateLimitedSignInAudit.WriteAsync(http, cancellationToken);
+
         http.Response.StatusCode = StatusCodes.Status429TooManyRequests;
         var problem = new ProblemDetails
         {

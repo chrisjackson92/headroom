@@ -1,3 +1,7 @@
+using FluentValidation;
+using Headroom.Application.Features.Auth;
+using Headroom.Application.Features.Profile;
+using Headroom.Application.Features.Security;
 using Headroom.Application.Jobs;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -6,6 +10,27 @@ namespace Headroom.Application;
 /// <summary>Service registration for the Application layer.</summary>
 public static class DependencyInjection
 {
+    /// <summary>
+    /// Registers the identity services and request validators. The host supplies the account, session, email,
+    /// breach-check and request-metadata ports.
+    /// </summary>
+    /// <param name="services">Service collection.</param>
+    /// <returns>The same collection.</returns>
+    public static IServiceCollection AddApplicationIdentity(this IServiceCollection services)
+    {
+        services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
+        services.AddScoped<AuditLog>();
+        services.AddScoped<LockoutGuard>();
+        services.AddScoped<MeReader>();
+        services.AddScoped<RegistrationService>();
+        services.AddScoped<SignInService>();
+        services.AddScoped<PasswordResetService>();
+        services.AddScoped<ProfileService>();
+        services.AddScoped<MfaService>();
+        services.AddScoped<SecurityEventService>();
+        return services;
+    }
+
     /// <summary>Registers the job runner, batch processor and built-in jobs.</summary>
     /// <param name="services">Service collection.</param>
     /// <returns>The same collection.</returns>
