@@ -6,6 +6,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { toApiError } from "@/lib/api/problem";
 import { problem } from "@/test/msw-typed";
 import { renderRoute } from "@/test/render";
+import { fixtureMe } from "@/test/session";
 
 import { NOT_FOUND_TITLE, PAGE_LIST, PAGES, pageUrl } from "./route-manifest";
 import { RouteError } from "./route-error";
@@ -14,7 +15,7 @@ describe("route map (BLU-004 §6.1)", () => {
   it.each(PAGE_LIST.map((page) => [pageUrl(page), page.title, page.area] as const))(
     "%s renders its <h1> %s in the %s layout",
     async (url, title, area) => {
-      renderRoute(url);
+      renderRoute(url, { me: area === "public" ? null : fixtureMe({ isAdmin: area === "admin" }) });
       expect(await screen.findByRole("heading", { level: 1, name: title })).toBeInTheDocument();
       expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
       const layout = area === "public" ? "public-layout" : "app-shell";
@@ -35,7 +36,7 @@ describe("route map (BLU-004 §6.1)", () => {
   });
 
   it.each(["/nope", "/settings/nope"])("%s renders the not-found page", async (url) => {
-    renderRoute(url);
+    renderRoute(url, { me: null });
     expect(
       await screen.findByRole("heading", { level: 1, name: NOT_FOUND_TITLE }),
     ).toBeInTheDocument();
@@ -106,7 +107,7 @@ describe("per-route error boundary (BLU-004 §8)", () => {
 
   it("keeps the shell, shows a generic message with the traceId and a reload action", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    renderRoute("/broken", routes);
+    renderRoute("/broken", { routes });
     expect(
       await screen.findByRole("heading", { level: 1, name: "Something went wrong" }),
     ).toBeInTheDocument();
@@ -120,13 +121,15 @@ describe("per-route error boundary (BLU-004 §8)", () => {
     function Missing(): never {
       throw toApiError(404, problem(404, "not_found"));
     }
-    renderRoute("/missing", [
-      {
-        path: "/",
-        Component: AppShell,
-        children: [{ path: "missing", Component: Missing, ErrorBoundary: RouteError }],
-      },
-    ]);
+    renderRoute("/missing", {
+      routes: [
+        {
+          path: "/",
+          Component: AppShell,
+          children: [{ path: "missing", Component: Missing, ErrorBoundary: RouteError }],
+        },
+      ],
+    });
     expect(
       await screen.findByRole("heading", { level: 1, name: NOT_FOUND_TITLE }),
     ).toBeInTheDocument();
@@ -135,7 +138,7 @@ describe("per-route error boundary (BLU-004 §8)", () => {
   it("reload calls window.location.reload", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const reload = vi.fn();
-    const { user } = renderRoute("/broken", routes);
+    const { user } = renderRoute("/broken", { routes });
     const button = await screen.findByRole("button", { name: "Reload page" });
     vi.spyOn(window, "location", "get").mockReturnValue({ reload } as unknown as Location);
     await user.click(button);

@@ -23,7 +23,10 @@ import type { paths } from "./schema";
 export const CSRF_COOKIE = "XSRF-TOKEN";
 export const CSRF_HEADER = "X-XSRF-TOKEN";
 export const UNAUTHENTICATED_EVENT = "hr:unauthenticated";
+/** Dispatched after any non-401 response: the server session was just renewed (CON-001 §2.1). */
+export const API_ACTIVITY_EVENT = "hr:api-activity";
 const HTTP_UNAUTHORIZED = 401;
+const INVALID_CREDENTIALS = "invalid_credentials";
 const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS", "TRACE"]);
 const LOGIN_PATH = "/login";
 
@@ -50,12 +53,39 @@ export const csrfMiddleware: Middleware = {
   },
 };
 
-/** Announces an ended session, except on the sign-in pages (BLU-004 §3.2). */
+/** True when a 401 body says "wrong credentials" rather than "no session". */
+async function isCredentialsFailure(response: Response): Promise<boolean> {
+  try {
+    const body: unknown = await response.clone().json();
+    return (
+      typeof body === "object" &&
+      body !== null &&
+      "code" in body &&
+      body.code === INVALID_CREDENTIALS
+    );
+  } catch {
+    return false; // not Problem Details (empty or HTML body): treat as a missing session
+  }
+}
+
+/**
+ * Announces an ended session, except on the sign-in pages (BLU-004 §3.2).
+ *
+ * A 401 `invalid_credentials` is a wrong password or code typed into a form on a signed-in page
+ * (change password, disable two-step verification; CON-002 §2). The session is still valid, so it
+ * is NOT announced as an ended session.
+ *
+ * Every response that is not a 401 also counts as server contact for the idle timer (T-033).
+ */
 export const unauthenticatedMiddleware: Middleware = {
-  onResponse({ response }) {
-    if (response.status === HTTP_UNAUTHORIZED && !isLoginPath(window.location.pathname)) {
-      window.dispatchEvent(new CustomEvent(UNAUTHENTICATED_EVENT));
+  async onResponse({ response }) {
+    if (response.status !== HTTP_UNAUTHORIZED) {
+      window.dispatchEvent(new CustomEvent(API_ACTIVITY_EVENT));
+      return response;
     }
+    if (isLoginPath(window.location.pathname)) return response;
+    if (await isCredentialsFailure(response)) return response;
+    window.dispatchEvent(new CustomEvent(UNAUTHENTICATED_EVENT));
     return response;
   },
 };

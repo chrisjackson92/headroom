@@ -8,6 +8,7 @@ import { NOT_FOUND_TITLE, PAGE_LIST, type PageEntry, pageUrl } from "../src/rout
 
 import { axeViolations } from "./support/a11y";
 import { FROZEN_NOW, freezeClock } from "./support/clock";
+import { mockSession, stubMe } from "./support/session";
 
 const SCHEMES = ["light", "dark"] as const;
 const NOT_FOUND_ENTRY: PageEntry = {
@@ -26,6 +27,8 @@ for (const colorScheme of SCHEMES) {
     for (const entry of [...PAGE_LIST, NOT_FOUND_ENTRY]) {
       const url = pageUrl(entry);
       test(`${url} renders "${entry.title}" with no axe violations`, async ({ page }) => {
+        // Public pages are visited anonymously; app pages as a signed-in (admin) user.
+        await mockSession(page, entry.area === "public" ? null : stubMe({ isAdmin: true }));
         await page.goto(url);
         const heading = page.getByRole("heading", { level: 1 });
         await expect(heading).toHaveText(entry.title);
@@ -38,6 +41,7 @@ for (const colorScheme of SCHEMES) {
 }
 
 test("the frozen clock is in effect", async ({ page }) => {
+  await mockSession(page, null);
   await freezeClock(page);
   await page.goto("/");
   expect(await page.evaluate(() => new Date().toISOString())).toBe(
@@ -46,6 +50,7 @@ test("the frozen clock is in effect", async ({ page }) => {
 });
 
 test("a stored dark preference overrides a light OS (data-theme)", async ({ page }) => {
+  await mockSession(page);
   await page.emulateMedia({ colorScheme: "light" });
   await page.addInitScript(() => {
     window.localStorage.setItem("hr:theme", "dark");

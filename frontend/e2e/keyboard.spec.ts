@@ -6,8 +6,11 @@
  */
 import { expect, type Page, test } from "@playwright/test";
 
+import { mockSession } from "./support/session";
+
 /** Navigates and waits for the lazily loaded page, so the first Tab lands in the app. */
 async function open(page: Page, url: string): Promise<void> {
+  await mockSession(page);
   await page.goto(url);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 }
