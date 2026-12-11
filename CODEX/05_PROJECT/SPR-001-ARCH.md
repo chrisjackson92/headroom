@@ -2,7 +2,7 @@
 id: SPR-001-ARCH
 title: "Foundation — Repo, Guardrails, Audit Tooling"
 type: how-to
-status: ACTIVE
+status: CLOSED
 owner: architect
 agents: [architect]
 tags: [project-management, sprint, architect, audit]
@@ -92,7 +92,7 @@ version: 1.0.0
 - **Category:** ARCH-CODEX
 - **Dependencies:** B-002, F-001
 - **Deliverable:** `30_RUNBOOKS/RUN-001`
-- **Status:** [ ] Not Started
+- **Status:** [x] Done 2026-12-11
 
 ### A-017: SPR-001-BE audit
 - **Category:** ARCH-AUDIT
@@ -110,7 +110,7 @@ version: 1.0.0
 - **Category:** ARCH-INTEG
 - **Dependencies:** A-017, A-018
 - **Deliverable:** Pass/fail report
-- **Status:** [ ] Not Started
+- **Status:** [x] Done 2026-12-11
 
 ---
 
@@ -125,10 +125,10 @@ version: 1.0.0
 | A-013 | ARCH-CODEX | [x] | — |
 | A-014 | ARCH-INFRA | [ ] | 👤 |
 | A-015 | ARCH-AUDIT | [x] | — |
-| A-016 | ARCH-CODEX | [ ] | — |
+| A-016 | ARCH-CODEX | [x] | — |
 | A-017 | ARCH-AUDIT | [x] | — |
 | A-018 | ARCH-AUDIT | [x] | — |
-| A-019 | ARCH-INTEG | [ ] | — |
+| A-019 | ARCH-INTEG | [x] | — |
 
 ---
 
@@ -175,3 +175,12 @@ version: 1.0.0
 - **Verdict:** PASS. Notes are in `SPR-001-BE.md` (PR #2). Merge waits on the Human's review of the SECURITY-CRITICAL files.
 - **Findings:** EVO-004 (PROPOSED).
 - **MANIFEST:** EVO-003 and EVO-004 are registered after PRs #1/#2 merge, to avoid a MANIFEST conflict between branches.
+
+**2026-12-11: A-019 integration (main `0545da4` + docs), PASS**
+- The full multi-stage image builds. `/`, `/dashboard` and `/accounts/123` serve the SPA; `/health/live` and `/health/ready` are 200; `/api/nope` is a 404 Problem; security headers are present.
+- Chromium, light and dark: no CSP violations or page errors. React Router warns `No HydrateFallback element` (→ SPR-002-FE T-027).
+- Production start fails fast when `Crypto:LocalDevKek` is set or `Plaid:WebhookUrl` is missing. The deploy config (A-022) must set `Plaid__WebhookUrl`.
+- `/openapi/v1.json` is served in Production. Low risk (the document is public in the repo); decide in A-055.
+- **A-014** (Plaid Sandbox keys) is carried to SPR-002-ARCH; needed before SPR-003.
+- **A-020** is blocked until the Azure CLI is installed and signed in (👤).
+- **Sprint 1 closed.**

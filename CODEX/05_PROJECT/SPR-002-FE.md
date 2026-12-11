@@ -54,7 +54,7 @@ version: 1.0.0
 - **Contracts:** CON-001 §2.1–§2.3
 - **Blueprints:** BLU-004 §4.1, §4.2
 - **Deliverable:**
-  - `AuthProvider` (parallel `csrf` + `me` bootstrap), real `RequireAuth` / `RequireAdmin`, `hr:unauthenticated` → clear cache → `/login?returnTo=`
+  - `AuthProvider` (parallel `csrf` + `me` bootstrap) with a router `HydrateFallback`, real `RequireAuth` / `RequireAdmin`, `hr:unauthenticated` → clear cache → `/login?returnTo=`
 - **Acceptance criteria:**
   - `returnTo` accepts only same-origin relative paths (open-redirect test)
   - Cache cleared on sign-out (no previous user data visible)

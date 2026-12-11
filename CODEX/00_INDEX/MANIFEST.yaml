@@ -181,11 +181,11 @@ documents:
     path: 05_PROJECT/SPR-001-ARCH.md
     title: "Foundation — Repo, Guardrails, Audit Tooling"
     type: how-to
-    status: ACTIVE
+    status: CLOSED
     tags: [project-management, sprint, architect, audit]
     agents: [architect]
     summary: >
-      ACTIVE. Architect sprint for Phase 1. 11 BCK-002 items (A-008…A-019) covering infrastructure,
+      CLOSED. Architect sprint for Phase 1. 11 BCK-002 items (A-008…A-019) covering infrastructure,
       audits, integration tests, and CODEX upkeep while SPR-001-BE and SPR-001-FE run. Items needing
       the Human: A-011, A-014.
 
@@ -668,6 +668,16 @@ documents:
 
   # ── 30_RUNBOOKS ────────────────────────────────────────────────────────────
   # (empty — add project-specific runbooks as the project grows)
+
+  - id: RUN-001
+    path: 30_RUNBOOKS/RUN-001_Local_Development.md
+    title: "Local Development — Headroom"
+    type: how-to
+    status: APPROVED
+    tags: [workflow, setup, operations]
+    agents: [all]
+    summary: >
+      Prerequisites, ports, start-up, regenerating API types and design docs, troubleshooting.
 
   # ── 40_VERIFICATION ────────────────────────────────────────────────────────
   - id: VER-001
