@@ -206,7 +206,21 @@ version: 1.0.0
 
 ## Audit Notes (Architect)
 
-[Architect fills this in during audit.]
+**Audit date:** 2026-12-12   **PR:** #5
+**Sections:** P ✅  C ✅  Q ✅  T ✅  U ✅ (axe zero violations, light/dark, 390/1280)  A ✅  Lighthouse/Impeccable scores: unverified (see below)
 
-**Verdict:** PASS / FAIL
-**Deploy approved:** YES / NO
+**Evidence reviewed**
+- **CI:** `frontend`, `impeccable` and `conventional-title` are green.
+- **A-0 pair check:** `schema.d.ts` regenerated from the backend branch's real `openapi.json` (PR #4). The only differences are path ordering (269/269 lines), and `tsc --noEmit` passes. The FE therefore works against the real backend contract.
+- **Governance:** no CON/BLU/GOV edits. The only package added is `qrcode.react` 4.2.0, which I accept as an addition to the BLU-004 §11 allowlist (QR display for MFA enrollment).
+- **T-029:** matches CON-001 §2.4: no retry window from the Problem, in-memory failure count, `Retry-After` header for 429 only.
+- **Storage:** `localStorage` is used only for the theme. Nothing sensitive, and recovery codes are never persisted.
+
+**Findings (none blocking)**
+- **Open owner decision:** the privacy page has no retention or deletion figures. Owner to supply them before launch (tracked for SPR-008).
+- **Unverified:** Lighthouse a11y = 100 (axe used as proxy) and Impeccable audit/critique scores (detector only, per policy).
+- **To re-check after PR #4 merges:** `git merge origin/main` and `npm run check:api-drift`.
+
+**SECURITY-CRITICAL files reviewed by Human:** pending (14 files, listed in the PR)
+**Verdict:** PASS (merge after PR #4 and Human review)
+**Deploy approved:** N/A
