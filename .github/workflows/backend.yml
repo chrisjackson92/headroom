@@ -1,0 +1,83 @@
+# Backend CI (GOV-003 §17 and §20, SPR-001-BE T-009): locked restore, warnings-as-errors build, format check,
+# tests against a real PostgreSQL (Testcontainers), coverage gates, OpenAPI drift, migration bundle.
+name: backend
+
+on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+      - "Dockerfile"
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+      - "Dockerfile"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  ContinuousIntegrationBuild: "true"
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore (locked)
+        run: |
+          dotnet restore backend/Headroom.sln --locked-mode
+          dotnet tool restore
+
+      - name: Build (warnings as errors)
+        run: dotnet build backend/Headroom.sln --no-restore -warnaserror
+
+      - name: OpenAPI drift
+        run: |
+          if ! git diff --exit-code -- backend/openapi.json; then
+            echo "::error::backend/openapi.json is out of date. Build backend/src/Headroom.Api and commit the regenerated file."
+            exit 1
+          fi
+
+      - name: Format
+        run: dotnet format backend/Headroom.sln --no-restore --verify-no-changes
+
+      - name: Test with coverage (Testcontainers PostgreSQL)
+        run: >
+          dotnet test backend/Headroom.sln --no-build
+          --settings backend/coverage.runsettings
+          --collect:"XPlat Code Coverage"
+          --results-directory backend/TestResults
+          --logger "trx"
+
+      - name: Coverage gates
+        run: python3 backend/build/coverage_gate.py backend/TestResults
+
+      - name: Migration bundle
+        run: >
+          dotnet ef migrations bundle
+          --project backend/src/Headroom.Infrastructure
+          --startup-project backend/src/Headroom.Infrastructure
+          --output ${{ runner.temp }}/efbundle --force
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-test-results
+          path: backend/TestResults
+          retention-days: 7

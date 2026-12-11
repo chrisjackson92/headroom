@@ -67,8 +67,17 @@ Every migration must match BLU-002 and keep a working `Down()`. Never edit a mer
 ## Coverage
 
 ```bash
-dotnet test backend/Headroom.sln --collect:"XPlat Code Coverage" --results-directory backend/TestResults
+dotnet test backend/Headroom.sln --settings backend/coverage.runsettings --collect:"XPlat Code Coverage" --results-directory backend/TestResults
 python backend/build/coverage_gate.py backend/TestResults
 ```
 
-Gates: Headroom.Domain ≥ 95 % line and branch; overall ≥ 80 % line.
+Gates: Headroom.Domain ≥ 95 % line and branch; overall ≥ 80 % line. Reports from all test projects are merged
+line by line; auto-properties, migrations and generated code are excluded (`coverage.runsettings`).
+
+## Docker
+
+```bash
+docker build -t headroom .                      # needs frontend/ (Node 24 stage → wwwroot)
+docker build --target runtime -t headroom-api . # .NET stages only (no SPA)
+docker run --rm headroom dotnet /app/jobs/Headroom.Jobs.dll noop   # jobs CLI from the same image
+```
