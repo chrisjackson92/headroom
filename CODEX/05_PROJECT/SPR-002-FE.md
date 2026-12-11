@@ -175,7 +175,7 @@ version: 1.0.0
 | T-030 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 | T-031 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 | T-032 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
-| T-033 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
+| T-033 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 | T-034 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
 | T-099 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 

@@ -16,6 +16,7 @@
  */
 import { Outlet } from "react-router";
 
+import { IdleTimeoutDialog } from "./idle-timeout-dialog";
 import { MobileTabBar } from "./mobile-tab-bar";
 import { Sidebar } from "./sidebar";
 import { MAIN_CONTENT_ID, SkipLink } from "./skip-link";
@@ -39,6 +40,7 @@ export function AppShell() {
         </main>
       </div>
       <MobileTabBar />
+      <IdleTimeoutDialog />
     </div>
   );
 }
