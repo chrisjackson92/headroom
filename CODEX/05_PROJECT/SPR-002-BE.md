@@ -2,7 +2,7 @@
 id: SPR-002-BE
 title: "Identity & Security — Auth, Lockout, MFA, Audit"
 type: how-to
-status: PLANNING
+status: ACTIVE
 owner: architect
 agents: [coder, tester]
 tags: [project-management, sprint, workflow, backend]
@@ -180,6 +180,22 @@ version: 1.0.0
   - After change-password, a second session's cookie is rejected
 - **Status:** [ ] Not Started
 
+### T-098: Sprint 1 follow-ups
+- **Backlog:** EVO follow-up
+- **Branch:** `feature/SPR-002-BE-identity`
+- **Dependencies:** Stub PR
+- **Contracts:** CON-002 §13
+- **Blueprints:** BLU-002 §3.18; EVO-004
+- **Deliverable:**
+  - Migration adding `'skipped'` to the `job_runs.status` CHECK; skipped runs stored as `skipped`
+  - Remove the `paths:` filters from `.github/workflows/backend.yml` so `build-test` can be a required check
+  - Add `nuget` and `docker` entries to `.github/dependabot.yml`, and `npm` for `frontend/`
+  - Add a Docker image build job (the full multi-stage `Dockerfile`) to CI
+- **Acceptance criteria:**
+  - Concurrent-run test asserts status `skipped`; migration Up/Down/Up passes
+  - `build-test` runs on a PR that touches only `frontend/`
+- **Status:** [ ] Not Started
+
 ---
 
 ## Sprint Checklist
@@ -195,6 +211,7 @@ version: 1.0.0
 | T-024 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |
 | T-025 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |
 | T-026 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |
+| T-098 | BE | [ ] | `feature/SPR-002-BE-identity` | [ ] |
 
 ---
 

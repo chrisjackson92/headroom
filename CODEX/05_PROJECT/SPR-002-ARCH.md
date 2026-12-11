@@ -2,7 +2,7 @@
 id: SPR-002-ARCH
 title: "Identity & Security — Azure Infrastructure, Auth Review"
 type: how-to
-status: PLANNING
+status: ACTIVE
 owner: architect
 agents: [architect]
 tags: [project-management, sprint, architect, audit]

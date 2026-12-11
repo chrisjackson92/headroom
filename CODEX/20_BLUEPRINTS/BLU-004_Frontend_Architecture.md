@@ -9,7 +9,7 @@ tags: [architecture, frontend, dataviz, accessibility]
 related: [PRJ-001, BLU-003, BLU-005, BLU-006, CON-001, CON-002, GOV-003, EVO-002]
 created: 2026-12-09
 updated: 2026-12-09
-version: 1.1.0
+version: 1.2.0
 ---
 
 > **BLUF:** The frontend is a **Vite + React 19 + TypeScript (strict) single-page app**, built into the API container and served from the same origin (GOV-008 A-1).
@@ -311,7 +311,8 @@ Root (QueryClientProvider, ThemeProvider, Toaster)
 | `--text-secondary` | `#666666` | `#9c9c9c` | Labels, axis ticks, legends |
 | `--border` | `rgba(11,11,11,0.10)` | `rgba(255,255,255,0.10)` | Hairlines |
 | `--primary` | `#1b64be` | `#338ced` | Buttons, links, focus ring |
-| `--destructive` | `#dc3c3d` | `#dc3c3d` | Delete actions, errors |
+| `--destructive` | `#c62828` | `#f97066` | Delete actions, error text (≥ 4.5:1; EVO-003) |
+| `--destructive-foreground` | `#ffffff` | `#191919` | Label on a filled destructive button |
 | `--grid` / `--axis` | `#e7e7e7` / `#c2c2c2` | `#303030` / `#474747` | Chart chrome |
 
 The theme follows the OS by default and can be overridden in Settings with a `data-theme` attribute.
@@ -451,7 +452,9 @@ The UI never renders raw server `detail` for 5xx responses; it shows a generic m
 
 ## 11. Dependency Allowlist (EVO-002, GOV-003 §17)
 
-Exact versions are pinned in `package.json` with a committed lockfile. BLU-006 §15 adds the design tooling (Impeccable, Storybook, Lighthouse CI). Anything else requires an EVO.
+Exact versions are pinned in `package.json` with a committed lockfile.
+
+**Peers and companions (EVO-003):** `@types/*` for listed packages and required peer dependencies are pre-approved. Ratified: `@tanstack/eslint-plugin-query`, `eslint-plugin-storybook`, `@testing-library/dom`, `playwright`, `@vitest/browser`, `@vitest/browser-playwright`, `radix-ui`, and Impeccable's `@impeccable/cli-*` binaries. `tw-animate-css` is **not** approved: enter/exit keyframes (≤ 200 ms, off under reduced motion) are written in `globals.css`. BLU-006 §15 adds the design tooling (Impeccable, Storybook, Lighthouse CI). Anything else requires an EVO.
 
 | Area | Packages |
 |:-----|:---------|

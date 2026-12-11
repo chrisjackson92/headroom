@@ -2,14 +2,14 @@
 id: EVO-003
 title: "SPR-001-FE Findings — Destructive Text Contrast, Allowlist Companions, shadcn Animation CSS"
 type: proposal
-status: PROPOSED
+status: APPROVED
 owner: architect
 agents: [coder, architect]
 tags: [evolution, frontend, accessibility, dependencies]
 related: [BLU-004, BLU-006, GOV-003, EVO-002, SPR-001-FE]
 created: 2026-12-10
 updated: 2026-12-10
-version: 0.1.0
+version: 1.0.0
 ---
 
 > **BLUF:** Raised by the Frontend Developer (AGT-002-FE) during SPR-001-FE. Three items need an Architect decision (and Human approval where a BLU changes). Nothing here was self-fixed in a CON-/BLU-/GOV- document. If another EVO-003 lands first, renumber this one.
@@ -82,3 +82,7 @@ CON-002 §14 health routes are not under `/api`, so the Vite dev proxy (CON-001 
 - **When:** SPR-002-FE (first dialogs).
 
 **Item 4:** acknowledged; no change.
+
+---
+
+**APPROVED by the Human, 2026-12-11.** Applied the same day; code changes are scheduled in SPR-002-BE/FE, SPR-003-BE (T-037) and SPR-004-BE (T-050).

@@ -2,7 +2,7 @@
 
 # Headroom — Design System
 
-> Sources: BLU-006 v1.0.0, BLU-004 v1.1.0. Tokens live in `src/styles/globals.css` and `src/lib/viz/tokens.ts`.
+> Sources: BLU-006 v1.0.0, BLU-004 v1.2.0. Tokens live in `src/styles/globals.css` and `src/lib/viz/tokens.ts`.
 
 ## 3. Layout, Spacing & Breakpoints
 
@@ -35,7 +35,8 @@
 | `--text-secondary` | `#666666` | `#9c9c9c` | Labels, axis ticks, legends |
 | `--border` | `rgba(11,11,11,0.10)` | `rgba(255,255,255,0.10)` | Hairlines |
 | `--primary` | `#1b64be` | `#338ced` | Buttons, links, focus ring |
-| `--destructive` | `#dc3c3d` | `#dc3c3d` | Delete actions, errors |
+| `--destructive` | `#c62828` | `#f97066` | Delete actions, error text (≥ 4.5:1; EVO-003) |
+| `--destructive-foreground` | `#ffffff` | `#191919` | Label on a filled destructive button |
 | `--grid` / `--axis` | `#e7e7e7` / `#c2c2c2` | `#303030` / `#474747` | Chart chrome |
 
 The theme follows the OS by default and can be overridden in Settings with a `data-theme` attribute.

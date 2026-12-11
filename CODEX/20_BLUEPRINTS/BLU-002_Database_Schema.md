@@ -9,7 +9,7 @@ tags: [architecture, database, schema]
 related: [PRJ-001, BLU-005, BLU-002-SD, GOV-003, GOV-008, RES-001, EVO-002]
 created: 2026-12-09
 updated: 2026-12-09
-version: 1.1.0
+version: 1.2.0
 ---
 
 > **BLUF:** This is the authoritative PostgreSQL schema for Headroom: 21 tables (including `users`), plus the `idempotency_keys` table (EVO-002), the ASP.NET Core Identity companion tables, and the Data Protection key table. Everything a user owns carries `user_id` and is reachable only through a per-user EF Core query filter. Money is `NUMERIC(14,2)` with **inflow positive, outflow negative**. Provider credentials are stored only as envelope-encrypted bytes. If a column is not in this document, it does not exist.
@@ -36,7 +36,7 @@ version: 1.1.0
 | Decision | Choice | Rationale |
 |:---------|:-------|:----------|
 | Database | PostgreSQL 16+ (Azure Flexible Server; Docker locally) | GOV-008 I-2 |
-| ORM | EF Core 9 + Npgsql, migrations in `Headroom.Infrastructure` | Standard .NET; reversible migrations |
+| ORM | EF Core 10 + Npgsql, migrations in `Headroom.Infrastructure` | Standard .NET; reversible migrations |
 | Naming | `snake_case` tables/columns via `EFCore.NamingConventions` | Idiomatic Postgres; readable raw SQL |
 | Primary keys | `UUID`, generated app-side as **UUID v7** (`Guid.CreateVersion7()`). DB default `gen_random_uuid()` as a fallback only | Time-sortable (good index locality), not guessable, safe to expose in URLs |
 | Timestamps | `TIMESTAMPTZ`, always UTC | Instants are absolute; the user's time zone is applied in the domain layer |
@@ -246,7 +246,7 @@ ALTER TABLE categories ADD CONSTRAINT ck_categories_shape CHECK (
   OR (parent_id IS NOT NULL AND kind IN ('income','transfer') AND bucket IS NULL)
   OR (parent_id IS NOT NULL AND kind IN ('fixed','flexible','sinking') AND bucket IS NOT NULL)
 );
-CREATE UNIQUE INDEX ux_categories_name ON categories (user_id, parent_id, lower(name)) WHERE NOT is_archived;
+CREATE UNIQUE INDEX ux_categories_name ON categories (user_id, parent_id, lower(name)) NULLS NOT DISTINCT WHERE NOT is_archived;  -- EVO-004: group names are unique too
 CREATE UNIQUE INDEX ux_categories_template ON categories (user_id, template_code) WHERE template_code IS NOT NULL;
 ```
 
@@ -480,7 +480,7 @@ CREATE INDEX ix_audit_email_time ON audit_events (attempted_email, created_at DE
 | `category_templates` (seed) | `code TEXT PK`, `parent_code TEXT NULL FK → category_templates`, `name`, `kind`, `bucket`, `sort_order` | Same shape constraint as `categories` |
 | `provider_category_map` (seed) | `provider TEXT`, `provider_category TEXT`, `template_code TEXT FK → category_templates`; `PK (provider, provider_category)` | Lookup tries the detailed code first, then the primary |
 | `webhook_events` | `id UUID PK`, `provider TEXT`, `dedupe_key TEXT`, `received_at TIMESTAMPTZ`, `processed_at TIMESTAMPTZ NULL`, `status TEXT CHECK IN ('received','processed','failed')`, `payload JSONB` | `UNIQUE (provider, dedupe_key)` for idempotency. Payload must contain no tokens; retained 30 days |
-| `job_runs` | `id UUID PK`, `job_name TEXT`, `started_at`, `finished_at NULL`, `status TEXT CHECK IN ('running','succeeded','failed')`, `detail JSONB NULL` | Index `(job_name, started_at DESC)`; retained 90 days |
+| `job_runs` | `id UUID PK`, `job_name TEXT`, `started_at`, `finished_at NULL`, `status TEXT CHECK IN ('running','succeeded','failed','skipped')` (EVO-004), `detail JSONB NULL` | Index `(job_name, started_at DESC)`; retained 90 days |
 | `data_protection_keys` | Per `Microsoft.AspNetCore.DataProtection.EntityFrameworkCore` | Persists cookie and antiforgery keys across replicas and restarts |
 | `idempotency_keys` (EVO-002) | `user_id UUID FK → users ON DELETE CASCADE`, `key UUID`, `request_hash TEXT NOT NULL` (SHA-256 of method + path + body), `status_code SMALLINT NULL` (NULL = in flight), `response_body JSONB NULL` (never contains secrets), `created_at TIMESTAMPTZ NOT NULL DEFAULT now()`; `PK (user_id, key)` | Backs CON-001 §8 `Idempotency-Key`. Same key + different hash → 422 `validation_failed`; in-flight replay → 409 `conflict`. Purged after 24 h by `purge-retention` |
 

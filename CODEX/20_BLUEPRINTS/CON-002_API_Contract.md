@@ -9,7 +9,7 @@ tags: [architecture, contract, api, routes, schemas]
 related: [BLU-002, BLU-003, BLU-004, BLU-005, CON-001, PRJ-001]
 created: 2026-12-09
 updated: 2026-12-09
-version: 1.0.0
+version: 1.0.1
 ---
 
 > **Amendment log:**
@@ -472,7 +472,7 @@ interface DashboardDto {
 
 ```ts
 interface AdminUserDto { id: Uuid; email: string; displayName: string; createdAt: Instant; emailConfirmed: boolean; mfaEnabled: boolean; realLinkingEnabled: boolean; isDemo: boolean; connectionCount: number }
-interface JobRunDto { id: Uuid; jobName: string; startedAt: Instant; finishedAt: Instant | null; status: "running" | "succeeded" | "failed"; detail: unknown | null }
+interface JobRunDto { id: Uuid; jobName: string; startedAt: Instant; finishedAt: Instant | null; status: "running" | "succeeded" | "failed" | "skipped"; detail: unknown | null }
 ```
 
 ---

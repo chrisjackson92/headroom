@@ -2,7 +2,7 @@
 id: SPR-001-BE
 title: "Foundation — Solution, Database, Pipeline, CI"
 type: how-to
-status: REVIEW
+status: CLOSED
 owner: architect
 agents: [coder, tester]
 tags: [project-management, sprint, workflow, backend]
@@ -277,3 +277,7 @@ version: 1.0.0
 **SECURITY-CRITICAL files reviewed by Human:** pending (`AppDbContext.cs`, `HttpCurrentUser.cs`, `JobUserContext.cs`, `ICurrentUser.cs`, `ApiHost.cs` forwarded headers)
 **Verdict:** PASS (merge after Human review)
 **Deploy approved:** N/A (no deploy target until A-022)
+
+**Post-merge correction (2026-12-11):** the first audit missed a frontend/backend mismatch that failed CI once PR #1 merged. `openapi.json` had no health paths, and the problem schema names differed from the frontend's placeholder. Fixed in `4ae22b4` before PR #2 merged. VER-001 A-0 added so paired sprints are verified together. Follow-up for SPR-008: the health routes are declared in both `ApiHost.cs` and `OpenApiSetup.cs`.
+**SECURITY-CRITICAL files:** merged by the Human 2026-12-11.
+

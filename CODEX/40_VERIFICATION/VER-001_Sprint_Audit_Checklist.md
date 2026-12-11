@@ -9,7 +9,7 @@ tags: [verification, audit, governance, quality]
 related: [GOV-001, GOV-002, GOV-003, GOV-004, GOV-005, GOV-006, GOV-007, GOV-008, GOV-009, BLU-006, CON-001, CON-002]
 created: 2026-12-09
 updated: 2026-12-09
-version: 1.0.0
+version: 1.0.1
 ---
 
 > **BLUF:** The Architect runs this checklist against every sprint PR before recommending a merge.
@@ -106,6 +106,7 @@ version: 1.0.0
 
 | # | Check |
 |:--|:------|
+| A-0 | **Paired sprints are verified together:** before either PR gets a verdict, the frontend's typecheck, tests and drift check run against the backend branch's `openapi.json` |
 | A-1 | Contract compliance: every FE hook calls a route that exists in `openapi.json` with matching params (A-R2) |
 | A-2 | Phase E2E suite (BCK-002) green against Docker Compose |
 | A-3 | After deploy (from Phase 3): smoke test, logs reviewed, no new alerts |

@@ -86,6 +86,7 @@ version: 1.0.0
   - Duplicate-Item guard per BLU-002 unique indexes → `409 duplicate_connection`
 - **Acceptance criteria:**
   - Mapper unit tests prove the sign flip for debits, credits, refunds, and credit-card payments
+  - `Plaid:Sandbox:*` options become required and validated on start (EVO-004)
   - Optional nightly live Sandbox round trip (link → sync → remove) runs with CI secrets
 - **Status:** [ ] Not Started
 

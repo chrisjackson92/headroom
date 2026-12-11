@@ -2,14 +2,14 @@
 id: EVO-004
 title: "SPR-001-BE Findings — job_runs 'skipped', Companion Packages, Plaid Options Timing, Category Name Uniqueness"
 type: proposal
-status: PROPOSED
+status: APPROVED
 owner: architect
 agents: [architect, coder]
 tags: [evolution, schema, dependencies, backend]
 related: [BLU-002, BLU-003, SPR-001-BE, EVO-002, EVO-003]
 created: 2026-12-10
 updated: 2026-12-10
-version: 0.1.0
+version: 1.0.0
 ---
 
 > **BLUF:** The Backend Developer raised these in SPR-001-BE (sprint doc Blockers rows 2–14). The implementation already follows the most literal reading of BLU-002/BLU-003, so nothing is broken. Five items need a Human decision so the blueprints match the code; the other rows are accepted as implemented.
@@ -81,3 +81,7 @@ Approve items 1–5, or specify changes. On approval:
 - BLU-002 → v1.2.0 (items 1, 4, 5).
 - BLU-003 → v1.2.0 (items 2, 3).
 - CON-002 §13 gains the additive `skipped` status → v1.0.1.
+
+---
+
+**APPROVED by the Human, 2026-12-11.** Applied the same day; code changes are scheduled in SPR-002-BE/FE, SPR-003-BE (T-037) and SPR-004-BE (T-050).

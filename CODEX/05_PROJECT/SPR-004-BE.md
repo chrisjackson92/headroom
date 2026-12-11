@@ -71,6 +71,7 @@ version: 1.0.0
   - Categories API: 2-level CRUD, shape CHECK respected, duplicate name → 409, delete in use → `409 category_in_use`
 - **Acceptance criteria:**
   - Backfill is idempotent
+  - Migration recreates `ux_categories_name` as `NULLS NOT DISTINCT`; duplicate group names → 409 (EVO-004)
   - Group/leaf shape violations → 422
 - **Status:** [ ] Not Started
 

@@ -9,7 +9,7 @@ tags: [architecture, backend, api]
 related: [PRJ-001, BLU-002, BLU-005, CON-001, CON-002, GOV-003, GOV-004, GOV-006, GOV-008, RES-001, EVO-002]
 created: 2026-12-09
 updated: 2026-12-09
-version: 1.1.0
+version: 1.2.0
 ---
 
 > **BLUF:** The backend is a **.NET 10 (LTS) ASP.NET Core modular monolith** in Clean Architecture layers: Domain → Application → Infrastructure → Api/Jobs.
@@ -342,7 +342,7 @@ Options are bound with `IOptions<T>` and validated on start (`ValidateDataAnnota
 | Key (env var form) | Example | Req | Source (prod) |
 |:-------------------|:--------|:----|:--------------|
 | `ConnectionStrings__Headroom` | `Host=…;Database=headroom;Ssl Mode=Require` | ✅ | Key Vault |
-| `Plaid__Sandbox__ClientId` / `__Secret` | — | ✅ | Key Vault |
+| `Plaid__Sandbox__ClientId` / `__Secret` | — | ✅ from SPR-003 (EVO-004) | Key Vault |
 | `Plaid__Production__ClientId` / `__Secret` | — | ⬜ (only when real linking is enabled) | Key Vault |
 | `Plaid__WebhookUrl` | `https://<host>/api/webhooks/plaid` | ✅ | App setting |
 | `Crypto__KeyVaultKeyId` | `https://<vault>.vault.azure.net/keys/hr-kek` | ✅ prod | App setting (Managed Identity auth) |
@@ -380,6 +380,10 @@ Options are bound with `IOptions<T>` and validated on start (`ValidateDataAnnota
 ## 12. Dependency Allowlist (EVO-002, GOV-003 §17)
 
 Packages not listed here require an EVO. Versions are pinned in `Directory.Packages.props`.
+
+**Companions (EVO-004):** official companions and required peers of listed packages are pre-approved. Ratified: `Microsoft.EntityFrameworkCore`, `Microsoft.Extensions.ApiDescription.Server`, `dotnet-ef` (local tool), `Testcontainers`, and `FsCheck.Xunit.v3` (in place of `FsCheck.Xunit`).
+
+**Prerelease exception:** `OpenTelemetry.Instrumentation.EntityFrameworkCore` is pinned to a prerelease until a stable release exists.
 
 | Area | Packages |
 |:-----|:---------|

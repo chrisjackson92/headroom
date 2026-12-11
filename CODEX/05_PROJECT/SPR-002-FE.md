@@ -149,6 +149,20 @@ version: 1.0.0
   - Lighthouse a11y = 100 on both pages
 - **Status:** [ ] Not Started
 
+### T-099: Destructive tokens and enter/exit animations
+- **Backlog:** EVO follow-up
+- **Branch:** `feature/SPR-002-FE-identity`
+- **Dependencies:** T-018 merged
+- **Contracts:** —
+- **Blueprints:** BLU-004 §7.1; BLU-006 §9; EVO-003
+- **Deliverable:**
+  - `--destructive` `#c62828` / `#f97066` and `--destructive-foreground` in `globals.css`; re-enable the destructive button and `FormMessage` variants
+  - Own enter/exit keyframes (≤ 200 ms) for dialog, dropdown and tooltip; disabled under `prefers-reduced-motion`
+- **Acceptance criteria:**
+  - Contrast test covers both new tokens at ≥ 4.5:1
+  - No `tw-animate-css` dependency
+- **Status:** [ ] Not Started
+
 ---
 
 ## Sprint Checklist
@@ -163,6 +177,7 @@ version: 1.0.0
 | T-032 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
 | T-033 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
 | T-034 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
+| T-099 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
 
 ---
 

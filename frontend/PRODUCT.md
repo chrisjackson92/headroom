@@ -2,7 +2,7 @@
 
 # Headroom — Product and UX Context
 
-> Sources: BLU-006 v1.0.0, BLU-004 v1.1.0. CODEX wins over this file and over Impeccable (BLU-006 §1).
+> Sources: BLU-006 v1.0.0, BLU-004 v1.2.0. CODEX wins over this file and over Impeccable (BLU-006 §1).
 
 ## 1. Precedence
 

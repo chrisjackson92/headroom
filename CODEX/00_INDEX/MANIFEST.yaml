@@ -155,11 +155,11 @@ documents:
     path: 05_PROJECT/SPR-001-BE.md
     title: "Foundation — Solution, Database, Pipeline, CI"
     type: how-to
-    status: ACTIVE
+    status: CLOSED
     tags: [project-management, sprint, workflow, backend]
     agents: [coder, tester, architect]
     summary: >
-      ACTIVE. Stands up the backend skeleton: solution layout, local environment, the complete
+      CLOSED. Stands up the backend skeleton: solution layout, local environment, the complete
       BLU-002 schema, reference seed, the HTTP pipeline (errors, headers, rate limits, health),
       observability, OpenAPI, the jobs host, and CI. 9 tasks (T-001…T-009) for the Backend Developer
       (AGT-002-BE). Scope-bounded.
@@ -168,11 +168,11 @@ documents:
     path: 05_PROJECT/SPR-001-FE.md
     title: "Foundation — App Shell, Tokens, API Pipeline, Tooling"
     type: how-to
-    status: ACTIVE
+    status: CLOSED
     tags: [project-management, sprint, workflow, frontend]
     agents: [coder, tester, architect]
     summary: >
-      ACTIVE. Stands up the SPA: strict TypeScript scaffold, tokens and theming, the generated-types
+      CLOSED. Stands up the SPA: strict TypeScript scaffold, tokens and theming, the generated-types
       API pipeline with CSRF/401 middleware, the full route skeleton and app shell, shared money/date
       libraries, test harness, Storybook, Impeccable (with cautions), and CI. 8 tasks (T-010…T-017)
       for the Frontend Developer (AGT-002-FE). Scope-bounded.
@@ -193,11 +193,11 @@ documents:
     path: 05_PROJECT/SPR-002-BE.md
     title: "Identity & Security — Auth, Lockout, MFA, Audit"
     type: how-to
-    status: PLANNING
+    status: ACTIVE
     tags: [project-management, sprint, workflow, backend]
     agents: [coder, tester, architect]
     summary: >
-      PLANNING. Delivers registration, email confirmation, cookie sessions with CSRF, progressive
+      ACTIVE. Delivers registration, email confirmation, cookie sessions with CSRF, progressive
       lockout, TOTP MFA, password reset, full login-attempt auditing, and profile/security routes. 9
       tasks (T-018…T-026) for the Backend Developer (AGT-002-BE). Scope-bounded.
 
@@ -218,11 +218,11 @@ documents:
     path: 05_PROJECT/SPR-002-ARCH.md
     title: "Identity & Security — Azure Infrastructure, Auth Review"
     type: how-to
-    status: PLANNING
+    status: ACTIVE
     tags: [project-management, sprint, architect, audit]
     agents: [architect]
     summary: >
-      PLANNING. Architect sprint for Phase 2. 8 BCK-002 items (A-020…A-027) covering infrastructure,
+      ACTIVE. Architect sprint for Phase 2. 8 BCK-002 items (A-020…A-027) covering infrastructure,
       audits, integration tests, and CODEX upkeep while SPR-002-BE and SPR-002-FE run. Items needing
       the Human: A-020.
 
@@ -793,10 +793,21 @@ documents:
     path: 60_EVOLUTION/EVO-003_SPR-001-FE_Findings.md
     title: "SPR-001-FE Findings — Destructive Text Contrast, Allowlist Companions, shadcn Animation CSS"
     type: proposal
-    status: PROPOSED
+    status: APPROVED
     tags: [evolution, frontend, accessibility, dependencies]
     agents: [coder, architect]
     summary: >
-      From SPR-001-FE: --destructive fails 4.5:1 as text (propose #c62828 / #f97066); ratify
+      APPROVED + applied 2026-12-11. From SPR-001-FE: --destructive fails 4.5:1 as text (propose #c62828 / #f97066); ratify
       peer/companion packages in BLU-004 §11; own animation keyframes instead of tw-animate-css;
       /health outside dev proxy (info).
+
+  - id: EVO-004
+    path: 60_EVOLUTION/EVO-004_SPR-001-BE_Findings.md
+    title: "SPR-001-BE Findings — job_runs skipped, Companion Packages, Plaid Options Timing, Category Uniqueness"
+    type: proposal
+    status: APPROVED
+    tags: [evolution, schema, dependencies, backend]
+    agents: [architect, coder]
+    summary: >
+      APPROVED + applied 2026-12-11: job_runs 'skipped', companion packages and OTel EF
+      prerelease, Plaid options required from SPR-003, NULLS NOT DISTINCT category names.
