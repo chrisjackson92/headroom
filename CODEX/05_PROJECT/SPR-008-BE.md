@@ -106,6 +106,12 @@ version: 1.0.0
 - **Contracts:** CON-001 (all)
 - **Blueprints:** BLU-003 §9
 - **Deliverable:**
+  - Auth hardening carried from the SPR-002 security review (A-024):
+    - Encrypt authenticator (TOTP) keys at rest, using the BLU-002 KEK or Identity `ProtectPersonalData`; they are plaintext today.
+    - Protect Data Protection keys at rest (`ProtectKeysWith…` via Key Vault); they are plaintext XML in `DataProtectionKeys` today.
+    - Constant-work `forgot-password` (timing difference between known and unknown email).
+    - Bound `RateLimitedSignInAudit`: one DB write per rejected request lets a flood fill `audit_events`; sample or cap per IP/email.
+    - Decide whether `/openapi/v1.json` is served in Production.
   - Generated cross-user isolation test over the **entire** route table; index review from query plans; N+1 sweep; dependency vulnerability scan clean; fixes from A-055
 - **Acceptance criteria:**
   - Every route returns 404 for another user's resource id

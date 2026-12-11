@@ -104,9 +104,9 @@ version: 1.0.0
 | A-021 | ARCH-INFRA | [ ] | — |
 | A-022 | ARCH-DEPLOY | [ ] | — |
 | A-023 | ARCH-INFRA | [ ] | — |
-| A-024 | ARCH-AUDIT | [ ] | — |
-| A-025 | ARCH-AUDIT | [ ] | — |
-| A-026 | ARCH-AUDIT | [ ] | — |
+| A-024 | ARCH-AUDIT | [ ] | Architect part done 2026-12-12; Human part pending |
+| A-025 | ARCH-AUDIT | [x] | PASS 2026-12-12 (PR #4, merged) |
+| A-026 | ARCH-AUDIT | [x] | PASS 2026-12-12 (PR #5, merged) |
 | A-027 | ARCH-INTEG | [ ] | — |
 
 ---
@@ -130,4 +130,12 @@ version: 1.0.0
 
 ## Audit Notes (Architect)
 
-[Phase summary, decisions, and follow-ups.]
+**A-024 Architect review (2026-12-12).** Read in full: sign-in, lockout, CSRF, HIBP, registration, password reset, session cookies and validator, session manager, Identity setup, recovery-code store, user accounts, MFA service, auth policies, claims factory, policy failure handler, rate-limited audit, security events, request metadata; frontend `return-to`, API client, route guards, session helpers, recovery-codes dialog. Not read line by line: the other frontend auth files (`use-auth`, `use-me`, `auth-provider`, idle dialog, login screens, MFA section), covered by tests, CI and the A-0 pair check.
+
+**Result:** no blocking defects. Verified: session cookie is `__Host-`, HttpOnly, Secure, Strict, non-persistent, 30 min sliding / 12 h absolute, security stamp rechecked every 5 min; MFA challenge cookie 5 min and non-sliding; TOTP replay blocked; recovery codes stored as SHA-256 with user id (codes carry about 64 bits); reset and password change rotate the stamp; real-linking needs MFA + confirmed email + not demo; the frontend `returnTo` validator rejects off-origin, `//`, backslash and control characters; no `dangerouslySetInnerHTML`; recovery codes never touch storage; only the theme uses `localStorage`.
+
+**Follow-ups (advisory):** all in SPR-008-BE T-094: TOTP keys and Data Protection keys unencrypted at rest; `forgot-password` timing; audit-write flood on rate-limited sign-in; `/openapi/v1.json` in Production.
+
+**Deployment-time (A-021..A-023):** `RequestMetadata` and the per-IP limiter use `RemoteIpAddress`; behind Container Apps ingress every client looks like the proxy unless `Security:TrustedProxyNetworks` is set (A-023), which would make `auth` a single global limit.
+
+**Human review (A-024):** pending.
