@@ -2,7 +2,7 @@
 id: SPR-003-ARCH
 title: "Connections — Plaid Integration Checks, First Deploy (v0.1.0)"
 type: how-to
-status: PLANNING
+status: ACTIVE
 owner: architect
 agents: [architect]
 tags: [project-management, sprint, architect, audit]

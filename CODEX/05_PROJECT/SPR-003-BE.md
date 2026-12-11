@@ -2,7 +2,7 @@
 id: SPR-003-BE
 title: "Connections, Accounts & Net Worth — Plaid Sandbox"
 type: how-to
-status: PLANNING
+status: ACTIVE
 owner: architect
 agents: [coder, tester]
 tags: [project-management, sprint, workflow, backend]

@@ -230,7 +230,7 @@ documents:
     path: 05_PROJECT/SPR-003-BE.md
     title: "Connections, Accounts & Net Worth — Plaid Sandbox"
     type: how-to
-    status: PLANNING
+    status: ACTIVE
     tags: [project-management, sprint, workflow, backend]
     agents: [coder, tester, architect]
     summary: >
@@ -256,7 +256,7 @@ documents:
     path: 05_PROJECT/SPR-003-ARCH.md
     title: "Connections — Plaid Integration Checks, First Deploy (v0.1.0)"
     type: how-to
-    status: PLANNING
+    status: ACTIVE
     tags: [project-management, sprint, architect, audit]
     agents: [architect]
     summary: >
