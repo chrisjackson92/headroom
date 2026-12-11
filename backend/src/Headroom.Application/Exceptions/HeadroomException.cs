@@ -38,6 +38,14 @@ public sealed class ConflictException(string message, string code = ErrorCodes.C
 public sealed class ForbiddenException(string message, string code = ErrorCodes.Forbidden)
     : HeadroomException(code, message);
 
+/// <summary>The request cannot be processed as sent (e.g. a missing antiforgery token).</summary>
+public sealed class BadRequestException(string message)
+    : HeadroomException(ErrorCodes.BadRequest, message);
+
+/// <summary>Sign-in credentials were rejected. Deliberately silent about why (CON-001 §2.3).</summary>
+public sealed class InvalidCredentialsException(string message)
+    : HeadroomException(ErrorCodes.InvalidCredentials, message);
+
 /// <summary>A token supplied in a link is invalid or expired.</summary>
 public sealed class InvalidTokenException(string message)
     : HeadroomException(ErrorCodes.InvalidToken, message);
@@ -64,4 +72,11 @@ public sealed class DomainValidationException : HeadroomException
 
     /// <summary>Field path to messages.</summary>
     public IReadOnlyDictionary<string, string[]> Errors { get; }
+
+    /// <summary>A failure of one field.</summary>
+    /// <param name="field">camelCase JSON path.</param>
+    /// <param name="message">Client-safe message.</param>
+    /// <returns>The exception.</returns>
+    public static DomainValidationException ForField(string field, string message) =>
+        new(new Dictionary<string, string[]>(StringComparer.Ordinal) { [field] = [message] });
 }

@@ -76,6 +76,14 @@ public sealed class EmailOptions
     /// <summary>Azure Communication Services connection string (production secret).</summary>
     public string? AcsConnectionString { get; set; }
 
+    /// <summary>SMTP host when <see cref="Provider"/> is <c>smtp</c>; Mailpit locally.</summary>
+    [Required]
+    public string SmtpHost { get; set; } = "localhost";
+
+    /// <summary>SMTP port.</summary>
+    [Range(1, 65535)]
+    public int SmtpPort { get; set; } = 1025;
+
     /// <summary>Sender address.</summary>
     [Required(ErrorMessage = "Email:From is required.")]
     [EmailAddress(ErrorMessage = "Email:From must be an email address.")]

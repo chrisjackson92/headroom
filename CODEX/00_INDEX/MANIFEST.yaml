@@ -193,7 +193,7 @@ documents:
     path: 05_PROJECT/SPR-002-BE.md
     title: "Identity & Security — Auth, Lockout, MFA, Audit"
     type: how-to
-    status: ACTIVE
+    status: REVIEW
     tags: [project-management, sprint, workflow, backend]
     agents: [coder, tester, architect]
     summary: >

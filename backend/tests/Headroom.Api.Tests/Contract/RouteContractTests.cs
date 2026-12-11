@@ -22,7 +22,7 @@ public sealed class RouteContractTests
         ("GET", "api/auth/csrf", Anon, "standard"),
         ("POST", "api/auth/register", Anon, "auth"),
         ("POST", "api/auth/confirm-email", Anon, "auth"),
-        ("POST", "api/auth/resend-confirmation", Anon, "standard"),
+        ("POST", "api/auth/resend-confirmation", Anon, "auth"),
         ("POST", "api/auth/login", Anon, "auth"),
         ("POST", "api/auth/login/mfa", Anon, "auth"),
         ("POST", "api/auth/logout", User, "standard"),

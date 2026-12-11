@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <!-- The migration bundle (BLU-002 §6, CD) builds this project chain for a runtime identifier; listing the RIDs
        keeps packages.lock.json identical on every OS so locked restore (NU1004) accepts the bundle build. -->
@@ -20,6 +20,9 @@
     <PackageReference Include="EFCore.NamingConventions" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" />
+    <PackageReference Include="MailKit" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+    <PackageReference Include="Azure.Communication.Email" />
     <PackageReference Include="Serilog.AspNetCore" />
     <PackageReference Include="Serilog.Formatting.Compact" />
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
@@ -34,6 +37,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Headroom.Application.Tests" />
+    <InternalsVisibleTo Include="Headroom.Api.Tests" />
   </ItemGroup>
 
 </Project>

@@ -1,18 +1,21 @@
 // API composition root. Reading guide: ConfigureServices registers everything; ConfigurePipeline follows the
 // BLU-003 §1.2 order: ForwardedHeaders → (log context, request log) → ExceptionHandler → SecurityHeaders →
-// static files/routing → Authentication → RateLimiter → Authorization → endpoints.
+// static files/routing → Authentication → RateLimiter → Authorization → Antiforgery → endpoints.
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Headroom.Api.Auth;
 using Headroom.Api.Errors;
 using Headroom.Api.Http;
 using Headroom.Api.Middleware;
+using Headroom.Application;
 using Headroom.Application.Abstractions;
 using Headroom.Application.Exceptions;
 using Headroom.Infrastructure;
 using Headroom.Infrastructure.Configuration;
+using Headroom.Infrastructure.Email;
 using Headroom.Infrastructure.Observability;
 using Headroom.Infrastructure.Persistence;
+using Headroom.Infrastructure.Security;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -64,14 +67,23 @@ internal static class ApiHost
         services.AddPersistence();
         services.AddDataProtection().PersistKeysToDbContext<AppDbContext>().SetApplicationName("headroom");
 
-        services.AddControllers(o => o.Conventions.Add(new DefaultRateLimitPolicyConvention()))
+        services.AddControllers(o =>
+            {
+                o.Conventions.Add(new DefaultRateLimitPolicyConvention());
+                o.Filters.Add<ValidationFilter>();
+            })
             .AddJsonOptions(o => ConfigureJson(o.JsonSerializerOptions));
         services.ConfigureHttpJsonOptions(o => ConfigureJson(o.SerializerOptions));
         services.AddHeadroomProblemDetails();
         services.AddHeadroomRateLimiting();
         services.AddHeadroomOpenApi();
-        services.AddHeadroomSessionCookie();
+        services.AddHeadroomSession();
         services.AddHeadroomAuthorization();
+        services.AddHeadroomAntiforgery();
+        services.AddApplicationIdentity();
+        services.AddAccountEmail();
+        services.AddPwnedPasswordCheck();
+        services.AddScoped<IRequestMetadata, RequestMetadata>();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: [DatabaseHealthCheck.ReadyTag]);
         services.AddOptions<ForwardedHeadersOptions>().Configure<IOptions<SecurityOptions>>(ConfigureForwardedHeaders);
 
@@ -103,8 +115,11 @@ internal static class ApiHost
         // Authentication precedes the rate limiter because the "standard" and "sync" limits partition by user
         // (CON-001 §6); see the SPR-002-BE Blockers table (BLU-003 §1.2 lists the opposite order).
         app.UseAuthentication();
+        app.UseMiddleware<StaleSessionMiddleware>();
+        app.Use(PushUserIdAsync);
         app.UseRateLimiter();
         app.UseAuthorization();
+        app.UseMiddleware<AntiforgeryMiddleware>();
 
         MapEndpoints(app);
     }
@@ -170,6 +185,15 @@ internal static class ApiHost
     private static async Task PushTraceIdAsync(HttpContext context, RequestDelegate next)
     {
         using (LogContext.PushProperty("TraceId", ProblemCatalog.TraceIdFor(context)))
+        {
+            await next(context);
+        }
+    }
+
+    // Application logs identify a user by GUID only (GOV-006).
+    private static async Task PushUserIdAsync(HttpContext context, RequestDelegate next)
+    {
+        using (LogContext.PushProperty("UserId", context.RequestServices.GetRequiredService<ICurrentUser>().UserId))
         {
             await next(context);
         }

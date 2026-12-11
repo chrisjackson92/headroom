@@ -11,11 +11,7 @@ public sealed class ErrorResponseTests : IAsyncLifetime
     private HttpClient _client = null!;
 
     /// <inheritdoc />
-    public ValueTask InitializeAsync()
-    {
-        _client = _factory.CreateClient();
-        return ValueTask.CompletedTask;
-    }
+    public async ValueTask InitializeAsync() => _client = await _factory.CreateCsrfClientAsync();
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
