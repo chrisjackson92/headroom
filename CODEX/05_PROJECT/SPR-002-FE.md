@@ -123,7 +123,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Recovery codes never persisted client-side beyond the dialog
   - Demo user sees these actions disabled with explanation (`notDemo`)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-033: Idle-timeout UX
 - **Backlog:** F-016
@@ -174,7 +174,7 @@ version: 1.0.0
 | T-029 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 | T-030 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 | T-031 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
-| T-032 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
+| T-032 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 | T-033 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
 | T-034 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
 | T-099 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |

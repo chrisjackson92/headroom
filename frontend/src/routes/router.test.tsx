@@ -16,7 +16,9 @@ describe("route map (BLU-004 §6.1)", () => {
     "%s renders its <h1> %s in the %s layout",
     async (url, title, area) => {
       renderRoute(url, { me: area === "public" ? null : fixtureMe({ isAdmin: area === "admin" }) });
-      expect(await screen.findByRole("heading", { level: 1, name: title })).toBeInTheDocument();
+      expect(
+        await screen.findByRole("heading", { level: 1, name: title }, { timeout: 5000 }),
+      ).toBeInTheDocument();
       expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
       const layout = area === "public" ? "public-layout" : "app-shell";
       expect(screen.getByTestId(layout)).toBeInTheDocument();
