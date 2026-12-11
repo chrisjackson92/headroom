@@ -69,6 +69,28 @@ public sealed class SpaAndOpenApiTests : IDisposable
             "backend/openapi.json is stale: build backend/src/Headroom.Api to regenerate it and commit the result.");
     }
 
+    /// <summary>The health routes are in the document with their plain-text responses (CON-002 §14).</summary>
+    /// <param name="path">A health route.</param>
+    /// <param name="statuses">The documented status codes, comma separated.</param>
+    [Theory]
+    [InlineData("/health/live", "200")]
+    [InlineData("/health/ready", "200,503")]
+    public async Task OpenApiDocumentsHealthRoutes(string path, string statuses)
+    {
+        await using var factory = new ApiFactory(includeTestEndpoints: false);
+        using var client = factory.CreateClient();
+        var document = JsonNode.Parse(
+            await client.GetStringAsync(new Uri("/openapi/v1.json", UriKind.Relative), TestContext.Current.CancellationToken))!;
+
+        var responses = document["paths"]![path].ShouldNotBeNull()["get"]!["responses"]!.AsObject();
+
+        responses.Select(r => r.Key).ShouldBe(statuses.Split(','));
+        foreach (var (_, response) in responses)
+        {
+            response!["content"]!["text/plain"]!["schema"]!["type"]!.GetValue<string>().ShouldBe("string");
+        }
+    }
+
     private static string Normalize(string json) =>
         JsonNode.Parse(json)!.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
 

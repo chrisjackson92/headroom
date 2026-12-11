@@ -4,7 +4,54 @@
     "title": "Headroom API",
     "version": "v1"
   },
-  "paths": { },
+  "paths": {
+    "/health/live": {
+      "get": {
+        "summary": "Process is up (CON-002 §14).",
+        "operationId": "getHealthLive",
+        "responses": {
+          "200": {
+            "description": "Healthy",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "summary": "Database reachable (CON-002 §14).",
+        "operationId": "getHealthReady",
+        "responses": {
+          "200": {
+            "description": "Healthy",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unhealthy",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
   "components": {
     "schemas": {
       "HeadroomProblem": {

@@ -17,7 +17,7 @@ import {
 import { ApiError, unwrap } from "./problem";
 
 /**
- * Test-only route used to exercise every HTTP method through the real middleware. The bootstrap
+ * Test-only route used to exercise every HTTP method through the real middleware. The API
  * schema has only GET routes; this is a fake endpoint, not an API DTO.
  */
 interface EchoOperation {
