@@ -109,7 +109,7 @@ version: 1.0.0
   - Display name and time zone (searchable IANA list via `Intl.supportedValuesOf`)
 - **Acceptance criteria:**
   - Saved state acknowledged < 400 ms (optimistic toast)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-032: Settings › Security
 - **Backlog:** F-015
@@ -173,7 +173,7 @@ version: 1.0.0
 | T-028 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 | T-029 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 | T-030 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
-| T-031 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
+| T-031 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 | T-032 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
 | T-033 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
 | T-034 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
