@@ -29,6 +29,9 @@ namespace Headroom.Api.Hosting;
 internal static class ApiHost
 {
     private const string DevCorsPolicy = "dev";
+    private const string RouteTemplateProperty = "RouteTemplate";
+    private const string RouteTemplateItem = "Headroom.RouteTemplateRecorded";
+    private const string UnmatchedRoute = "(unmatched)";
 
     /// <summary>Environment name used while dotnet-getdocument writes openapi.json at build time.</summary>
     public const string DocumentGenerationEnvironment = "OpenApiGeneration";
@@ -46,7 +49,8 @@ internal static class ApiHost
         var services = builder.Services;
         var configuration = builder.Configuration;
 
-        services.AddSerilog((sp, logger) => HeadroomLogging.Configure(logger, configuration, sp));
+        // Each host owns its logger; the static Log.Logger is never set (parallel test hosts, jobs host).
+        services.AddSerilog((sp, logger) => HeadroomLogging.Configure(logger, configuration, sp), preserveStaticLogger: true);
         services.AddHeadroomTelemetry(
             configuration,
             "headroom-api",
@@ -83,12 +87,13 @@ internal static class ApiHost
     {
         app.UseForwardedHeaders();
         app.Use(PushTraceIdAsync);
-        app.UseSerilogRequestLogging(ConfigureRequestLogging);
+        app.UseSerilogRequestLogging(o => ConfigureRequestLogging(o, app.Services.GetRequiredService<Serilog.ILogger>()));
         app.UseExceptionHandler();
         app.UseMiddleware<SecurityHeadersMiddleware>();
         app.UseStatusCodePages();
         app.UseStaticFiles();
         app.UseRouting();
+        app.Use(RecordRouteTemplateAsync);
         if (app.Environment.IsDevelopment())
         {
             app.UseCors(DevCorsPolicy);
@@ -164,12 +169,32 @@ internal static class ApiHost
         }
     }
 
-    // One line per request: method, route template (never the query string), status, elapsed, TraceId.
-    private static void ConfigureRequestLogging(Serilog.AspNetCore.RequestLoggingOptions options)
+    // Records the matched route template (never the raw path or query string) for the request log line.
+    private static Task RecordRouteTemplateAsync(HttpContext context, RequestDelegate next)
     {
+        if (context.GetEndpoint() is RouteEndpoint endpoint)
+        {
+            context.Items[RouteTemplateItem] = true;
+            context.RequestServices.GetRequiredService<IDiagnosticContext>()
+                .Set(RouteTemplateProperty, endpoint.RoutePattern.RawText ?? UnmatchedRoute);
+        }
+
+        return next(context);
+    }
+
+    // One line per request: method, route template (never the query string), status, elapsed, TraceId.
+    private static void ConfigureRequestLogging(Serilog.AspNetCore.RequestLoggingOptions options, Serilog.ILogger logger)
+    {
+        options.Logger = logger;
         options.MessageTemplate = "HTTP {RequestMethod} {RouteTemplate} responded {StatusCode} in {Elapsed:0.0000} ms";
         options.EnrichDiagnosticContext = (diagnostics, http) =>
-            diagnostics.Set("RouteTemplate", (http.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? "(unmatched)");
+        {
+            // The exception handler clears the endpoint, so the template recorded after routing is kept.
+            if (!http.Items.ContainsKey(RouteTemplateItem))
+            {
+                diagnostics.Set(RouteTemplateProperty, UnmatchedRoute);
+            }
+        };
         options.GetLevel = (http, _, exception) =>
             exception is not null || http.Response.StatusCode >= StatusCodes.Status500InternalServerError
                 ? LogEventLevel.Error
