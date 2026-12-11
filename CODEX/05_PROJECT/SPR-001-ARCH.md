@@ -98,13 +98,13 @@ version: 1.0.0
 - **Category:** ARCH-AUDIT
 - **Dependencies:** SPR-001-BE REVIEW
 - **Deliverable:** Verdict
-- **Status:** [ ] Not Started
+- **Status:** [x] PASS 2026-12-10
 
 ### A-018: SPR-001-FE audit (incl. BLU-006 §14 baseline)
 - **Category:** ARCH-AUDIT
 - **Dependencies:** SPR-001-FE REVIEW
 - **Deliverable:** Verdict
-- **Status:** [ ] Not Started
+- **Status:** [x] PASS 2026-12-10
 
 ### A-019: Integration: SPA served by API container from one Docker image; Vite proxy; health endpoints
 - **Category:** ARCH-INTEG
@@ -126,8 +126,8 @@ version: 1.0.0
 | A-014 | ARCH-INFRA | [ ] | 👤 |
 | A-015 | ARCH-AUDIT | [x] | — |
 | A-016 | ARCH-CODEX | [ ] | — |
-| A-017 | ARCH-AUDIT | [ ] | — |
-| A-018 | ARCH-AUDIT | [ ] | — |
+| A-017 | ARCH-AUDIT | [x] | — |
+| A-018 | ARCH-AUDIT | [x] | — |
 | A-019 | ARCH-INTEG | [ ] | — |
 
 ---
@@ -170,3 +170,8 @@ version: 1.0.0
 - **Verdict:** the CLI/detector is approved at 4.13.2. Skills may be installed for the FE agent with `npx impeccable install --no-hooks`, so the **hook stays disabled**. Enabling the hook needs a separate review of the generated hook manifest.
 - **Re-review trigger:** any version bump.
 - **SPR-001-FE audit:** PASS. Notes are in `SPR-001-FE.md`. Pending Human review of `client.ts` and the merge.
+
+**2026-12-10: SPR-001-BE audit**
+- **Verdict:** PASS. Notes are in `SPR-001-BE.md` (PR #2). Merge waits on the Human's review of the SECURITY-CRITICAL files.
+- **Findings:** EVO-004 (PROPOSED).
+- **MANIFEST:** EVO-003 and EVO-004 are registered after PRs #1/#2 merge, to avoid a MANIFEST conflict between branches.
