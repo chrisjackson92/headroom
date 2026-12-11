@@ -1,7 +1,9 @@
 using System.Net;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog.Core;
@@ -35,9 +37,14 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     /// <param name="overrides">Settings to add or replace; a <c>null</c> value removes the key.</param>
     /// <param name="webRoot">Optional web root (SPA fallback tests).</param>
     /// <param name="includeTestEndpoints">Add the test-only controllers (off for the OpenAPI drift test).</param>
+    /// <param name="configureServices">Service overrides applied after the application's registrations.</param>
     public ApiFactory(
-        IReadOnlyDictionary<string, string?>? overrides = null, string? webRoot = null, bool includeTestEndpoints = true)
+        IReadOnlyDictionary<string, string?>? overrides = null,
+        string? webRoot = null,
+        bool includeTestEndpoints = true,
+        Action<IServiceCollection>? configureServices = null)
     {
+        ConfigureTestServices = configureServices;
         IncludeTestEndpoints = includeTestEndpoints;
         foreach (var (key, value) in overrides ?? new Dictionary<string, string?>())
         {
@@ -54,6 +61,21 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
     private bool IncludeTestEndpoints { get; }
 
+    private Action<IServiceCollection>? ConfigureTestServices { get; }
+
+    /// <summary>A client holding an antiforgery token, for tests that post to the test endpoints.</summary>
+    /// <returns>The client.</returns>
+    public async Task<HttpClient> CreateCsrfClientAsync()
+    {
+        var client = CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        using var response = await client.GetAsync(new Uri("/api/auth/csrf", UriKind.Relative), TestContext.Current.CancellationToken);
+        var cookies = response.Headers.GetValues("Set-Cookie").Select(v => v.Split(';')[0]).ToList();
+        var token = cookies.Single(c => c.StartsWith("XSRF-TOKEN=", StringComparison.Ordinal)).Split('=', 2)[1];
+        client.DefaultRequestHeaders.Add("Cookie", string.Join("; ", cookies));
+        client.DefaultRequestHeaders.Add("X-XSRF-TOKEN", Uri.UnescapeDataString(token));
+        return client;
+    }
+
     /// <inheritdoc />
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -65,8 +87,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
         var settings = _settings.Where(kv => kv.Value is not null).ToDictionary();
         builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(settings));
-        builder.ConfigureServices(services =>
+        builder.ConfigureTestServices(services =>
         {
+            // Antiforgery needs data protection; without a database, keys must not come from one.
+            if (_settings["ConnectionStrings:Headroom"] == UnreachableDatabase)
+            {
+                services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
+            }
+
+            ConfigureTestServices?.Invoke(services);
             if (IncludeTestEndpoints)
             {
                 services.AddControllers().AddApplicationPart(typeof(ApiFactory).Assembly);

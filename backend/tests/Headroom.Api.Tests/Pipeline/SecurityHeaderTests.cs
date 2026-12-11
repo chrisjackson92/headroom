@@ -24,11 +24,7 @@ public sealed class SecurityHeaderTests : IAsyncLifetime
     };
 
     /// <inheritdoc />
-    public ValueTask InitializeAsync()
-    {
-        _client = _factory.CreateClient();
-        return ValueTask.CompletedTask;
-    }
+    public async ValueTask InitializeAsync() => _client = await _factory.CreateCsrfClientAsync();
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()

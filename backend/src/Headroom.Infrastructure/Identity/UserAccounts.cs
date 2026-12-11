@@ -186,7 +186,8 @@ public sealed class UserAccounts(UserManager<User> users, AppDbContext db, TimeP
     /// <inheritdoc />
     public async Task<bool> VerifyTotpAsync(Guid userId, string code, CancellationToken cancellationToken)
     {
-        // Identity's authenticator (CON-001 §2.3). It accepts ±2 steps, not the contract's ±1 (EVO-005).
+        // Identity's authenticator (CON-001 §2.3). It accepts ±2 steps, not the contract's ±1 (EVO-006 item 3, pending);
+        // lockout on failed second factors is what bounds the wider window.
         var user = await RequireAsync(userId, cancellationToken);
         var normalized = code.Replace(" ", string.Empty, StringComparison.Ordinal);
         if (!await users.VerifyTwoFactorTokenAsync(user, users.Options.Tokens.AuthenticatorTokenProvider, normalized))
