@@ -42,19 +42,30 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** @description RFC 9457 Problem Details with the CON-001 §3 extensions `code` and `traceId`, and `errors` for 422 validation failures (CON-001 §3.1). */
-        ProblemDetails: {
+        /** @description RFC 9457 problem (CON-001 §3). */
+        HeadroomProblem: {
             type: string;
             title: string;
             /** Format: int32 */
             status: number;
-            detail?: string | null;
-            instance?: string | null;
+            detail?: null | string;
+            instance?: null | string;
             code: string;
             traceId: string;
-            errors?: {
+        };
+        /** @description RFC 9457 validation problem (CON-001 §3.1). */
+        HeadroomValidationProblem: {
+            type: string;
+            title: string;
+            /** Format: int32 */
+            status: number;
+            detail?: null | string;
+            instance?: null | string;
+            code: string;
+            traceId: string;
+            errors: {
                 [key: string]: string[];
-            } | null;
+            };
         };
     };
     responses: never;

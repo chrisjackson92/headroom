@@ -22,7 +22,8 @@ type Responses<P extends keyof paths, M extends HttpMethod> =
   Operation<P, M> extends { responses: infer R } ? R : never;
 type BodyOf<R> = R extends { content: infer C } ? C[keyof C] : null;
 
-export type ProblemDetails = components["schemas"]["ProblemDetails"];
+export type HeadroomProblem = components["schemas"]["HeadroomProblem"];
+export type HeadroomValidationProblem = components["schemas"]["HeadroomValidationProblem"];
 
 /** `/api/accounts/{id}` → `/api/accounts/:id` (MSW path syntax), resolved against the page. */
 function toMswPath(path: string): string {
@@ -54,7 +55,7 @@ export function mockRoute<
 export function mockProblem(
   method: HttpMethod,
   path: keyof paths,
-  body: ProblemDetails,
+  body: HeadroomProblem | HeadroomValidationProblem,
   headers: Record<string, string> = {},
 ) {
   return http[method](toMswPath(path), () =>
@@ -69,8 +70,8 @@ export function mockProblem(
 export function problem(
   status: number,
   code: string,
-  extra: Partial<ProblemDetails> = {},
-): ProblemDetails {
+  extra: Partial<HeadroomValidationProblem> = {},
+): HeadroomProblem | HeadroomValidationProblem {
   return {
     type: `https://headroom.app/errors/${code}`,
     title: code.replace(/_/g, " "),

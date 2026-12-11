@@ -1,0 +1,14 @@
+# Keep the build context small and free of secrets.
+.git
+.github
+.claude
+.env
+.env.*
+!.env.example
+CODEX
+**/bin
+**/obj
+**/TestResults
+**/node_modules
+frontend/dist
+**/*.received.txt

@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { BOOTSTRAP_SPEC, checkDrift, SCHEMA_PATH, selectSource } from "./check-api-drift.mjs";
+import { checkDrift, SCHEMA_PATH } from "./check-api-drift.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const GENERATION_TIMEOUT_MS = 60_000;
@@ -16,13 +16,10 @@ afterEach(() => {
 });
 
 describe("check-api-drift (BLU-004 §3.1)", () => {
-  it("uses backend/openapi.json when present, otherwise the bootstrap fixture", () => {
-    const empty = mkdtempSync(join(tmpdir(), "headroom-drift-"));
-    scratch = empty;
-    expect(selectSource(join(empty, "frontend"))).toEqual({
-      spec: BOOTSTRAP_SPEC,
-      script: "gen:api:bootstrap",
-    });
+  it("requires backend/openapi.json", () => {
+    scratch = mkdtempSync(join(tmpdir(), "headroom-drift-"));
+    const withoutBackend = join(scratch, "frontend");
+    expect(() => checkDrift(withoutBackend)).toThrow("../backend/openapi.json not found");
   });
 
   it(

@@ -19,7 +19,6 @@
     "test:tz": "node scripts/run-tz-tests.mjs",
     "test:e2e": "playwright test",
     "gen:api": "openapi-typescript ../backend/openapi.json -o src/lib/api/schema.d.ts",
-    "gen:api:bootstrap": "openapi-typescript src/test/fixtures/openapi.bootstrap.json -o src/lib/api/schema.d.ts",
     "check:api-drift": "node scripts/check-api-drift.mjs",
     "design:sync": "node scripts/design-sync.mjs",
     "design:check": "node scripts/design-sync.mjs --check",

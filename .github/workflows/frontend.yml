@@ -57,7 +57,7 @@ jobs:
       - name: Date and money tests across time zones
         run: npm run test:tz
 
-      - name: API types drift (backend/openapi.json when present, else bootstrap fixture)
+      - name: API types drift (backend/openapi.json)
         run: npm run check:api-drift
 
       - name: PRODUCT.md / DESIGN.md match CODEX

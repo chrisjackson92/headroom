@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The migration bundle (BLU-002 §6, CD) builds this project chain for a runtime identifier; listing the RIDs
+       keeps packages.lock.json identical on every OS so locked restore (NU1004) accepts the bundle build. -->
+  <PropertyGroup>
+    <RuntimeIdentifiers>linux-x64;win-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Headroom.Domain\Headroom.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Headroom.Application.Tests" />
+  </ItemGroup>
+
+</Project>

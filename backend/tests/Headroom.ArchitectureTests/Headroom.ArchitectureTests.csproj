@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Headroom.Domain\Headroom.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Headroom.Application\Headroom.Application.csproj" />
+    <ProjectReference Include="..\..\src\Headroom.Infrastructure\Headroom.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Headroom.Api\Headroom.Api.csproj" />
+    <ProjectReference Include="..\..\src\Headroom.Jobs\Headroom.Jobs.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+
+</Project>

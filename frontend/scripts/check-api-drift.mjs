@@ -1,13 +1,8 @@
 #!/usr/bin/env node
 /**
  * Fails when `src/lib/api/schema.d.ts` is not exactly what `openapi-typescript` generates from
- * the current OpenAPI document (BLU-004 §3.1, GOV-008 §6: "CI fails if the generated types are
- * out of date").
- *
- * Source selection:
- * - `../backend/openapi.json` when it exists (the backend's committed document; `npm run gen:api`).
- * - Otherwise the bootstrap fixture `src/test/fixtures/openapi.bootstrap.json`
- *   (`npm run gen:api:bootstrap`), until SPR-001-BE T-007 merges.
+ * the backend's committed `../backend/openapi.json` (BLU-004 §3.1, GOV-008 §6: "CI fails if the
+ * generated types are out of date"). Regenerate with `npm run gen:api`.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -16,18 +11,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const BACKEND_SPEC = "../backend/openapi.json";
-export const BOOTSTRAP_SPEC = "src/test/fixtures/openapi.bootstrap.json";
 export const SCHEMA_PATH = "src/lib/api/schema.d.ts";
-
-/**
- * Picks the OpenAPI document to generate from.
- * @param {string} root frontend directory
- * @returns {{ spec: string; script: string }}
- */
-export function selectSource(root) {
-  if (existsSync(resolve(root, BACKEND_SPEC))) return { spec: BACKEND_SPEC, script: "gen:api" };
-  return { spec: BOOTSTRAP_SPEC, script: "gen:api:bootstrap" };
-}
 
 /**
  * Generates types for `spec` into a temp file and returns them (LF line endings).
@@ -55,28 +39,29 @@ export function generate(root, spec) {
 }
 
 /**
- * Compares the committed schema with a fresh generation.
+ * Compares the committed schema with a fresh generation. Throws when the backend document is
+ * missing.
  * @param {string} root
- * @param {{ spec?: string; schemaPath?: string }} [options]
- * @returns {{ ok: boolean; spec: string; script: string }}
+ * @param {{ schemaPath?: string }} [options]
+ * @returns {{ ok: boolean }}
  */
 export function checkDrift(root, options = {}) {
-  const source = selectSource(root);
-  const spec = options.spec ?? source.spec;
+  if (!existsSync(resolve(root, BACKEND_SPEC))) {
+    throw new Error(`${BACKEND_SPEC} not found. Build backend/src/Headroom.Api to generate it.`);
+  }
   const schemaPath = resolve(root, options.schemaPath ?? SCHEMA_PATH);
   const committed = existsSync(schemaPath)
     ? readFileSync(schemaPath, "utf8").replace(/\r\n/g, "\n")
     : "";
-  return { ok: committed === generate(root, spec), spec, script: source.script };
+  return { ok: committed === generate(root, BACKEND_SPEC) };
 }
 
 const isMain = process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
   const root = fileURLToPath(new URL("..", import.meta.url));
-  const { ok, spec, script } = checkDrift(root);
-  if (!ok) {
-    console.error(`${SCHEMA_PATH} is stale relative to ${spec}. Run \`npm run ${script}\`.`);
+  if (!checkDrift(root).ok) {
+    console.error(`${SCHEMA_PATH} is stale relative to ${BACKEND_SPEC}. Run \`npm run gen:api\`.`);
     process.exit(1);
   }
-  console.log(`check-api-drift: OK (${spec})`);
+  console.log(`check-api-drift: OK (${BACKEND_SPEC})`);
 }
