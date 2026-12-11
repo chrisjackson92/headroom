@@ -34,8 +34,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     /// <summary>Creates the factory.</summary>
     /// <param name="overrides">Settings to add or replace; a <c>null</c> value removes the key.</param>
     /// <param name="webRoot">Optional web root (SPA fallback tests).</param>
-    public ApiFactory(IReadOnlyDictionary<string, string?>? overrides = null, string? webRoot = null)
+    /// <param name="includeTestEndpoints">Add the test-only controllers (off for the OpenAPI drift test).</param>
+    public ApiFactory(
+        IReadOnlyDictionary<string, string?>? overrides = null, string? webRoot = null, bool includeTestEndpoints = true)
     {
+        IncludeTestEndpoints = includeTestEndpoints;
         foreach (var (key, value) in overrides ?? new Dictionary<string, string?>())
         {
             _settings[key] = value;
@@ -48,6 +51,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     public CapturedLogs Logs { get; } = new();
 
     private string? WebRoot { get; }
+
+    private bool IncludeTestEndpoints { get; }
 
     /// <inheritdoc />
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -62,7 +67,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(settings));
         builder.ConfigureServices(services =>
         {
-            services.AddControllers().AddApplicationPart(typeof(ApiFactory).Assembly);
+            if (IncludeTestEndpoints)
+            {
+                services.AddControllers().AddApplicationPart(typeof(ApiFactory).Assembly);
+            }
+
             services.AddSingleton(Logs);
             services.AddSingleton<ILogEventSink>(Logs);
             services.AddTransient<IStartupFilter, FixedSocketAddressStartupFilter>();
