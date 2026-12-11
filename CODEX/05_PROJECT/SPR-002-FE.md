@@ -161,7 +161,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Contrast test covers both new tokens at ≥ 4.5:1
   - No `tw-animate-css` dependency
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ---
 
@@ -177,7 +177,7 @@ version: 1.0.0
 | T-032 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
 | T-033 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
 | T-034 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
-| T-099 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
+| T-099 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 
 ---
 

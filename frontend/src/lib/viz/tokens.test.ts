@@ -43,11 +43,26 @@ describe.each([
     expect(contrastRatio(label, token(theme, "--primary"))).toBeGreaterThanOrEqual(AA_TEXT);
   });
 
-  it("--destructive is at least 3:1 as a non-text indicator (see EVO-003 for text use)", () => {
+  it("--destructive is at least 4.5:1 as text on page and surface (EVO-003 item 1)", () => {
     for (const surface of surfaces) {
-      expect(contrastRatio(token(theme, "--destructive"), surface)).toBeGreaterThanOrEqual(
-        AA_NON_TEXT,
-      );
+      expect(contrastRatio(token(theme, "--destructive"), surface)).toBeGreaterThanOrEqual(AA_TEXT);
+    }
+  });
+
+  it("destructive button label (--destructive-foreground on --destructive) is at least 4.5:1", () => {
+    const label = token(theme, "--destructive-foreground");
+    expect(contrastRatio(label, token(theme, "--destructive"))).toBeGreaterThanOrEqual(AA_TEXT);
+  });
+});
+
+describe("--status-critical stays the BLU-004 §7.2 indicator colour (non-text, 3:1)", () => {
+  it.each([
+    ["light", light],
+    ["dark", dark],
+  ] as const)("%s: unchanged and at least 3:1 on page and surface", (_name, theme) => {
+    expect(token(light, "--status-critical")).toBe(STATUS.critical);
+    for (const surface of [token(theme, "--page"), token(theme, "--surface")]) {
+      expect(contrastRatio(STATUS.critical, surface)).toBeGreaterThanOrEqual(AA_NON_TEXT);
     }
   });
 });
