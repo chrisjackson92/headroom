@@ -249,7 +249,46 @@ version: 1.0.0
 
 ## Audit Notes (Architect)
 
-[Architect fills this in during audit.]
+**Audit date:** 2026-12-12   **PR:** #4   **Commit:** 324464c
+**Sections:** P ✅  C ✅  Q ✅  T ✅  E/L/I ✅  U N/A  A ✅ (frontend CI runs green against this branch's `openapi.json`)
 
-**Verdict:** PASS / FAIL
-**Deploy approved:** YES / NO
+**Evidence reviewed**
+- **CI:** all five checks green (`build-test`, `docker-image`, `frontend`, `impeccable`, `conventional-title`).
+- **Tests and coverage:** 177 backend tests; Domain 100% line and branch; overall 95.7%.
+- **Property tests:** FsCheck covers the lockout ladder.
+- **Docs:** no CON-/BLU-/GOV- edits.
+- **Suppressions:** only the two EVO-005 sites (`CsrfProtection.cs`, `PwnedPasswordChecker.cs`), line-scoped with `REASON`/`REF`, plus generated migrations and the Sprint 1 test helper.
+
+**Code reviewed by the Architect**
+- **`LockoutPolicy` / `SignInService`:**
+  - Matches CON-001 §2.4: 15/30/60/1440 min, 24 h escalation window, reset on full success.
+  - Locked and wrong-password answers are identical, and the password is checked even while locked (equal cost).
+  - Counters reset only after **all** factors pass, so knowing the password does not grant unlimited code guesses.
+  - Work runs under a per-user row lock, so concurrent guesses cannot beat the counter.
+  - Unknown/demo users still pay for a password hash.
+  - Every path writes an audit row.
+- **`CsrfProtection`:**
+  - The antiforgery state cookie is `__Host-`, HttpOnly, Secure, Strict. `XSRF-TOKEN` is readable by script, as the contract requires.
+  - Webhooks are the only exemption.
+  - A stale-session 401 clears the cookie and issues a fresh token.
+- **`PwnedPasswordChecker`:** 5-character prefix only, `Add-Padding`, generic User-Agent, fails open with a type-only warning log. SHA-1 is used solely as a lookup key.
+- **`RegistrationService`:** same status, body and slow work on both branches; existing users get an "already registered" mail.
+- **`PasswordResetService`:** token verified under the user lock, the reset clears the lockout and ends all sessions.
+- **Reviewed from the first stub PR:** `AuthPolicies`, `SessionCookieSetup`.
+
+**Findings (none blocking)**
+- **Advisory → SPR-008-BE hardening:** `forgot-password` does a little more work for a real account (token plus queued mail) than for an unknown one. A timing difference could reveal whether an email has an account. Bounded by the 10/min/IP limiter. Evaluate a constant-work path.
+- **Contract questions → EVO-006:**
+  - Item 3, TOTP ±2 (Human decision pending).
+  - Item 1, `resend-confirmation` on the `auth` limiter.
+- **SPR-002-FE T-029 conflict:** the sprint text asks for a lockout retry window in the problem response, but CON-001 §2.4 forbids revealing it. The contract wins; the T-029 criterion is corrected on `main`.
+- **Accepted as implemented:**
+  - Extra status codes (422/409 on MFA edge cases).
+  - Audit event shapes: sign-out-everywhere stored as `logout` + `{"scope":"all_sessions"}`, reset as `password_changed` + `{"via":"reset"}`.
+  - No audit rows for registration or confirmation (not in BLU-002 §3.17 or CON-001 §2.6).
+  - Mail lost if the process is killed before delivery (outbox is in-process; revisit with a durable queue if volume warrants).
+- **Not verified here:** real ACS delivery and live HIBP calls (stubbed in tests); `build-test` on a frontend-only PR (shows after merge).
+
+**SECURITY-CRITICAL files reviewed by Human:** pending (39 files, listed in the PR body; priority order in the Architect's message)
+**Verdict:** PASS (merge after Human review)
+**Deploy approved:** N/A (no deploy target until A-022)
