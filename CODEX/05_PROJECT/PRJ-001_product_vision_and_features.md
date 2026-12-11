@@ -232,6 +232,7 @@ This is a **portfolio / resume project**. That imposes real requirements:
 | 8 | Real-account linking for public sign-ups? | Plaid Trial is capped at 10 Items | RESOLVED 2026-12-09 — Plaid real = owner allowlist; Plaid Sandbox + demo = everyone; SimpleFIN (V2) = any user with own subscription |
 | 9 | Provider model | Schema (connection.provider), sync design | RESOLVED 2026-12-09 — per-connection provider with admin enablement flags |
 | 10 | Owner's real-data source: Plaid Trial (Plan A) vs. SimpleFIN + Schwab API + CSV (Plan B) | Which adapters ship in MVP; CSV import priority | OPEN — Plan A recommended with Plan B fallback; gated on the Human's Plaid Trial application (started 2026-12-09). Sprint plan: real linking lands in SPR-008; Plan B would be scheduled via EVO |
+| 12 | Data retention and deletion | Privacy page text, SPR-008 purge job, account deletion | RESOLVED 2026-12-12 (Human approved): account data kept until the user deletes the account; deletion completes within 30 days, backups within 35 days; `audit_events` 13 months; Plaid connection removed and token revoked on disconnect; application logs 30 days with no financial data; demo user reset daily |
 | 11 | Infrastructure (GOV-008 I-1..I-5) | Blueprints, backlog | RESOLVED 2026-12-09 — GOV-008 APPROVED |
 
 ---

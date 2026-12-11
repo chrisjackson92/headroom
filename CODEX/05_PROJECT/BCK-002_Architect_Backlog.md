@@ -77,7 +77,7 @@ version: 1.1.0
 | A-021 | Bicep (`infra/azure`): Log Analytics (0.15 GB cap), Container Apps env, Key Vault (RBAC) + KEK `hr-kek`, PostgreSQL B1ms (firewall, TLS, 7-day backups), ACS Email, user-assigned managed identity | ARCH-INFRA | A-020 | `infra/azure/*.bicep` + `what-if` output | [ ] Open |
 | A-022 | Deploy workflow: GitHub OIDC → Azure (no stored cloud secrets), build image → ghcr.io, run EF migration bundle, deploy API + Jobs (cron per GOV-008 §8) | ARCH-DEPLOY | A-021 | `.github/workflows/deploy.yml` | [ ] Open |
 | A-023 | Verify `Security__TrustedProxyNetworks` against the actual Container Apps ingress (BLU-003 §10 "confirm") | ARCH-INFRA | A-022 | Config value + evidence | [ ] Open |
-| A-024 | SECURITY-CRITICAL review of auth (cookie, antiforgery, lockout, MFA, audit, rate limits) with the Human | ARCH-AUDIT | SPR-002-BE REVIEW | Signed review in SPR-002-ARCH | [~] Architect part done; Human pending |
+| A-024 | SECURITY-CRITICAL review of auth (cookie, antiforgery, lockout, MFA, audit, rate limits) with the Human | ARCH-AUDIT | SPR-002-BE REVIEW | Signed review in SPR-002-ARCH | [x] Done |
 | A-025 | SPR-002-BE audit | ARCH-AUDIT | SPR-002-BE REVIEW | Verdict | [x] Done |
 | A-026 | SPR-002-FE audit | ARCH-AUDIT | SPR-002-FE REVIEW | Verdict | [x] Done |
 | A-027 | E2E: register → confirm (Mailpit) → login → MFA enroll → logout → MFA login; lockout progression; reset clears lock | ARCH-INTEG | A-025, A-026 | Playwright suite `e2e/auth.spec.ts` | [ ] Open |

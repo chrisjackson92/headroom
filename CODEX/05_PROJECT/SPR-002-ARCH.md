@@ -104,7 +104,7 @@ version: 1.0.0
 | A-021 | ARCH-INFRA | [ ] | — |
 | A-022 | ARCH-DEPLOY | [ ] | — |
 | A-023 | ARCH-INFRA | [ ] | — |
-| A-024 | ARCH-AUDIT | [ ] | Architect part done 2026-12-12; Human part pending |
+| A-024 | ARCH-AUDIT | [x] | Signed 2026-12-12 |
 | A-025 | ARCH-AUDIT | [x] | PASS 2026-12-12 (PR #4, merged) |
 | A-026 | ARCH-AUDIT | [x] | PASS 2026-12-12 (PR #5, merged) |
 | A-027 | ARCH-INTEG | [ ] | — |
@@ -138,4 +138,4 @@ version: 1.0.0
 
 **Deployment-time (A-021..A-023):** `RequestMetadata` and the per-IP limiter use `RemoteIpAddress`; behind Container Apps ingress every client looks like the proxy unless `Security:TrustedProxyNetworks` is set (A-023), which would make `auth` a single global limit.
 
-**Human review (A-024):** pending.
+**Human review (A-024):** completed 2026-12-12; the Human reviewed the SECURITY-CRITICAL files and approved. A-024 closed.

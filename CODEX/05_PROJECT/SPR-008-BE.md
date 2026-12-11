@@ -80,7 +80,8 @@ version: 1.0.0
 - **Contracts:** —
 - **Blueprints:** BLU-003 §8
 - **Deliverable:**
-  - `purge-retention` job: `audit_events` > 1 y, `webhook_events` > 30 d, `job_runs` > 90 d, `idempotency_keys` > 24 h
+  - Account deletion completes within 30 days (PRJ-001 §9 #12); Plaid token revoked on disconnect
+  - `purge-retention` job: `audit_events` > 13 months (PRJ-001 §9 #12), `webhook_events` > 30 d, `job_runs` > 90 d, `idempotency_keys` > 24 h
 - **Acceptance criteria:**
   - Boundary-date tests with FakeTimeProvider
   - Idempotent
