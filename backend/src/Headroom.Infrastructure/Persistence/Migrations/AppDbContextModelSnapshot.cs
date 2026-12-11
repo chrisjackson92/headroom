@@ -1393,7 +1393,7 @@ namespace Headroom.Infrastructure.Persistence.Migrations
 
                     b.ToTable("job_runs", null, t =>
                         {
-                            t.HasCheckConstraint("ck_job_runs_status", "status IN ('running', 'succeeded', 'failed')");
+                            t.HasCheckConstraint("ck_job_runs_status", "status IN ('running', 'succeeded', 'failed', 'skipped')");
                         });
                 });
 

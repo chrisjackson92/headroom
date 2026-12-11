@@ -91,8 +91,8 @@ public sealed partial class JobRunner(
 
     private async Task RecordSkippedAsync(string jobName, CancellationToken cancellationToken)
     {
-        // job_runs.status allows only running/succeeded/failed (BLU-002 §3.18), so a skipped run is a
-        // succeeded run with outcome "skipped" in detail. See the SPR-001-BE Blockers table.
+        // A run that found the lock held is its own status (BLU-002 §3.18, EVO-004), so it cannot be mistaken
+        // for work that was done.
         var now = time.GetUtcNow();
         await using var scope = scopeFactory.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<IAppDbContext>();
@@ -101,7 +101,7 @@ public sealed partial class JobRunner(
             JobName = jobName,
             StartedAt = now,
             FinishedAt = now,
-            Status = JobRunStatus.Succeeded,
+            Status = JobRunStatus.Skipped,
             Detail = JsonSerializer.Serialize(new { outcome = "skipped", reason = "lock_held" }, DetailJson),
         });
         await db.SaveChangesAsync(cancellationToken);

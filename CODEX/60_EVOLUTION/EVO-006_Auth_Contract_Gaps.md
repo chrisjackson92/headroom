@@ -2,13 +2,14 @@
 id: EVO-006
 title: "Auth Contract Gaps — Resend-Confirmation Rate Limit, Middleware Order"
 type: proposal
-status: PROPOSED
+status: APPROVED
+approved_by: human (2026-12-12)
 owner: architect
 agents: [architect, coder]
 tags: [evolution, security, contract, api]
 related: [CON-001, BLU-003, SPR-002-BE]
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-12
 version: 0.1.0
 ---
 
@@ -34,3 +35,7 @@ version: 0.1.0
   - **(a) Recommended:** keep Identity and change the contract to ±2. Brute force stays bounded by lockout after 5 failures (MFA failures count) and the per-IP `auth` limit.
   - **(b)** Hand-write an RFC 6238 verifier to get ±1. This adds custom authentication code and another analyzer suppression for little gain.
 - **Interim:** the code uses Identity's behavior, recorded as a deviation in SPR-002-BE Blockers.
+
+## Decision (2026-12-12)
+
+Human approved all items; item 3 option (a). Applied: CON-001 v1.0.1 (§2.3 ±2, §6 `auth` row), BLU-003 v1.2.1 (§1.2 order). SPR-002-BE T-021 applies the limiter to `resend-confirmation`.

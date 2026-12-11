@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Headroom.Domain\Headroom.Domain.csproj" />
+    <PackageReference Include="FsCheck.Xunit.v3" />
   </ItemGroup>
 
 </Project>

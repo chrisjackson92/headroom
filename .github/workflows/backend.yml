@@ -2,18 +2,12 @@
 # tests against a real PostgreSQL (Testcontainers), coverage gates, OpenAPI drift, migration bundle.
 name: backend
 
+# No `paths:` filter: a required check that is skipped by a filter never reports, which blocks the merge
+# (SPR-002-BE T-098). The cost of running on every PR is accepted.
 on:
   pull_request:
-    paths:
-      - "backend/**"
-      - ".github/workflows/backend.yml"
-      - "Dockerfile"
   push:
     branches: [main]
-    paths:
-      - "backend/**"
-      - ".github/workflows/backend.yml"
-      - "Dockerfile"
 
 permissions:
   contents: read
@@ -81,3 +75,17 @@ jobs:
           name: backend-test-results
           path: backend/TestResults
           retention-days: 7
+
+  # The same multi-stage Dockerfile that production uses, so a broken image fails the PR and not the deploy.
+  docker-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build image (full Dockerfile, not pushed)
+        run: docker build --pull --tag headroom:ci .
+
+      - name: Image has both entry points
+        run: |
+          docker run --rm --entrypoint ls headroom:ci /app/Headroom.Api.dll /app/jobs/Headroom.Jobs.dll

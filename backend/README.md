@@ -50,6 +50,23 @@ dotnet user-secrets set "Plaid:Sandbox:ClientId" "<client id>" --project backend
 dotnet user-secrets set "Plaid:Sandbox:Secret"   "<secret>"    --project backend/src/Headroom.Api
 ```
 
+## Email (SPR-002-BE)
+
+Account mail (confirmation, password reset, lockout notice) is queued in process and sent by a background loop,
+so a request never waits on the mail server. `Email:Provider` picks the sender:
+
+| Provider | Use | Settings |
+|:---------|:----|:---------|
+| `smtp` | local development; sends to Mailpit | `Email:From`, `Email:SmtpHost` (default `localhost`), `Email:SmtpPort` (default `1025`) |
+| `acs` | production; Azure Communication Services | `Email:From`, `Email:AcsConnectionString` (secret) |
+
+After `docker compose up -d`, open http://localhost:8025 to read what the API sent. Links in the mail are built from
+`App:PublicBaseUrl` and point at SPA routes (`/confirm-email`, `/reset-password`, `/forgot-password`). Queued mail
+is lost if the process is killed; every flow that sends one can be repeated by the user.
+
+Breached-password checks call `api.pwnedpasswords.com` (only the first 5 characters of the SHA-1 are sent). If it
+cannot be reached within 5 seconds the password is accepted and a warning (event 3001) is logged.
+
 ## OpenAPI
 
 Building `Headroom.Api` regenerates `backend/openapi.json` (build-time document generation). Commit it whenever a

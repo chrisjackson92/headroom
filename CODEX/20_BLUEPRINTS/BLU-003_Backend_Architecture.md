@@ -8,8 +8,8 @@ agents: [developer, tester]
 tags: [architecture, backend, api]
 related: [PRJ-001, BLU-002, BLU-005, CON-001, CON-002, GOV-003, GOV-004, GOV-006, GOV-008, RES-001, EVO-002]
 created: 2026-12-09
-updated: 2026-12-09
-version: 1.2.0
+updated: 2026-12-12
+version: 1.2.1
 ---
 
 > **BLUF:** The backend is a **.NET 10 (LTS) ASP.NET Core modular monolith** in Clean Architecture layers: Domain → Application → Infrastructure → Api/Jobs.
@@ -51,7 +51,7 @@ version: 1.2.0
 ### 1.2 Data Flow
 
 ```
-HTTP → ForwardedHeaders → ExceptionHandler → SecurityHeaders → RateLimiter → Authentication → Authorization → Antiforgery
+HTTP → ForwardedHeaders → ExceptionHandler → SecurityHeaders → Authentication → RateLimiter → Authorization → Antiforgery
      → Controller (bind DTO, validate) → Application service (orchestrate, authorize ownership via query filter)
      → Domain (pure calculations) ↔ IAppDbContext / IAccountProvider / IEmailSender
      → DTO → JSON

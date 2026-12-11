@@ -77,7 +77,8 @@ public sealed class JobsHostTests(PostgresFixture fixture)
         firstExit.ShouldBe(JobsEntryPoint.ExitSuccess);
         var runs = await RunsAsync(cs);
         runs.Count.ShouldBe(2);
-        runs.ShouldAllBe(r => r.Status == JobRunStatus.Succeeded);
+        runs.Select(r => r.Status).Order().ShouldBe([JobRunStatus.Succeeded, JobRunStatus.Skipped]);
+        runs.Single(r => r.Status == JobRunStatus.Skipped).FinishedAt.ShouldNotBeNull();
         runs.Select(r => Detail(r).GetProperty("outcome").GetString()).Order(StringComparer.Ordinal)
             .ShouldBe(["skipped", "succeeded"]);
     }

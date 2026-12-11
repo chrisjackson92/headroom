@@ -193,7 +193,7 @@ documents:
     path: 05_PROJECT/SPR-002-BE.md
     title: "Identity & Security — Auth, Lockout, MFA, Audit"
     type: how-to
-    status: ACTIVE
+    status: REVIEW
     tags: [project-management, sprint, workflow, backend]
     agents: [coder, tester, architect]
     summary: >
@@ -837,7 +837,7 @@ documents:
     path: 60_EVOLUTION/EVO-006_Auth_Contract_Gaps.md
     title: "Auth Contract Gaps — Resend-Confirmation Rate Limit, Middleware Order"
     type: proposal
-    status: PROPOSED
+    status: APPROVED
     tags: [evolution, security, contract, api]
     agents: [architect, coder]
     summary: >

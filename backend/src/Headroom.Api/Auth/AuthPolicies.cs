@@ -20,6 +20,9 @@ internal static class AuthPolicies
     /// <summary>Claim present with value <c>True</c> on the demo user's session.</summary>
     public const string DemoClaim = "hr:demo";
 
+    /// <summary>Claim present with value <c>True</c> when the user has two-factor sign-in on.</summary>
+    public const string MfaClaim = "hr:mfa";
+
     /// <summary>Claim present with value <c>True</c> when the user may link production providers.</summary>
     public const string RealLinkingClaim = "hr:real_linking";
 
@@ -33,6 +36,7 @@ internal static class AuthPolicies
                 .RequireAssertion(c => !c.User.HasClaim(DemoClaim, bool.TrueString)))
             .AddPolicy(RealLinking, p => p.RequireAuthenticatedUser().RequireClaim(RealLinkingClaim, bool.TrueString))
             .AddPolicy(Admin, p => p.RequireAuthenticatedUser().RequireRole("admin"));
+        services.AddSingleton<IAuthorizationMiddlewareResultHandler, PolicyFailureHandler>();
         return services;
     }
 }
