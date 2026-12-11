@@ -2,7 +2,7 @@
 id: SPR-002-FE
 title: "Identity & Security — Auth Screens, MFA, Settings"
 type: how-to
-status: PLANNING
+status: REVIEW
 owner: architect
 agents: [coder, tester]
 tags: [project-management, sprint, workflow, frontend]
@@ -59,7 +59,7 @@ version: 1.0.0
   - `returnTo` accepts only same-origin relative paths (open-redirect test)
   - Cache cleared on sign-out (no previous user data visible)
   - Bootstrap `GET /api/auth/me` → 401 on a public route means "anonymous": no `hr:unauthenticated` redirect. The event redirects only from `RequireAuth` routes (SPR-001-FE audit advisory)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-028: Register and confirm email
 - **Backlog:** F-011
@@ -72,7 +72,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Server 422 → error summary focused + inline errors
   - Copy never reveals whether an email is registered
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-029: Login and MFA step
 - **Backlog:** F-012
@@ -85,7 +85,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Lockout message shows the retry window from the Problem response, not a hard-coded value
   - `autocomplete` attributes correct (`username`, `current-password`, `one-time-code`)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-030: Forgot and reset password
 - **Backlog:** F-013
@@ -97,7 +97,7 @@ version: 1.0.0
   - Forgot (always the same confirmation) and reset (token from link; `invalid_token` → request a new link)
 - **Acceptance criteria:**
   - Reset success routes to login with a status message announced to screen readers
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-031: Settings › Profile
 - **Backlog:** F-014
@@ -109,7 +109,7 @@ version: 1.0.0
   - Display name and time zone (searchable IANA list via `Intl.supportedValuesOf`)
 - **Acceptance criteria:**
   - Saved state acknowledged < 400 ms (optimistic toast)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-032: Settings › Security
 - **Backlog:** F-015
@@ -123,7 +123,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Recovery codes never persisted client-side beyond the dialog
   - Demo user sees these actions disabled with explanation (`notDemo`)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-033: Idle-timeout UX
 - **Backlog:** F-016
@@ -135,7 +135,7 @@ version: 1.0.0
   - Client idle timer warns before the 30-min server idle timeout with a 'Stay signed in' action; session-expired screen
 - **Acceptance criteria:**
   - Warning dialog is keyboard- and screen-reader-accessible; extending works (WCAG 2.2.1 Timing Adjustable)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-034: Landing and privacy pages
 - **Backlog:** F-017
@@ -147,7 +147,7 @@ version: 1.0.0
   - Landing (value proposition, screenshots placeholder, 'Try the demo' button stub until SPR-007); `/privacy` incl. IP logging, data retention, deletion, Plaid disclosure
 - **Acceptance criteria:**
   - Lighthouse a11y = 100 on both pages
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-099: Destructive tokens and enter/exit animations
 - **Backlog:** EVO follow-up
@@ -161,7 +161,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Contrast test covers both new tokens at ≥ 4.5:1
   - No `tw-animate-css` dependency
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ---
 
@@ -169,15 +169,15 @@ version: 1.0.0
 
 | Task | Agent | Status | Branch | Audited |
 |:-----|:------|:-------|:-------|:--------|
-| T-027 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
-| T-028 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
-| T-029 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
-| T-030 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
-| T-031 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
-| T-032 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
-| T-033 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
-| T-034 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
-| T-099 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
+| T-027 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
+| T-028 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
+| T-029 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
+| T-030 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
+| T-031 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
+| T-032 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
+| T-033 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
+| T-034 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
+| T-099 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 
 ---
 
@@ -186,6 +186,9 @@ version: 1.0.0
 | # | Blocker | Filed by | DEF/EVO ID | Status |
 |:--|:--------|:---------|:-----------|:-------|
 | 1 | EVO-002 approval (idempotency table, allowlist, PR rule, carry recalculation) | Architect | EVO-002 | Resolved 2026-12-09 |
+| 2 | T-029 criterion "lockout message shows the retry window from the Problem response" conflicts with CON-001 §2.4: a locked account answers `401 invalid_credentials` with no window. Implemented per contract: generic hint after 3 consecutive failures (in-memory count); `429` uses the `Retry-After` header | FE | n/a (CON-001 §2.4) | Resolved by Architect |
+| 3 | T-034 privacy policy states no retention periods or deletion SLA: none are fixed in any CON-/BLU-/BCK- doc. Wording is general; owner to supply figures before launch | FE | n/a | Open (owner decision) |
+| 4 | T-034 "Lighthouse a11y = 100" could not be run: `@lhci/cli` is not installed and adding it is outside BLU-004 §11. axe (WCAG 2.2 AA, light and dark, 390 and 1280 px) reports zero violations on both pages | FE | n/a | Open (unverified) |
 
 ---
 
@@ -203,7 +206,21 @@ version: 1.0.0
 
 ## Audit Notes (Architect)
 
-[Architect fills this in during audit.]
+**Audit date:** 2026-12-12   **PR:** #5
+**Sections:** P ✅  C ✅  Q ✅  T ✅  U ✅ (axe zero violations, light/dark, 390/1280)  A ✅  Lighthouse/Impeccable scores: unverified (see below)
 
-**Verdict:** PASS / FAIL
-**Deploy approved:** YES / NO
+**Evidence reviewed**
+- **CI:** `frontend`, `impeccable` and `conventional-title` are green.
+- **A-0 pair check:** `schema.d.ts` regenerated from the backend branch's real `openapi.json` (PR #4). The only differences are path ordering (269/269 lines), and `tsc --noEmit` passes. The FE therefore works against the real backend contract.
+- **Governance:** no CON/BLU/GOV edits. The only package added is `qrcode.react` 4.2.0, which I accept as an addition to the BLU-004 §11 allowlist (QR display for MFA enrollment).
+- **T-029:** matches CON-001 §2.4: no retry window from the Problem, in-memory failure count, `Retry-After` header for 429 only.
+- **Storage:** `localStorage` is used only for the theme. Nothing sensitive, and recovery codes are never persisted.
+
+**Findings (none blocking)**
+- **Open owner decision:** the privacy page has no retention or deletion figures. Owner to supply them before launch (tracked for SPR-008).
+- **Unverified:** Lighthouse a11y = 100 (axe used as proxy) and Impeccable audit/critique scores (detector only, per policy).
+- **To re-check after PR #4 merges:** `git merge origin/main` and `npm run check:api-drift`.
+
+**SECURITY-CRITICAL files reviewed by Human:** pending (14 files, listed in the PR)
+**Verdict:** PASS (merge after PR #4 and Human review)
+**Deploy approved:** N/A

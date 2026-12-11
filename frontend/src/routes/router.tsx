@@ -15,6 +15,7 @@ import type { ComponentType } from "react";
 import { Navigate, Outlet, type RouteObject, ScrollRestoration } from "react-router";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { FullPageSkeleton } from "@/components/layout/full-page-skeleton";
 import { PublicLayout } from "@/components/layout/public-layout";
 import { useRouteFocus } from "@/hooks/use-route-focus";
 
@@ -85,6 +86,8 @@ export const routes: RouteObject[] = [
   {
     Component: RootLayout,
     ErrorBoundary: RootError,
+    // Shown while the first lazy route module loads (React Router needs one for lazy routes).
+    HydrateFallback: FullPageSkeleton,
     children: [
       { path: "/", Component: PublicLayout, ErrorBoundary: RootError, children: publicRoutes },
       {

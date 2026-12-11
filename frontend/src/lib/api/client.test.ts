@@ -7,6 +7,7 @@ import { server } from "@/test/server";
 
 import {
   api,
+  API_ACTIVITY_EVENT,
   CSRF_HEADER,
   csrfMiddleware,
   isLoginPath,
@@ -128,6 +129,39 @@ describe("401 middleware (BLU-004 §3.2)", () => {
     await api.GET("/health/ready", { parseAs: "text" });
     stop();
     expect(listener).not.toHaveBeenCalled();
+  });
+
+  it("does not treat a 401 invalid_credentials (wrong password in a form) as an ended session", async () => {
+    window.history.pushState({}, "", "/settings/security");
+    server.use(mockProblem("get", "/health/ready", problem(401, "invalid_credentials")));
+    const { listener, stop } = listen();
+    await api.GET("/health/ready", { parseAs: "text" });
+    stop();
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it("treats a 401 with a non-JSON body as an ended session", async () => {
+    window.history.pushState({}, "", "/dashboard");
+    server.use(
+      http.get("/health/ready", () => new HttpResponse("<html>nope</html>", { status: 401 })),
+    );
+    const { listener, stop } = listen();
+    await api.GET("/health/ready", { parseAs: "text" });
+    stop();
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("announces server contact (idle timer) for non-401 responses only", async () => {
+    window.history.pushState({}, "", "/dashboard");
+    const contact = vi.fn();
+    window.addEventListener(API_ACTIVITY_EVENT, contact);
+    server.use(mockRoute("get", "/health/live", 200, "Healthy"));
+    await api.GET("/health/live", { parseAs: "text" });
+    expect(contact).toHaveBeenCalledTimes(1);
+    server.use(mockProblem("get", "/health/live", problem(401, "unauthenticated")));
+    await api.GET("/health/live", { parseAs: "text" });
+    window.removeEventListener(API_ACTIVITY_EVENT, contact);
+    expect(contact).toHaveBeenCalledTimes(1);
   });
 
   it("is exported for composition", () => {

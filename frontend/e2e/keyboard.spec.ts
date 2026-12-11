@@ -6,8 +6,11 @@
  */
 import { expect, type Page, test } from "@playwright/test";
 
+import { mockSession } from "./support/session";
+
 /** Navigates and waits for the lazily loaded page, so the first Tab lands in the app. */
 async function open(page: Page, url: string): Promise<void> {
+  await mockSession(page);
   await page.goto(url);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 }
@@ -95,10 +98,11 @@ test.describe("desktop tab order @desktop", () => {
 test.describe("mobile tab order @mobile", () => {
   test("skip link → top bar brand → bottom tabs left to right", async ({ page }) => {
     await open(page, "/dashboard");
-    const stops = await tabSequence(page, 7);
+    const stops = await tabSequence(page, 8);
     expect(stops).toEqual([
       "skip-link",
       "top-bar-brand",
+      "user-menu-trigger",
       "tab-nav-dashboard",
       "tab-nav-transactions",
       "tab-nav-budget",
@@ -109,7 +113,7 @@ test.describe("mobile tab order @mobile", () => {
 
   test("bottom tabs run left to right", async ({ page }) => {
     await open(page, "/dashboard");
-    await tabSequence(page, 3);
+    await tabSequence(page, 4);
     let previous = await focusedBox(page);
     for (let i = 0; i < 4; i += 1) {
       await page.keyboard.press("Tab");
