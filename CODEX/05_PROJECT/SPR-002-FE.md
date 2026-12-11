@@ -97,7 +97,7 @@ version: 1.0.0
   - Forgot (always the same confirmation) and reset (token from link; `invalid_token` → request a new link)
 - **Acceptance criteria:**
   - Reset success routes to login with a status message announced to screen readers
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-031: Settings › Profile
 - **Backlog:** F-014
