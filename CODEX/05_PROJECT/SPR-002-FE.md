@@ -85,7 +85,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Lockout message shows the retry window from the Problem response, not a hard-coded value
   - `autocomplete` attributes correct (`username`, `current-password`, `one-time-code`)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-030: Forgot and reset password
 - **Backlog:** F-013
@@ -171,8 +171,8 @@ version: 1.0.0
 |:-----|:------|:-------|:-------|:--------|
 | T-027 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 | T-028 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
-| T-029 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
-| T-030 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
+| T-029 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
+| T-030 | FE | [x] | `feature/SPR-002-FE-identity` | [ ] |
 | T-031 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
 | T-032 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
 | T-033 | FE | [ ] | `feature/SPR-002-FE-identity` | [ ] |
@@ -186,6 +186,7 @@ version: 1.0.0
 | # | Blocker | Filed by | DEF/EVO ID | Status |
 |:--|:--------|:---------|:-----------|:-------|
 | 1 | EVO-002 approval (idempotency table, allowlist, PR rule, carry recalculation) | Architect | EVO-002 | Resolved 2026-12-09 |
+| 2 | T-029 criterion "lockout message shows the retry window from the Problem response" conflicts with CON-001 §2.4: a locked account answers `401 invalid_credentials` with no window. Implemented per contract: generic hint after 3 consecutive failures (in-memory count); `429` uses the `Retry-After` header | FE | n/a (CON-001 §2.4) | Resolved by Architect |
 
 ---
 
