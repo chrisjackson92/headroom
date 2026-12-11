@@ -31,6 +31,26 @@ public sealed class MigrationTests(PostgresFixture fixture)
         (await db.CategoryTemplates.CountAsync(ct)).ShouldBe(47);
     }
 
+    /// <summary>Rolling AddSkippedJobStatus back keeps skipped runs, as succeeded, and restores the old CHECK.</summary>
+    [Fact]
+    public async Task SkippedJobStatusMigrationReversesWithoutLosingRows()
+    {
+        var connectionString = await fixture.CreateDatabaseAsync("headroom_skipped_down", migrate: true);
+        await using var db = fixture.CreateContext(null, connectionString);
+        var ct = TestContext.Current.CancellationToken;
+        await db.Database.ExecuteSqlAsync(
+            $"INSERT INTO job_runs (id, job_name, started_at, status) VALUES ({Guid.CreateVersion7()}, 'noop', now(), 'skipped')", ct);
+
+        await db.Database.GetService<IMigrator>().MigrateAsync("20261210054950_InitialSchema", ct);
+
+        (await db.Database.SqlQuery<string>($"SELECT status AS \"Value\" FROM job_runs").SingleAsync(ct)).ShouldBe("succeeded");
+        await Should.ThrowAsync<Npgsql.PostgresException>(() =>
+            db.Database.ExecuteSqlAsync($"UPDATE job_runs SET status = 'skipped'", ct));
+
+        await db.Database.MigrateAsync(ct);
+        await db.Database.ExecuteSqlAsync($"UPDATE job_runs SET status = 'skipped'", ct);
+    }
+
     /// <summary>Keys are UUID v7 generated app-side; timestamps come from TimeProvider.</summary>
     [Fact]
     public async Task KeysAreUuidV7AndTimestampsUseTimeProvider()

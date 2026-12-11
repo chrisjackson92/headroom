@@ -403,7 +403,7 @@ constraint goal_contributions fk_goal_contributions_users_user_id FOREIGN KEY (u
 constraint goal_contributions pk_goal_contributions PRIMARY KEY (id)
 constraint idempotency_keys fk_idempotency_keys_users_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 constraint idempotency_keys pk_idempotency_keys PRIMARY KEY (user_id, key)
-constraint job_runs ck_job_runs_status CHECK ((status = ANY (ARRAY['running'::text, 'succeeded'::text, 'failed'::text])))
+constraint job_runs ck_job_runs_status CHECK ((status = ANY (ARRAY['running'::text, 'succeeded'::text, 'failed'::text, 'skipped'::text])))
 constraint job_runs pk_job_runs PRIMARY KEY (id)
 constraint provider_category_map fk_provider_category_map_category_templates_template_code FOREIGN KEY (template_code) REFERENCES category_templates(code)
 constraint provider_category_map pk_provider_category_map PRIMARY KEY (provider, provider_category)

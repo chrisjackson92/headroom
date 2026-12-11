@@ -394,9 +394,12 @@ public enum JobRunStatus
     /// <summary>In progress.</summary>
     Running,
 
-    /// <summary>Finished, including runs skipped because another run held the lock.</summary>
+    /// <summary>Finished.</summary>
     Succeeded,
 
     /// <summary>Infrastructure failure.</summary>
     Failed,
+
+    /// <summary>Not run because another run of the same job held the lock.</summary>
+    Skipped,
 }
