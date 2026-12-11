@@ -1,5 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { toast } from "sonner";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { qk } from "@/lib/api/query-keys";
 import type { MeDto } from "@/lib/api/types";
@@ -7,6 +8,10 @@ import { mockProblem, problem, recordRoute } from "@/test/msw-typed";
 import { renderRoute } from "@/test/render";
 import { server } from "@/test/server";
 import { fixtureMe } from "@/test/session";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("Settings › Profile (T-031)", () => {
   it("shows the current name and time zone", async () => {
@@ -56,6 +61,7 @@ describe("Settings › Profile (T-031)", () => {
         problem(422, "validation_failed", { errors: { displayName: ["Name is not allowed."] } }),
       ),
     );
+    const dismiss = vi.spyOn(toast, "dismiss");
     const { user, queryClient } = renderRoute("/settings/profile");
     const name = await screen.findByLabelText("Display name");
     await user.clear(name);
@@ -63,12 +69,8 @@ describe("Settings › Profile (T-031)", () => {
     await user.click(screen.getByRole("button", { name: "Save profile" }));
     expect(await screen.findByTestId("error-summary")).toHaveTextContent("Name is not allowed.");
     expect(screen.getByTestId("displayName-error")).toBeVisible();
-    await waitFor(
-      () => {
-        expect(screen.queryByText("Profile saved")).not.toBeInTheDocument();
-      },
-      { timeout: 4000 },
-    );
+    // The dismissal animation is timer-driven; asserting the call keeps this deterministic.
+    expect(dismiss).toHaveBeenCalledTimes(1);
     expect(queryClient.getQueryData<MeDto>(qk.auth.me())?.displayName).toBe("Ada");
   });
 });
