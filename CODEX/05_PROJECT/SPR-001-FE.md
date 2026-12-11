@@ -210,7 +210,33 @@ version: 1.0.0
 
 ## Audit Notes (Architect)
 
-[Architect fills this in during audit.]
+**Audit date:** 2026-12-10   **PR:** #1   **Commit:** 68c863e
+**Sections:** P ✅  C ✅  Q ✅  T ✅  E/L/I ✅  U ✅  A ⏳ (A-019 integration waits for SPR-001-BE)
 
-**Verdict:** PASS / FAIL
-**Deploy approved:** YES / NO
+**Evidence reviewed**
+- CI green: `frontend`, `conventional-title`, `impeccable`.
+- 223 unit tests at 99.7% line coverage; 115 Playwright/axe tests; 31 Storybook stories with a11y.
+- TZ matrix tests; API drift check; banned-script and hex checks, each with fixture tests.
+
+**Code reviewed**
+- **Process:** no CON-/BLU-/GOV- edits.
+- **`client.ts` (SECURITY-CRITICAL):**
+  - The CSRF header goes on unsafe methods only. It reads the cookie each request, and a missing cookie gives an empty header, so the server rejects the request rather than it silently succeeding.
+  - The 401 event is suppressed on `/login*` only.
+- **CI and dependencies:**
+  - Actions are pinned to full SHAs, permissions are least-privilege, `npm audit --audit-level=high` runs, and installs are locked with `save-exact`.
+- **Impeccable:** `impeccable@4.13.2` is the genuine package (repo `pbakaus/impeccable`, homepage impeccable.style). It has no install scripts. The engine binary is SHA-256-verified against a shipped checksum list. Its one disabled rule (`ai-color-palette`) carries `REASON` and `REF`.
+
+**Findings**
+- **Advisory, carried to SPR-002-FE T-027:** `unauthenticatedMiddleware` fires on **every** non-`/login` path, including public pages (`/`, `/register`, `/privacy`, …). An anonymous visitor's bootstrap `GET /api/auth/me` → 401 will raise `hr:unauthenticated`. The AuthProvider must treat a bootstrap 401 as "anonymous", not "session ended", and must redirect only from `RequireAuth` routes. An acceptance criterion has been added to T-027.
+- **Not a defect:** `--destructive` text contrast is handled correctly for now (non-text use only). Resolution goes in EVO-003 item 1.
+- **Not a defect:** extra packages are all peers or official companions. Ratification goes in EVO-003 item 2.
+
+**Blocker dispositions**
+- #2–#4 → EVO-003 (Architect recommendations recorded there; Human decision pending).
+- #5 → A-015 done: the npm package contains no hook. The hook only arrives with `impeccable install`. It stays off.
+- #6 → for SPR-001, detector scans are accepted in place of `audit`/`critique`. From SPR-002-FE, Impeccable skills are installed with `npx impeccable install --no-hooks` after Architect review (A-015 follow-up).
+
+**SECURITY-CRITICAL files reviewed by Human:** pending (`frontend/src/lib/api/client.ts`)
+**Verdict:** PASS (merge after Human review of `client.ts` and branch update)
+**Deploy approved:** N/A (no deploy target until A-022)

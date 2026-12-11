@@ -2,7 +2,7 @@
 id: EVO-003
 title: "SPR-001-FE Findings — Destructive Text Contrast, Allowlist Companions, shadcn Animation CSS"
 type: proposal
-status: DRAFT
+status: PROPOSED
 owner: architect
 agents: [coder, architect]
 tags: [evolution, frontend, accessibility, dependencies]
@@ -59,3 +59,26 @@ Each is a required peer dependency or an official companion of an allowlisted to
 ## Item 4 — `/health/*` is outside the dev proxy (information)
 
 CON-002 §14 health routes are not under `/api`, so the Vite dev proxy (CON-001 §1) does not forward them. Only `hooks/api/use-health.ts` (the reference hook) uses them, and production is same-origin. No change proposed unless the SPA ever needs health in dev.
+
+---
+
+## Architect Recommendations (2026-12-10)
+
+**Item 1: change the `--destructive` token itself** rather than adding a second one. A single token stays simple and passes every use.
+
+| Theme | Current | Proposed | As text on surface | Button label on it |
+|:------|:--------|:---------|:-------------------|:-------------------|
+| Light | `#dc3c3d` | `#c62828` | 5.62:1 on `#ffffff`, 5.34:1 on `#f9f9f9` | white 5.62:1 |
+| Dark | `#dc3c3d` | `#f97066` | 6.31:1 on `#191919`, 7.06:1 on `#0b0b0b` | `#191919` 6.31:1 |
+
+- The **Critical status color** `#dc3c3d` (BLU-004 §7.2) is unchanged. It is a non-text indicator that always comes with an icon and label, and it passes 3:1.
+- **Change needed:** amend BLU-004 §7.1 (→ v1.2.0) and add `--destructive-foreground` (light `#ffffff`, dark `#191919`).
+
+**Item 2: ratify** all listed packages in BLU-004 §11 as a "Peers & companions" row. Going forward, `@types/*` for allowlisted packages and required peer dependencies are pre-approved; anything else still needs an EVO.
+
+**Item 3: write our own keyframes; do not add `tw-animate-css`.**
+- **What:** ~20 lines in `globals.css` covering fade and zoom enter/exit at ≤ 200 ms, disabled under `prefers-reduced-motion`.
+- **Why:** no new dependency, and full control of the BLU-006 §9 motion rules.
+- **When:** SPR-002-FE (first dialogs).
+
+**Item 4:** acknowledged; no change.
