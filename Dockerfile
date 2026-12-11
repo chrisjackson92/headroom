@@ -6,7 +6,7 @@
 #   runtime  : aspnet:10.0 base with both apps, non-root
 #   final    : runtime + the SPA build in wwwroot (default target)
 
-FROM node:24-alpine AS frontend
+FROM node:25-alpine AS frontend
 WORKDIR /src/frontend
 COPY frontend/package*.json ./
 RUN npm ci
