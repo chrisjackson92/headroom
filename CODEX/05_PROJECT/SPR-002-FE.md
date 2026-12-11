@@ -135,7 +135,7 @@ version: 1.0.0
   - Client idle timer warns before the 30-min server idle timeout with a 'Stay signed in' action; session-expired screen
 - **Acceptance criteria:**
   - Warning dialog is keyboard- and screen-reader-accessible; extending works (WCAG 2.2.1 Timing Adjustable)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done
 
 ### T-034: Landing and privacy pages
 - **Backlog:** F-017
