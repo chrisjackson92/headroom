@@ -7,7 +7,7 @@
  */
 import "@testing-library/jest-dom/vitest";
 
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach } from "vitest";
 
 import { server } from "./server";
@@ -38,6 +38,9 @@ class ResizeObserverStub implements ResizeObserver {
   }
 }
 
+// Lazy route chunks (Recharts, forms) transform on first use; under a parallel run that can
+// exceed the 1 s default, which made unrelated tests flaky. Waits still return as soon as true.
+configure({ asyncUtilTimeout: 4000 });
 installMatchMedia();
 globalThis.ResizeObserver = ResizeObserverStub;
 Element.prototype.scrollIntoView = function scrollIntoView() {

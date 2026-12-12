@@ -17,7 +17,8 @@ describe("SyncStatus in the top bar", () => {
       ]),
     );
     renderRoute("/dashboard", { me });
-    const region = await screen.findByTestId("sync-status");
+    // The first test pays for the lazy route chunk, which can be slow when files run in parallel.
+    const region = await screen.findByTestId("sync-status", {}, { timeout: 4000 });
     expect(region).toHaveAttribute("aria-live", "polite");
     expect(region).toHaveAttribute("role", "status");
     await screen.findByText(/^Synced /);

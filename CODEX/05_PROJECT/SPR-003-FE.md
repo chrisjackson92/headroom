@@ -86,7 +86,7 @@ version: 1.0.0
   - TopBar indicator: last synced, syncing, needs reauth → 'Reconnect' launching update mode
 - **Acceptance criteria:**
   - Status changes announced politely (`aria-live`)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (branch `feature/SPR-003-FE-connections`)
 
 ### T-046: Accounts page
 - **Backlog:** F-020
@@ -99,7 +99,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - All totals come from `/net-worth` (no client sums)
   - Four data states covered
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (branch `feature/SPR-003-FE-connections`)
 
 ### T-047: Net worth history
 - **Backlog:** F-021
@@ -134,7 +134,7 @@ version: 1.0.0
 | T-043 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
 | T-044 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
 | T-045 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
-| T-046 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |
+| T-046 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
 | T-047 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |
 | T-048 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |
 

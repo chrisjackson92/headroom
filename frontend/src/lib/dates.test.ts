@@ -15,6 +15,9 @@ import {
   isMonthString,
   parseDate,
   parseMonth,
+  shiftDate,
+  shiftMonths,
+  todayIn,
   toDateString,
   toMonthString,
 } from "./dates";
@@ -95,5 +98,20 @@ describe("formatInstant: UTC instants in the user's zone", () => {
 
   it("rejects garbage", () => {
     expect(() => formatInstant("yesterday", "UTC")).toThrow(RangeError);
+  });
+});
+
+describe("todayIn and shifting", () => {
+  it("names today in the user's zone, not the browser's", () => {
+    const instant = new Date(Date.UTC(2026, 11, 10, 2, 30));
+    expect(todayIn("America/Los_Angeles", instant)).toBe("2026-12-09");
+    expect(todayIn("Asia/Tokyo", instant)).toBe("2026-12-10");
+  });
+
+  it("shifts by calendar days and months in every zone", () => {
+    expect(shiftDate("2026-03-01", -1)).toBe("2026-02-28");
+    expect(shiftDate("2026-12-31", 1)).toBe("2027-01-01");
+    expect(shiftMonths("2026-03-31", -1)).toBe("2026-02-28");
+    expect(shiftMonths("2026-12-10", -12)).toBe("2025-12-10");
   });
 });

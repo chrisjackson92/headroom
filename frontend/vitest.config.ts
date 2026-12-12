@@ -36,6 +36,7 @@ export default mergeConfig(
               "eslint-rules/**/*.test.ts",
             ],
             restoreMocks: true,
+            testTimeout: 15000,
             // Let `globals.css?raw` through so token tests read the shipped values.
             css: { include: [/globals\.css/] },
           },
