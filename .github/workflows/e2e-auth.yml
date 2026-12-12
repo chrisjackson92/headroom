@@ -1,0 +1,102 @@
+# Auth E2E against the real API + PostgreSQL + Mailpit (SPR-002-ARCH A-027; CON-001 §2; RUN-001 "Auth E2E").
+# Runs on PRs and pushes that touch backend/ or frontend/. The suite itself takes about 25 s; the job is dominated
+# by builds and image pulls. If it ever exceeds ~6 min, change `on:` to `workflow_dispatch` + a nightly `schedule`.
+# Not a required check yet: it has a paths filter, and a skipped required check blocks merges (see backend.yml).
+name: e2e-auth
+
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - 'docker-compose.e2e.yml'
+      - '.github/workflows/e2e-auth.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - 'docker-compose.e2e.yml'
+      - '.github/workflows/e2e-auth.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-auth-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DO_NOT_TRACK: "1"
+  CI: "true"
+  E2E_NO_BUILD: "1" # the steps below build the API and the SPA once
+
+jobs:
+  auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Throwaway database password (never reused, never printed)
+        run: |
+          PW=$(openssl rand -hex 16)
+          echo "::add-mask::$PW"
+          echo "E2E_PG_PASSWORD=$PW" >> "$GITHUB_ENV"
+
+      - name: Start PostgreSQL and Mailpit
+        run: docker compose -f docker-compose.e2e.yml up -d --wait
+
+      - name: Build the API
+        run: |
+          dotnet restore backend/src/Headroom.Api/Headroom.Api.csproj --locked-mode
+          dotnet build backend/src/Headroom.Api/Headroom.Api.csproj -c Release --no-restore
+
+      - name: Migrate the database
+        run: |
+          dotnet tool restore
+          dotnet ef database update \
+            --project backend/src/Headroom.Infrastructure \
+            --startup-project backend/src/Headroom.Infrastructure \
+            --connection "Host=127.0.0.1;Port=5432;Database=headroom;Username=headroom;Password=${E2E_PG_PASSWORD}"
+
+      - name: Build the SPA
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Auth E2E
+        working-directory: frontend
+        run: npm run test:e2e:auth
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-auth-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          retention-days: 7
+
+      - name: Stop services
+        if: always()
+        run: docker compose -f docker-compose.e2e.yml down -v
