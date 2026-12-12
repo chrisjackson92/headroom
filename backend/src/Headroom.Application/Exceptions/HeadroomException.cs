@@ -32,6 +32,11 @@ public sealed class NotFoundException(string message)
 public sealed class ConflictException(string message, string code = ErrorCodes.Conflict)
     : HeadroomException(code, message);
 
+/// <summary>The request carries no valid proof of who sent it (e.g. a webhook with a bad signature).</summary>
+/// <param name="message">Client-safe detail.</param>
+public sealed class UnauthenticatedException(string message)
+    : HeadroomException(ErrorCodes.Unauthenticated, message);
+
 /// <summary>The signed-in user may not perform the action.</summary>
 /// <param name="message">Client-safe detail.</param>
 /// <param name="code"><see cref="ErrorCodes.Forbidden"/> or a CON-001 specialization.</param>

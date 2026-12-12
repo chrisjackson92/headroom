@@ -41,6 +41,8 @@ public static class DependencyInjection
         services.AddScoped<IdempotencyService>();
         services.AddScoped<ConnectionService>();
         services.AddScoped<ConnectionSyncService>();
+        services.AddScoped<WebhookService>();
+        services.AddScoped<WebhookProcessor>();
         services.AddScoped<IPostSyncHook, NoopPostSyncHook>();
         return services;
     }

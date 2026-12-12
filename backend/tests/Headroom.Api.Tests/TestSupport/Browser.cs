@@ -62,6 +62,27 @@ public sealed class Browser : IDisposable
     public Task<HttpResponseMessage> PostAsync(string path, object? body, IReadOnlyDictionary<string, string> headers) =>
         SendAsync(HttpMethod.Post, path, body, headers);
 
+    /// <summary>POST of a body exactly as given (no JSON re-serialization), with optional headers.</summary>
+    /// <param name="path">Path.</param>
+    /// <param name="rawBody">The body text.</param>
+    /// <param name="headers">Headers to add.</param>
+    /// <returns>The response.</returns>
+    public async Task<HttpResponseMessage> PostRawAsync(string path, string rawBody, IReadOnlyDictionary<string, string>? headers = null)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(path, UriKind.Relative))
+        {
+            Content = new StringContent(rawBody, System.Text.Encoding.UTF8, "application/json"),
+        };
+        foreach (var (name, value) in headers ?? new Dictionary<string, string>())
+        {
+            request.Headers.Add(name, value);
+        }
+
+        request.Headers.Add("X-Forwarded-For", FixedIp ?? NextIp());
+        request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
+        return await _client.SendAsync(request, Token);
+    }
+
     /// <summary>PATCH.</summary>
     /// <param name="path">Path.</param>
     /// <param name="body">Body.</param>

@@ -1772,6 +1772,15 @@
         ],
         "summary": "Receives a Plaid webhook; the raw body is hashed against the Plaid-Verification JWT, so no request schema is declared.",
         "operationId": "webhooksPlaid",
+        "parameters": [
+          {
+            "name": "Plaid-Verification",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK"

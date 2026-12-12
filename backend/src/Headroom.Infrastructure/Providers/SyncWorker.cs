@@ -21,7 +21,7 @@ public sealed partial class SyncWorker(SyncDispatcher dispatcher, IServiceScopeF
         {
             await foreach (var request in dispatcher.Reader.ReadAllAsync(stoppingToken))
             {
-                dispatcher.MarkStarted(request.ConnectionId);
+                dispatcher.MarkStarted(request.Key);
                 await RunOneAsync(request, stoppingToken);
             }
         }
@@ -37,6 +37,12 @@ public sealed partial class SyncWorker(SyncDispatcher dispatcher, IServiceScopeF
         {
             await using var scope = scopes.CreateAsyncScope();
             scope.ServiceProvider.GetRequiredService<JobUserContext>().Enter(request.UserId);
+            if (request.WebhookEventId is { } eventId)
+            {
+                await scope.ServiceProvider.GetRequiredService<WebhookProcessor>().ProcessAsync(eventId, cancellationToken);
+                return;
+            }
+
             var summary = await scope.ServiceProvider.GetRequiredService<ConnectionSyncService>()
                 .SyncAsync(request.ConnectionId, cancellationToken);
             LogDone(logger, request.ConnectionId, summary.Outcome, summary.Added, summary.Modified, summary.Removed);
@@ -48,7 +54,7 @@ public sealed partial class SyncWorker(SyncDispatcher dispatcher, IServiceScopeF
         catch (Exception ex)
         {
             // Decision: the worker's root catch (GOV-004 §4). One bad connection must not stop the others.
-            LogFailed(logger, ex, request.ConnectionId);
+            LogFailed(logger, ex, request.Key);
         }
     }
 

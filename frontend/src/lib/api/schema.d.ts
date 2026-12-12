@@ -2522,7 +2522,9 @@ export interface operations {
     webhooksPlaid: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "Plaid-Verification"?: string;
+            };
             path?: never;
             cookie?: never;
         };

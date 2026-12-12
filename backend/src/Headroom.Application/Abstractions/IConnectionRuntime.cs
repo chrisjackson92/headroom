@@ -9,6 +9,12 @@ public interface ISyncDispatcher
     /// <param name="connectionId">Connection.</param>
     /// <returns><c>true</c> when queued; <c>false</c> when the same connection is already waiting.</returns>
     bool TryEnqueue(Guid userId, Guid connectionId);
+
+    /// <summary>Queues the processing of a stored webhook event.</summary>
+    /// <param name="userId">Owner of the connection the event concerns.</param>
+    /// <param name="webhookEventId">The <c>webhook_events</c> row.</param>
+    /// <returns><c>true</c> when queued.</returns>
+    bool TryEnqueueWebhook(Guid userId, Guid webhookEventId);
 }
 
 /// <summary>The public URL the provider calls with updates; <c>null</c> when none is configured (local development).</summary>

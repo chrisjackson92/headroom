@@ -43,6 +43,8 @@ public static class PlaidSetup
         });
         services.AddSingleton<IAccountProviderResolver, PlaidProviderResolver>();
         services.AddSingleton<IProviderWebhookUrl, PlaidWebhookUrl>();
+        services.AddSingleton<IWebhookKeySource, PlaidWebhookKeySource>();
+        services.AddSingleton<IWebhookVerifier, PlaidWebhookVerifier>();
         return services;
     }
 }

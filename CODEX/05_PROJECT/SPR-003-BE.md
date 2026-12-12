@@ -131,7 +131,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Invalid/stale/forged JWT → 401 and nothing stored
   - Duplicate delivery processed once
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (awaiting Architect audit)
 
 ### T-041: Accounts, net worth, sync + snapshot jobs
 - **Backlog:** B-023
@@ -171,7 +171,7 @@ version: 1.0.0
 | T-037 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 | T-038 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 | T-039 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
-| T-040 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+| T-040 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 | T-041 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
 | T-042 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
 

@@ -8,8 +8,13 @@ namespace Headroom.Infrastructure.Providers;
 
 /// <summary>A queued sync request.</summary>
 /// <param name="UserId">Owner.</param>
-/// <param name="ConnectionId">Connection.</param>
-public readonly record struct SyncRequest(Guid UserId, Guid ConnectionId);
+/// <param name="ConnectionId">Connection (<see cref="Guid.Empty"/> for a webhook request).</param>
+/// <param name="WebhookEventId">Stored webhook event to process instead of a plain sync.</param>
+public readonly record struct SyncRequest(Guid UserId, Guid ConnectionId, Guid? WebhookEventId = null)
+{
+    /// <summary>The key that de-duplicates waiting requests.</summary>
+    public Guid Key => WebhookEventId ?? ConnectionId;
+}
 
 /// <summary>Bounded in-memory queue with de-duplication of waiting entries.</summary>
 public sealed class SyncDispatcher : ISyncDispatcher
@@ -26,32 +31,38 @@ public sealed class SyncDispatcher : ISyncDispatcher
     public ChannelReader<SyncRequest> Reader => _channel.Reader;
 
     /// <inheritdoc />
-    public bool TryEnqueue(Guid userId, Guid connectionId)
+    public bool TryEnqueue(Guid userId, Guid connectionId) => Enqueue(new SyncRequest(userId, connectionId));
+
+    /// <inheritdoc />
+    public bool TryEnqueueWebhook(Guid userId, Guid webhookEventId) =>
+        Enqueue(new SyncRequest(userId, Guid.Empty, webhookEventId));
+
+    private bool Enqueue(SyncRequest request)
     {
         lock (_gate)
         {
-            if (!_waiting.Add(connectionId))
+            if (!_waiting.Add(request.Key))
             {
                 return false;
             }
 
-            if (_channel.Writer.TryWrite(new SyncRequest(userId, connectionId)))
+            if (_channel.Writer.TryWrite(request))
             {
                 return true;
             }
 
-            _waiting.Remove(connectionId);
+            _waiting.Remove(request.Key);
             return false;
         }
     }
 
     /// <summary>Called by the worker when it starts a request, so a new request for the same connection can queue again.</summary>
-    /// <param name="connectionId">Connection.</param>
-    public void MarkStarted(Guid connectionId)
+    /// <param name="key">The request's <see cref="SyncRequest.Key"/>.</param>
+    public void MarkStarted(Guid key)
     {
         lock (_gate)
         {
-            _waiting.Remove(connectionId);
+            _waiting.Remove(key);
         }
     }
 }
