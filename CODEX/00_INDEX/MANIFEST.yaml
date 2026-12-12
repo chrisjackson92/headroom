@@ -853,3 +853,13 @@ documents:
     agents: [architect, coder]
     summary: >
       CON-001 §2.3 login status values camelCase; CON-002 §4 net-worth history defaults.
+
+  - id: EVO-008
+    path: 60_EVOLUTION/EVO-008_CSP_Notice_Meter_Clarifications.md
+    title: "Clarifications — Plaid CSP Hosts, account-deleted Notice, Meter Tints"
+    type: proposal
+    status: PROPOSED
+    tags: [evolution, contract, security, frontend]
+    agents: [architect, coder]
+    summary: >
+      CON-001 §5 connect-src names the two Plaid API hosts; BLU-004 gains the account-deleted notice and Meter tint rule.
