@@ -205,7 +205,29 @@ version: 1.0.0
 
 ## Audit Notes (Architect)
 
-[Architect fills this in during audit.]
+**Audit date:** 2026-12-12   **PR:** #25
+**Sections:** P ✅  C ✅  Q ✅  T ✅  E/L/I ✅  A ✅ (stubs merged earlier; contract parity PASS)
 
-**Verdict:** PASS / FAIL
-**Deploy approved:** YES / NO
+**Evidence reviewed**
+- **CI:** all six checks green after two fixes (CA2026 in a test; E2E needed placeholder Plaid options).
+- **Tests:** Architecture 11, Domain 44, Application 114, Api 138; Domain coverage 98.6% line / 96.4% branch. The agent did not re-run coverage after T-042.
+- **Packages:** `Going.Plaid`, `Azure.Identity`, `Azure.Security.KeyVault.Keys` are on the BLU-003 §12 allowlist. No analyzer suppressions added. No CON/BLU/GOV edits.
+
+**SECURITY-CRITICAL code read by the Architect:** `EnvelopeEncryptor`, `KeyVaultKeyWrapper`, `PlaidWebhookVerifier`, `WebhookService`, `WebhooksController`, `ConnectionService`, `ConnectionDirectory`, `AccountDeletionService`, `HttpCurrentUser`.
+- AES-256-GCM with a fresh data key and nonce per secret; connection id as associated data; keys zeroed; only the key version is logged; Key Vault wraps with RSA-OAEP-256.
+- Webhook: ES256 only, signature before claims, ±5 min `iat`, constant-time body hash, bounded key fetches and cache, bounded body read, only an allowlisted payload subset stored.
+- Connections: duplicate guard before the token exchange and again on a unique-violation race (surplus item revoked); production gate checks flag and MFA on every call; credential never returned or logged.
+- Deletion: password (+ TOTP), lockout accounting, demo refused, revoke then delete, audit email scrubbed.
+- Raw SQL: one parameterized SELECT returning two ids.
+
+**Findings (advisory, none blocking; tracked in SPR-008-BE T-094)**
+1. A failed Plaid revoke on disconnect still wipes the stored credential, which orphans a live Plaid item. Add a retry queue.
+2. Audit rows with no user keep their email until the 13-month purge.
+3. Junk key ids can use the 10/min key-fetch budget and delay a legitimate uncached key (Plaid retries; cached keys last 6 h).
+4. `IUserTimeZones` is a second cross-user raw-SQL port; keep it on the review list.
+
+**Unverified:** Key Vault wrapper against a real vault (first deploy); real Plaid webhooks (A-029); production Plaid.
+
+**SECURITY-CRITICAL files reviewed by Human:** pending
+**Verdict:** PASS (merge after Human review)
+**Deploy approved:** N/A
