@@ -117,7 +117,7 @@ version: 1.0.0
   - Replaying the same page twice → no duplicate rows (idempotency)
   - Removed transactions are deleted; pending replaced by posted without double counting
   - A `user`-categorized transaction is never overwritten by sync
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (awaiting Architect audit)
 
 ### T-040: Plaid webhooks
 - **Backlog:** B-022
@@ -170,7 +170,7 @@ version: 1.0.0
 | T-036 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 | T-037 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 | T-038 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
-| T-039 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+| T-039 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 | T-040 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
 | T-041 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
 | T-042 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |

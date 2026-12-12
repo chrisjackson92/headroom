@@ -61,11 +61,17 @@ public static class SyncDispatcherSetup
 {
     /// <summary>Registers the in-process queue as a singleton behind <see cref="ISyncDispatcher"/>.</summary>
     /// <param name="services">Service collection.</param>
+    /// <param name="runWorker">Also start the background worker that drains it.</param>
     /// <returns>The same collection.</returns>
-    public static IServiceCollection AddSyncDispatcher(this IServiceCollection services)
+    public static IServiceCollection AddSyncDispatcher(this IServiceCollection services, bool runWorker = true)
     {
         services.AddSingleton<SyncDispatcher>();
         services.AddSingleton<ISyncDispatcher>(sp => sp.GetRequiredService<SyncDispatcher>());
+        if (runWorker)
+        {
+            services.AddHostedService<SyncWorker>();
+        }
+
         return services;
     }
 }

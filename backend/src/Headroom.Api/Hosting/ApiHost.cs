@@ -10,6 +10,7 @@ using Headroom.Api.Middleware;
 using Headroom.Application;
 using Headroom.Application.Abstractions;
 using Headroom.Application.Exceptions;
+using Headroom.Application.Jobs;
 using Headroom.Infrastructure;
 using Headroom.Infrastructure.Configuration;
 using Headroom.Infrastructure.Email;
@@ -66,6 +67,7 @@ internal static class ApiHost
         services.AddAllOptions(configuration, validateOnStart: !IsBuildTimeDocumentGeneration);
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
+        services.AddScoped<JobUserContext>(); // the sync worker's scope (see HttpCurrentUser)
         services.AddPersistence();
         services.AddDataProtection().PersistKeysToDbContext<AppDbContext>().SetApplicationName("headroom");
 
@@ -87,7 +89,7 @@ internal static class ApiHost
         services.AddPwnedPasswordCheck();
         services.AddEnvelopeEncryption();
         services.AddPlaidProvider();
-        services.AddSyncDispatcher();
+        services.AddSyncDispatcher(runWorker: !IsBuildTimeDocumentGeneration && configuration.GetValue("Sync:WorkerEnabled", true));
         services.AddApplicationConnections();
         services.AddScoped<IRequestMetadata, RequestMetadata>();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: [DatabaseHealthCheck.ReadyTag]);

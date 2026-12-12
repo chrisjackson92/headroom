@@ -40,6 +40,8 @@ public static class DependencyInjection
         services.AddScoped<DuplicateConnectionGuard>();
         services.AddScoped<IdempotencyService>();
         services.AddScoped<ConnectionService>();
+        services.AddScoped<ConnectionSyncService>();
+        services.AddScoped<IPostSyncHook, NoopPostSyncHook>();
         return services;
     }
 
