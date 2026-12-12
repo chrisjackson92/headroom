@@ -205,7 +205,7 @@ export function DeleteAccount({ isDemo }: { isDemo: boolean }) {
       </h2>
       {isDemo && <DemoNotice />}
       <p>Deleting your account removes everything you’ve put into Headroom. This is permanent.</p>
-      <ul className="list-disc space-y-1 pl-6 text-text-secondary">
+      <ul className="list-disc space-y-1 pl-6 text-pretty text-text-secondary">
         {CONSEQUENCES.map((line) => (
           <li key={line}>{line}</li>
         ))}
