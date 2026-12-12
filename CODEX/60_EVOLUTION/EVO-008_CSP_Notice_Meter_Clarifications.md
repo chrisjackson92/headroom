@@ -2,7 +2,8 @@
 id: EVO-008
 title: "Clarifications — Plaid CSP Hosts, account-deleted Notice, Meter Tints"
 type: proposal
-status: PROPOSED
+status: APPROVED
+approved_by: human (2026-12-12)
 owner: architect
 agents: [architect, coder]
 tags: [evolution, contract, security, frontend]
@@ -35,4 +36,4 @@ version: 0.1.0
 
 ## Decision
 
-Pending Human approval. PR #27 is held until Item 1 is approved.
+Human approved all items 2026-12-12. Applied: CON-001 v1.0.3, BLU-004 v1.2.1.

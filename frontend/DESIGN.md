@@ -2,7 +2,7 @@
 
 # Headroom — Design System
 
-> Sources: BLU-006 v1.0.0, BLU-004 v1.2.0. Tokens live in `src/styles/globals.css` and `src/lib/viz/tokens.ts`.
+> Sources: BLU-006 v1.0.0, BLU-004 v1.2.1. Tokens live in `src/styles/globals.css` and `src/lib/viz/tokens.ts`.
 
 ## 3. Layout, Spacing & Breakpoints
 
@@ -61,6 +61,7 @@ The theme follows the OS by default and can be overridden in Settings with a `da
 
 **Other color roles:**
 - **Sequential:** blue ramp `#cce3fd` → `#0e3d7e` (single hue).
+- **Meter:** fill and track use tints of categorical slot 1 in both themes, because the ramp's dark end (`#0e3d7e`) fails 3:1 against the dark surface (EVO-008).
 - **Emphasis:** one hue (slot 1) plus de-emphasis gray `#c2c2c2` / `#474747`.
 - **Status (reserved; never a series color; always icon + label):**
 

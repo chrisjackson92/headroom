@@ -9,7 +9,7 @@ tags: [architecture, contract, api, transport, cors, error-handling, security, a
 related: [BLU-003, BLU-004, CON-002, GOV-004, GOV-008, BLU-002]
 created: 2026-12-09
 updated: 2026-12-12
-version: 1.0.2
+version: 1.0.3
 ---
 
 > **BLUF:**
@@ -221,7 +221,7 @@ client.use({ onRequest: ({ request }) => {
 | Header | Value |
 |:-------|:------|
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` (production) |
-| `Content-Security-Policy` | `default-src 'self'; script-src 'self' https://cdn.plaid.com; frame-src https://cdn.plaid.com; connect-src 'self' https://*.plaid.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'` |
+| `Content-Security-Policy` | `default-src 'self'; script-src 'self' https://cdn.plaid.com; frame-src https://cdn.plaid.com; connect-src 'self' https://production.plaid.com https://sandbox.plaid.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'` |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |

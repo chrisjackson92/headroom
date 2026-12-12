@@ -8,8 +8,8 @@ agents: [developer, tester]
 tags: [architecture, frontend, dataviz, accessibility]
 related: [PRJ-001, BLU-003, BLU-005, BLU-006, CON-001, CON-002, GOV-003, EVO-002]
 created: 2026-12-09
-updated: 2026-12-09
-version: 1.2.0
+updated: 2026-12-12
+version: 1.2.1
 ---
 
 > **BLUF:** The frontend is a **Vite + React 19 + TypeScript (strict) single-page app**, built into the API container and served from the same origin (GOV-008 A-1).
@@ -193,6 +193,8 @@ function RequireAdmin() { const { data } = useMe(); return data?.isAdmin ? <Outl
 
 `returnTo` must be a same-origin relative path (validated) to prevent open redirects.
 
+Session notices shown on `/login` or `/` after a redirect: `signed-out`, `idle`, `expired`, and `account-deleted` (after `DELETE /api/me` the user lands on `/` with a short confirmation, not on the sign-in page).
+
 ### 4.3 Plaid Link Flow
 
 ```
@@ -337,6 +339,7 @@ The theme follows the OS by default and can be overridden in Settings with a `da
 
 **Other color roles:**
 - **Sequential:** blue ramp `#cce3fd` → `#0e3d7e` (single hue).
+- **Meter:** fill and track use tints of categorical slot 1 in both themes, because the ramp's dark end (`#0e3d7e`) fails 3:1 against the dark surface (EVO-008).
 - **Emphasis:** one hue (slot 1) plus de-emphasis gray `#c2c2c2` / `#474747`.
 - **Status (reserved; never a series color; always icon + label):**
 

@@ -858,7 +858,7 @@ documents:
     path: 60_EVOLUTION/EVO-008_CSP_Notice_Meter_Clarifications.md
     title: "Clarifications — Plaid CSP Hosts, account-deleted Notice, Meter Tints"
     type: proposal
-    status: PROPOSED
+    status: APPROVED
     tags: [evolution, contract, security, frontend]
     agents: [architect, coder]
     summary: >
