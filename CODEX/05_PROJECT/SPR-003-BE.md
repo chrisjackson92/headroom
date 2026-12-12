@@ -72,7 +72,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - FsCheck round-trip property; tampered ciphertext, nonce, or wrapped key → failure
   - Log-capture test: plaintext token never appears in any log output
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (awaiting Architect audit)
 
 ### T-037: Provider abstraction + Plaid Sandbox adapter
 - **Backlog:** B-019
@@ -167,7 +167,7 @@ version: 1.0.0
 | Task | Agent | Status | Branch | Audited |
 |:-----|:------|:-------|:-------|:--------|
 | T-035 | BE | [x] | `feature/SPR-003-BE-stubs` | [ ] |
-| T-036 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+| T-036 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 | T-037 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
 | T-038 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
 | T-039 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |

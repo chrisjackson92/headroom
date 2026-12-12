@@ -34,6 +34,11 @@
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
   </ItemGroup>
 
+  <ItemGroup Label="Providers and Azure">
+    <PackageVersion Include="Azure.Identity" Version="1.21.0" />
+    <PackageVersion Include="Azure.Security.KeyVault.Keys" Version="4.11.0" />
+  </ItemGroup>
+
   <ItemGroup Label="Email">
     <PackageVersion Include="MailKit" Version="5.1.0" />
     <PackageVersion Include="Azure.Communication.Email" Version="1.1.0" />

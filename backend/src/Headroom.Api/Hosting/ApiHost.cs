@@ -83,6 +83,7 @@ internal static class ApiHost
         services.AddApplicationIdentity();
         services.AddAccountEmail();
         services.AddPwnedPasswordCheck();
+        services.AddEnvelopeEncryption();
         services.AddScoped<IRequestMetadata, RequestMetadata>();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: [DatabaseHealthCheck.ReadyTag]);
         services.AddOptions<ForwardedHeadersOptions>().Configure<IOptions<SecurityOptions>>(ConfigureForwardedHeaders);
