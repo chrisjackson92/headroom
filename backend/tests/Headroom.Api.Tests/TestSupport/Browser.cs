@@ -46,19 +46,33 @@ public sealed class Browser : IDisposable
     /// <summary>GET.</summary>
     /// <param name="path">Path.</param>
     /// <returns>The response.</returns>
-    public Task<HttpResponseMessage> GetAsync(string path) => SendAsync(HttpMethod.Get, path, null);
+    public Task<HttpResponseMessage> GetAsync(string path) => SendAsync(HttpMethod.Get, path, null, null);
 
     /// <summary>POST with an optional JSON body, fetching an antiforgery token first if there is none.</summary>
     /// <param name="path">Path.</param>
     /// <param name="body">Body.</param>
     /// <returns>The response.</returns>
-    public Task<HttpResponseMessage> PostAsync(string path, object? body = null) => SendAsync(HttpMethod.Post, path, body);
+    public Task<HttpResponseMessage> PostAsync(string path, object? body = null) => SendAsync(HttpMethod.Post, path, body, null);
+
+    /// <summary>POST with extra request headers.</summary>
+    /// <param name="path">Path.</param>
+    /// <param name="body">Body.</param>
+    /// <param name="headers">Headers to add.</param>
+    /// <returns>The response.</returns>
+    public Task<HttpResponseMessage> PostAsync(string path, object? body, IReadOnlyDictionary<string, string> headers) =>
+        SendAsync(HttpMethod.Post, path, body, headers);
 
     /// <summary>PATCH.</summary>
     /// <param name="path">Path.</param>
     /// <param name="body">Body.</param>
     /// <returns>The response.</returns>
-    public Task<HttpResponseMessage> PatchAsync(string path, object body) => SendAsync(HttpMethod.Patch, path, body);
+    public Task<HttpResponseMessage> PatchAsync(string path, object body) => SendAsync(HttpMethod.Patch, path, body, null);
+
+    /// <summary>DELETE.</summary>
+    /// <param name="path">Path.</param>
+    /// <param name="body">Optional body.</param>
+    /// <returns>The response.</returns>
+    public Task<HttpResponseMessage> DeleteAsync(string path, object? body = null) => SendAsync(HttpMethod.Delete, path, body, null);
 
     /// <summary>Reads a JSON success body.</summary>
     /// <param name="response">Response.</param>
@@ -72,18 +86,24 @@ public sealed class Browser : IDisposable
     /// <inheritdoc />
     public void Dispose() => _client.Dispose();
 
-    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body)
+    private async Task<HttpResponseMessage> SendAsync(
+        HttpMethod method, string path, object? body, IReadOnlyDictionary<string, string>? headers)
     {
         var unsafeMethod = method != HttpMethod.Get;
         if (unsafeMethod && SendAntiforgery && !Cookies.ContainsKey("XSRF-TOKEN"))
         {
-            (await SendAsync(HttpMethod.Get, "/api/auth/csrf", null)).Dispose();
+            (await SendAsync(HttpMethod.Get, "/api/auth/csrf", null, null)).Dispose();
         }
 
         using var request = new HttpRequestMessage(method, new Uri(path, UriKind.Relative));
         if (body is not null)
         {
             request.Content = JsonContent.Create(body);
+        }
+
+        foreach (var (name, value) in headers ?? new Dictionary<string, string>())
+        {
+            request.Headers.Add(name, value);
         }
 
         request.Headers.Add("X-Forwarded-For", FixedIp ?? NextIp());

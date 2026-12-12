@@ -101,7 +101,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Replay with the same key → original 201 body; same key + different body → 422; concurrent replay → 409
   - Non-allowlisted user requesting `production` → 403 Problem
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (awaiting Architect audit)
 
 ### T-039: Sync pipeline
 - **Backlog:** B-021
@@ -169,7 +169,7 @@ version: 1.0.0
 | T-035 | BE | [x] | `feature/SPR-003-BE-stubs` | [ ] |
 | T-036 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 | T-037 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
-| T-038 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+| T-038 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 | T-039 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
 | T-040 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
 | T-041 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |

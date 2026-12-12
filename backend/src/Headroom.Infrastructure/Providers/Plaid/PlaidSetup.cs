@@ -42,6 +42,7 @@ public static class PlaidSetup
             o.CircuitBreaker.SamplingDuration = BreakerSampling;
         });
         services.AddSingleton<IAccountProviderResolver, PlaidProviderResolver>();
+        services.AddSingleton<IProviderWebhookUrl, PlaidWebhookUrl>();
         return services;
     }
 }
@@ -92,4 +93,11 @@ internal sealed class PlaidProviderResolver(
             ApiVersion.v20200914);
         return new PlaidProvider(client, environment.ToString().ToLowerInvariant(), loggers.CreateLogger<PlaidProvider>());
     }
+}
+
+/// <summary>The configured Plaid webhook URL, or none.</summary>
+internal sealed class PlaidWebhookUrl(IOptions<PlaidOptions> options) : IProviderWebhookUrl
+{
+    /// <inheritdoc />
+    public string? Value => string.IsNullOrWhiteSpace(options.Value.WebhookUrl) ? null : options.Value.WebhookUrl;
 }

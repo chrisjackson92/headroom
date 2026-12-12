@@ -15,6 +15,7 @@ using Headroom.Infrastructure.Configuration;
 using Headroom.Infrastructure.Email;
 using Headroom.Infrastructure.Observability;
 using Headroom.Infrastructure.Persistence;
+using Headroom.Infrastructure.Providers;
 using Headroom.Infrastructure.Providers.Plaid;
 using Headroom.Infrastructure.Security;
 using Microsoft.AspNetCore.DataProtection;
@@ -86,6 +87,7 @@ internal static class ApiHost
         services.AddPwnedPasswordCheck();
         services.AddEnvelopeEncryption();
         services.AddPlaidProvider();
+        services.AddSyncDispatcher();
         services.AddApplicationConnections();
         services.AddScoped<IRequestMetadata, RequestMetadata>();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: [DatabaseHealthCheck.ReadyTag]);

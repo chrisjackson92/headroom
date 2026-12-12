@@ -38,6 +38,8 @@ public static class DependencyInjection
     public static IServiceCollection AddApplicationConnections(this IServiceCollection services)
     {
         services.AddScoped<DuplicateConnectionGuard>();
+        services.AddScoped<IdempotencyService>();
+        services.AddScoped<ConnectionService>();
         return services;
     }
 
