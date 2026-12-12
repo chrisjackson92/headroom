@@ -34,6 +34,8 @@ import { shiftDate, todayIn } from "@/lib/dates";
 
 import { PAGES } from "../route-manifest";
 
+import { NetWorthHistorySection } from "./accounts-sections/net-worth-history";
+
 const SPARKLINE_WEEKS = 12;
 const DAYS_PER_WEEK = 7;
 
@@ -88,6 +90,7 @@ export function Component() {
         className="mb-0 md:mb-0"
       />
       <SummarySection timeZone={me.timeZone} />
+      <NetWorthHistorySection timeZone={me.timeZone} />
       <section aria-labelledby="accounts-title" className="grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="accounts-title" className="text-heading-md">

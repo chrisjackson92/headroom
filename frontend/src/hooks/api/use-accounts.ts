@@ -17,7 +17,13 @@
  * update.mutate({ id, patch: { name: "Rainy day" } });
  * ```
  */
-import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/problem";
@@ -53,6 +59,8 @@ interface HistoryRange {
 export function useNetWorthHistory({ from, to, interval }: HistoryRange) {
   return useQuery({
     queryKey: qk.netWorth.history(from, to, interval),
+    // Keep the old chart on screen while a new range loads, so the filters do not flicker away.
+    placeholderData: keepPreviousData,
     queryFn: async ({ signal }) =>
       unwrap(
         await api.GET("/api/net-worth/history", {

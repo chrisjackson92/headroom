@@ -111,7 +111,7 @@ version: 1.0.0
   - TrendArea with toggle to assets vs. liabilities lines; range filter in URL params
 - **Acceptance criteria:**
   - Table view matches chart data
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (branch `feature/SPR-003-FE-connections`)
 
 ### T-048: Delete account
 - **Backlog:** F-022
@@ -135,7 +135,7 @@ version: 1.0.0
 | T-044 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
 | T-045 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
 | T-046 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
-| T-047 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |
+| T-047 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
 | T-048 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |
 
 ---
