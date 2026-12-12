@@ -32,34 +32,34 @@ function Body({ summary }: { summary: SyncSummary }) {
       return null;
     case "syncing":
       return (
-        <span className="inline-flex items-center gap-1.5 text-text-secondary">
+        <span className="flex min-w-0 max-w-full items-center gap-1.5 text-text-secondary">
           <RefreshCw aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
-          <span className="truncate">{summary.text}</span>
+          <span className="min-w-0 truncate">{summary.text}</span>
         </span>
       );
     case "reconnect":
       return (
         <Link
           to={`/settings/connections?reconnect=${encodeURIComponent(summary.connectionId)}`}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-text-primary underline"
+          className="flex min-h-11 min-w-0 max-w-full items-center gap-1.5 rounded-md px-2 text-text-primary underline"
           data-testid="sync-status-reconnect"
         >
           <AlertTriangle aria-hidden="true" className="size-4 shrink-0 text-status-warning" />
-          <span className="truncate">{summary.text}</span>
+          <span className="min-w-0 truncate">{summary.text}</span>
         </Link>
       );
     case "stale":
       return (
-        <span className="inline-flex items-center gap-1.5 text-text-primary">
+        <span className="flex min-w-0 max-w-full items-center gap-1.5 text-text-primary">
           <Clock aria-hidden="true" className="size-4 shrink-0 text-status-warning" />
-          <span className="truncate">{summary.text}</span>
+          <span className="min-w-0 truncate">{summary.text}</span>
         </span>
       );
     case "synced":
       return (
-        <span className="inline-flex items-center gap-1.5 text-text-secondary">
+        <span className="flex min-w-0 max-w-full items-center gap-1.5 text-text-secondary">
           <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
-          <span className="truncate">{summary.text}</span>
+          <span className="min-w-0 truncate">{summary.text}</span>
         </span>
       );
   }

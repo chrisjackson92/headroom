@@ -130,3 +130,24 @@ for (const colorScheme of SCHEMES) {
     });
   });
 }
+
+test("a very long institution name never makes the page scroll sideways", async ({ page }) => {
+  await freezeClock(page);
+  await mockSession(page, stubMe());
+  await stubApi(page);
+  await json(page, /\/api\/connections$/, [
+    fixtureConnection({
+      status: "reauthRequired",
+      institutionName:
+        "The First National Cooperative Savings and Credit Union of Northern Platypusland",
+    }),
+  ]);
+  for (const url of ["/dashboard", "/accounts", "/settings/connections", "/settings/security"]) {
+    await page.goto(url);
+    await expect(page.getByTestId("sync-status-reconnect")).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, `${url} overflows horizontally`).toBeLessThanOrEqual(0);
+  }
+});
