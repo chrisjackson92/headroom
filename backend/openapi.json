@@ -5,6 +5,629 @@
     "version": "v1"
   },
   "paths": {
+    "/api/accounts": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Lists the user's accounts.",
+        "operationId": "accountsList",
+        "parameters": [
+          {
+            "name": "includeHidden",
+            "in": "query",
+            "description": "Include hidden accounts; default `false`.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccountDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/accounts/{id}": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Gets one account.",
+        "operationId": "accountsGet",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Account ID.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Renames an account or changes its net worth, budget and visibility flags.",
+        "operationId": "accountsUpdate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Account ID.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Fields to change.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomValidationProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/connections": {
+      "get": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Lists the user's connections with their accounts.",
+        "operationId": "connectionsList",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConnectionDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/connections/link-token": {
+      "post": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Creates a Plaid Link token (`production` additionally needs real linking, enforced in the service).",
+        "operationId": "connectionsLinkToken",
+        "requestBody": {
+          "description": "Provider, environment and, for re-authentication, the connection.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkTokenDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomValidationProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/connections/exchange": {
+      "post": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Exchanges a Link public token for a connection. Replays of the same key return the original answer.",
+        "operationId": "connectionsExchange",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Public token and institution.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExchangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomValidationProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/connections/{id}/sync": {
+      "post": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Queues a sync of one connection (6 per hour per user).",
+        "operationId": "connectionsSync",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Connection ID.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptedDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/connections/{id}/reconnected": {
+      "post": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Marks a connection active after Link update mode succeeded and queues a sync.",
+        "operationId": "connectionsReconnected",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Connection ID.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/connections/{id}": {
+      "delete": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Removes a connection, revoking it at the provider.",
+        "operationId": "connectionsDelete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Connection ID.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "description": "Keep or delete the connection's data; default `keepHistory`.",
+            "schema": {
+              "default": "keepHistory",
+              "$ref": "#/components/schemas/DisconnectMode"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomValidationProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/csrf": {
       "get": {
         "tags": [
@@ -91,6 +714,69 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomValidationProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Deletes the account and all its data after revoking provider connections.",
+        "operationId": "meDelete",
+        "requestBody": {
+          "description": "Password, and the authenticator code when MFA is enabled.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -495,6 +1181,129 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/net-worth": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Net worth right now.",
+        "operationId": "netWorthGet",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetWorthDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/net-worth/history": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Net worth over time, at most five years.",
+        "operationId": "netWorthHistory",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First date, inclusive.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last date, inclusive.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "interval",
+            "in": "query",
+            "description": "Bucket size: `day`, `week` or `month`.",
+            "schema": {
+              "$ref": "#/components/schemas/NetWorthInterval"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NetWorthPointDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomValidationProblem"
                 }
               }
             }
@@ -956,6 +1765,40 @@
         }
       }
     },
+    "/api/webhooks/plaid": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Receives a Plaid webhook; the raw body is hashed against the Plaid-Verification JWT, so no request schema is declared.",
+        "operationId": "webhooksPlaid",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadroomProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health/live": {
       "get": {
         "summary": "Process is up (CON-002 §14).",
@@ -1018,6 +1861,199 @@
         },
         "description": "A 202 body that is the same whatever happened (CON-001 §2.5: no account enumeration)."
       },
+      "AccountClassification": {
+        "enum": [
+          "asset",
+          "liability"
+        ],
+        "description": "Whether an account is an asset or a liability (BLU-002 §3.5)."
+      },
+      "AccountDto": {
+        "required": [
+          "id",
+          "name",
+          "mask",
+          "type",
+          "subtype",
+          "connectionId",
+          "institutionName",
+          "officialName",
+          "classification",
+          "currentBalance",
+          "availableBalance",
+          "creditLimit",
+          "balanceAsOf",
+          "netWorthContribution",
+          "includeInNetWorth",
+          "includeInBudget",
+          "isHidden",
+          "closedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Account ID.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name."
+          },
+          "mask": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Last four digits, if known."
+          },
+          "type": {
+            "description": "Account type.",
+            "$ref": "#/components/schemas/AccountType"
+          },
+          "subtype": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Provider subtype."
+          },
+          "connectionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Source connection, or `null` for manual accounts and kept history.",
+            "format": "uuid"
+          },
+          "institutionName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Institution display name."
+          },
+          "officialName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Institution's official account name."
+          },
+          "classification": {
+            "description": "Asset or liability.",
+            "$ref": "#/components/schemas/AccountClassification"
+          },
+          "currentBalance": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Current balance (liabilities: positive = owed).",
+            "format": "double"
+          },
+          "availableBalance": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Available balance.",
+            "format": "double"
+          },
+          "creditLimit": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Credit limit.",
+            "format": "double"
+          },
+          "balanceAsOf": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the balances were reported.",
+            "format": "date-time"
+          },
+          "netWorthContribution": {
+            "type": "number",
+            "description": "Signed contribution to net worth: liabilities negative.",
+            "format": "double"
+          },
+          "includeInNetWorth": {
+            "type": "boolean",
+            "description": "Counted in net worth."
+          },
+          "includeInBudget": {
+            "type": "boolean",
+            "description": "Counted in budgets."
+          },
+          "isHidden": {
+            "type": "boolean",
+            "description": "Hidden from lists."
+          },
+          "closedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the account was closed.",
+            "format": "date-time"
+          }
+        },
+        "description": "An account with balances and flags (CON-002 §4 `AccountDto`)."
+      },
+      "AccountSummaryDto": {
+        "required": [
+          "id",
+          "name",
+          "mask",
+          "type",
+          "subtype"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Account ID.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name."
+          },
+          "mask": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Last four digits, if known."
+          },
+          "type": {
+            "description": "Account type.",
+            "$ref": "#/components/schemas/AccountType"
+          },
+          "subtype": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Provider subtype, e.g. `checking`."
+          }
+        },
+        "description": "Account fields shown inside a connection (CON-002 §3 `AccountSummaryDto`)."
+      },
+      "AccountType": {
+        "enum": [
+          "depository",
+          "credit",
+          "loan",
+          "investment",
+          "other"
+        ],
+        "description": "Account type (BLU-002 §3.5)."
+      },
       "ChangePasswordRequest": {
         "required": [
           "currentPassword",
@@ -1054,6 +2090,148 @@
           }
         },
         "description": "Body of `POST /api/auth/confirm-email`."
+      },
+      "ConnectionDto": {
+        "required": [
+          "id",
+          "provider",
+          "environment",
+          "institutionName",
+          "status",
+          "statusMessage",
+          "lastSyncedAt",
+          "consentExpiresAt",
+          "accounts"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Connection ID.",
+            "format": "uuid"
+          },
+          "provider": {
+            "description": "Provider.",
+            "$ref": "#/components/schemas/ConnectionProvider"
+          },
+          "environment": {
+            "description": "Provider environment.",
+            "$ref": "#/components/schemas/ProviderEnvironment"
+          },
+          "institutionName": {
+            "type": "string",
+            "description": "Institution display name."
+          },
+          "status": {
+            "description": "Lifecycle state.",
+            "$ref": "#/components/schemas/ConnectionStatus"
+          },
+          "statusMessage": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "User-safe text, never raw provider output."
+          },
+          "lastSyncedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Last successful sync.",
+            "format": "date-time"
+          },
+          "consentExpiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the provider consent expires.",
+            "format": "date-time"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountSummaryDto"
+            },
+            "description": "Accounts of this connection."
+          }
+        },
+        "description": "A linked institution (CON-002 §3 `ConnectionDto`)."
+      },
+      "ConnectionProvider": {
+        "enum": [
+          "plaid",
+          "simplefin",
+          "schwab"
+        ],
+        "description": "Providers a connection can come from (CON-002 §3 `ConnectionDto.provider`)."
+      },
+      "ConnectionStatus": {
+        "enum": [
+          "active",
+          "reauthRequired",
+          "error",
+          "disconnected"
+        ],
+        "description": "Lifecycle state of a connection (BLU-002 §3.4)."
+      },
+      "DeleteAccountRequest": {
+        "required": [
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "description": "Current password."
+          },
+          "code": {
+            "type": "string",
+            "description": "Authenticator code; required when MFA is enabled."
+          }
+        },
+        "description": "Body of `DELETE /api/me` (CON-002 §2)."
+      },
+      "DisconnectMode": {
+        "enum": [
+          "keepHistory",
+          "deleteData"
+        ],
+        "description": "What happens to the data when a connection is removed."
+      },
+      "ExchangeRequest": {
+        "required": [
+          "provider",
+          "environment",
+          "publicToken",
+          "institutionId",
+          "institutionName"
+        ],
+        "type": "object",
+        "properties": {
+          "provider": {
+            "description": "Provider.",
+            "$ref": "#/components/schemas/LinkProvider"
+          },
+          "environment": {
+            "description": "Provider environment.",
+            "$ref": "#/components/schemas/ProviderEnvironment"
+          },
+          "publicToken": {
+            "type": "string",
+            "description": "One-time public token from Link `onSuccess`."
+          },
+          "institutionId": {
+            "type": "string",
+            "description": "Institution ID from the Link metadata."
+          },
+          "institutionName": {
+            "type": "string",
+            "description": "Institution name from the Link metadata."
+          }
+        },
+        "description": "Body of `POST /api/connections/exchange`."
       },
       "ForgotPasswordRequest": {
         "required": [
@@ -1159,6 +2337,54 @@
           }
         },
         "description": "RFC 9457 validation problem (CON-001 §3.1)."
+      },
+      "LinkProvider": {
+        "enum": [
+          "plaid"
+        ],
+        "description": "Providers the client may link (CON-002 §3: Plaid only in the MVP)."
+      },
+      "LinkTokenDto": {
+        "required": [
+          "linkToken",
+          "expiration"
+        ],
+        "type": "object",
+        "properties": {
+          "linkToken": {
+            "type": "string",
+            "description": "Short-lived token for Plaid Link. It is not a credential for the user's accounts."
+          },
+          "expiration": {
+            "type": "string",
+            "description": "When the link token expires.",
+            "format": "date-time"
+          }
+        },
+        "description": "Response of `POST /api/connections/link-token`."
+      },
+      "LinkTokenRequest": {
+        "required": [
+          "provider",
+          "environment"
+        ],
+        "type": "object",
+        "properties": {
+          "provider": {
+            "description": "Provider.",
+            "$ref": "#/components/schemas/LinkProvider"
+          },
+          "environment": {
+            "description": "Provider environment; `production` needs real linking.",
+            "$ref": "#/components/schemas/ProviderEnvironment"
+          },
+          "connectionId": {
+            "type": "string",
+            "description": "Present for Link update mode (re-authentication) of that connection.",
+            "format": "uuid"
+          }
+        },
+        "description": "Body of `POST /api/connections/link-token`."
       },
       "LoginMfaRequest": {
         "type": "object",
@@ -1351,6 +2577,125 @@
         },
         "description": "Response of `GET /api/me/mfa`."
       },
+      "NetWorthByTypeDto": {
+        "required": [
+          "type",
+          "classification",
+          "total",
+          "accountCount"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "Account type.",
+            "$ref": "#/components/schemas/AccountType"
+          },
+          "classification": {
+            "description": "Asset or liability.",
+            "$ref": "#/components/schemas/AccountClassification"
+          },
+          "total": {
+            "type": "number",
+            "description": "Total balance of the included accounts, as a positive number.",
+            "format": "double"
+          },
+          "accountCount": {
+            "type": "integer",
+            "description": "Number of included accounts.",
+            "format": "int32"
+          }
+        },
+        "description": "Net worth contribution of one account type."
+      },
+      "NetWorthDto": {
+        "required": [
+          "asOf",
+          "assets",
+          "liabilities",
+          "netWorth",
+          "changeVsLastMonth",
+          "byType"
+        ],
+        "type": "object",
+        "properties": {
+          "asOf": {
+            "type": "string",
+            "description": "When the figures were computed.",
+            "format": "date-time"
+          },
+          "assets": {
+            "type": "number",
+            "description": "Total assets.",
+            "format": "double"
+          },
+          "liabilities": {
+            "type": "number",
+            "description": "Total liabilities, as a positive number.",
+            "format": "double"
+          },
+          "netWorth": {
+            "type": "number",
+            "description": "Assets minus liabilities.",
+            "format": "double"
+          },
+          "changeVsLastMonth": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Change against the snapshot a month ago, or `null` without one.",
+            "format": "double"
+          },
+          "byType": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NetWorthByTypeDto"
+            },
+            "description": "Totals per account type."
+          }
+        },
+        "description": "Net worth right now (CON-002 §4 `NetWorthDto`)."
+      },
+      "NetWorthInterval": {
+        "enum": [
+          "day",
+          "week",
+          "month",
+          null
+        ]
+      },
+      "NetWorthPointDto": {
+        "required": [
+          "date",
+          "assets",
+          "liabilities",
+          "netWorth"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "User-local calendar date.",
+            "format": "date"
+          },
+          "assets": {
+            "type": "number",
+            "description": "Total assets.",
+            "format": "double"
+          },
+          "liabilities": {
+            "type": "number",
+            "description": "Total liabilities, as a positive number.",
+            "format": "double"
+          },
+          "netWorth": {
+            "type": "number",
+            "description": "Assets minus liabilities.",
+            "format": "double"
+          }
+        },
+        "description": "One point of the net worth history (CON-002 §4)."
+      },
       "PageOfSecurityEventDto": {
         "required": [
           "items",
@@ -1374,6 +2719,13 @@
           }
         },
         "description": "A keyset page (CON-001 §8, CON-002 §2)."
+      },
+      "ProviderEnvironment": {
+        "enum": [
+          "sandbox",
+          "production"
+        ],
+        "description": "Provider environment (BLU-002 §3.4)."
       },
       "RecoveryCodesDto": {
         "required": [
@@ -1515,6 +2867,28 @@
           null
         ]
       },
+      "UpdateAccountRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "New display name."
+          },
+          "includeInNetWorth": {
+            "type": "boolean",
+            "description": "Counted in net worth."
+          },
+          "includeInBudget": {
+            "type": "boolean",
+            "description": "Counted in budgets."
+          },
+          "isHidden": {
+            "type": "boolean",
+            "description": "Hidden from lists."
+          }
+        },
+        "description": "Body of `PATCH /api/accounts/{id}`. An omitted field is unchanged."
+      },
       "UpdateMeRequest": {
         "type": "object",
         "properties": {
@@ -1533,10 +2907,19 @@
   },
   "tags": [
     {
+      "name": "Accounts"
+    },
+    {
+      "name": "Connections"
+    },
+    {
       "name": "Auth"
     },
     {
       "name": "Me"
+    },
+    {
+      "name": "Webhooks"
     }
   ]
 }

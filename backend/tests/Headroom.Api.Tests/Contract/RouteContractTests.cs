@@ -1,5 +1,5 @@
 // SECURITY-CRITICAL: requires independent review
-// The CON-002 §1/§2 route table: who may call each route and which rate limit it has. A route that becomes
+// The CON-002 §1–§4 and §12 route table: who may call each route and which rate limit it has. A route that becomes
 // anonymous, or loses its policy, fails here.
 using System.Net;
 using Headroom.Api.Tests.TestSupport;
@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Headroom.Api.Tests.Contract;
 
-/// <summary>Auth and rate-limit metadata of the identity routes.</summary>
+/// <summary>Auth and rate-limit metadata of the identity, connection, account and webhook routes.</summary>
 public sealed class RouteContractTests
 {
     private const string Anon = "anon";
@@ -38,6 +38,19 @@ public sealed class RouteContractTests
         ("POST", "api/me/mfa/recovery-codes", NotDemo, "standard"),
         ("POST", "api/me/sessions/revoke-all", User, "standard"),
         ("GET", "api/me/security-events", User, "standard"),
+        ("DELETE", "api/me", NotDemo, "standard"),
+        ("GET", "api/connections", User, "standard"),
+        ("POST", "api/connections/link-token", User, "standard"),
+        ("POST", "api/connections/exchange", User, "standard"),
+        ("POST", "api/connections/{id:guid}/sync", User, "sync"),
+        ("POST", "api/connections/{id:guid}/reconnected", User, "standard"),
+        ("DELETE", "api/connections/{id:guid}", User, "standard"),
+        ("GET", "api/accounts", User, "standard"),
+        ("GET", "api/accounts/{id:guid}", User, "standard"),
+        ("PATCH", "api/accounts/{id:guid}", User, "standard"),
+        ("GET", "api/net-worth", User, "standard"),
+        ("GET", "api/net-worth/history", User, "standard"),
+        ("POST", "api/webhooks/plaid", Anon, "none"),
     ];
 
     /// <summary>The identity routes are exactly the table, with its auth and rate-limit policies.</summary>
@@ -65,7 +78,7 @@ public sealed class RouteContractTests
 
         foreach (var route in Table.Where(r => r.Auth != Anon))
         {
-            using var request = new HttpRequestMessage(new HttpMethod(route.Method), "/" + route.Path);
+            using var request = new HttpRequestMessage(new HttpMethod(route.Method), "/" + route.Path.Replace("{id:guid}", Guid.NewGuid().ToString()));
             using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
             var problem = await Problem.ReadAsync(response);
 
@@ -75,18 +88,21 @@ public sealed class RouteContractTests
         }
     }
 
+    private static readonly string[] Prefixes =
+        ["api/auth", "api/me", "api/connections", "api/accounts", "api/net-worth", "api/webhooks"];
+
     private static bool IsIdentityRoute(string? pattern) =>
         pattern is not null
-        && (pattern.StartsWith("api/auth", StringComparison.Ordinal)
-            || pattern == "api/me"
-            || pattern.StartsWith("api/me/", StringComparison.Ordinal));
+        && Prefixes.Any(prefix => pattern == prefix || pattern.StartsWith(prefix + "/", StringComparison.Ordinal));
 
     private static string Describe(RouteEndpoint endpoint)
     {
         var method = endpoint.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Single();
         var policy = endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().Select(a => a.Policy).LastOrDefault(p => p is not null);
         var auth = endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null ? Anon : policy ?? User;
-        var limit = endpoint.Metadata.GetMetadata<EnableRateLimitingAttribute>()!.PolicyName;
+        var limit = endpoint.Metadata.GetMetadata<DisableRateLimitingAttribute>() is not null
+            ? "none"
+            : endpoint.Metadata.GetMetadata<EnableRateLimitingAttribute>()!.PolicyName;
         return $"{method} {endpoint.RoutePattern.RawText} {auth} {limit}";
     }
 }

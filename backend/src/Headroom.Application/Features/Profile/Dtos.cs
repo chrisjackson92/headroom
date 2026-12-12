@@ -62,3 +62,8 @@ public sealed record SecurityEventDto(
     SecurityEventOutcome? Outcome,
     string? IpAddress,
     string? UserAgent);
+
+/// <summary>Body of <c>DELETE /api/me</c> (CON-002 §2).</summary>
+/// <param name="Password">Current password.</param>
+/// <param name="Code">Authenticator code; required when MFA is enabled.</param>
+public sealed record DeleteAccountRequest(string Password, [property: OptionalField] string? Code = null);
