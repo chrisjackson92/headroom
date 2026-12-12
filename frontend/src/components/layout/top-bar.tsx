@@ -2,8 +2,8 @@
  * Sticky top bar of the app shell (BLU-006 §8).
  *
  * **Design decisions:**
- * - Shows the brand on mobile (the sidebar is hidden there). The sync indicator and user menu
- *   arrive with their features (BCK-001 F-019, F-010); the slot is the right-hand side.
+ * - Shows the brand on mobile (the sidebar is hidden there). The right-hand side holds the sync
+ *   indicator (T-045) and the user menu.
  * - Height is `--header-height`, which `scroll-padding-top` also uses (WCAG 2.4.11).
  *
  * Used by: `AppShell`.
@@ -15,6 +15,7 @@
  */
 import { Link } from "react-router";
 
+import { SyncStatus } from "@/components/domain/sync-status";
 import { PAGES } from "@/routes/route-manifest";
 
 import { APP_NAME } from "./page-header";
@@ -34,7 +35,8 @@ export function TopBar() {
       >
         {APP_NAME}
       </Link>
-      <div className="ml-auto">
+      <div className="ml-auto flex min-w-0 items-center gap-2">
+        <SyncStatus />
         <UserMenu />
       </div>
     </header>

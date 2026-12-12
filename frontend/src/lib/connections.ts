@@ -19,6 +19,7 @@
 import { AlertTriangle, CircleCheck, OctagonX, Unplug } from "lucide-react";
 
 import type { ConnectionDto, ConnectionStatus } from "@/lib/api/types";
+import { formatInstant } from "@/lib/dates";
 
 export const CONNECTION_STATUS = {
   active: { label: "Connected", Icon: CircleCheck, tone: "text-status-good" },
@@ -55,4 +56,54 @@ export function latestSync(connections: readonly ConnectionDto[]): string | null
     .filter((t): t is string => t !== null)
     .sort();
   return times.at(-1) ?? null;
+}
+
+/** What the top bar says about syncing (BLU-006 §6, §8; T-045). */
+export type SyncSummary =
+  | { kind: "none" }
+  | { kind: "syncing"; text: string }
+  | { kind: "reconnect"; text: string; connectionId: string; institutionName: string }
+  | { kind: "stale"; text: string }
+  | { kind: "synced"; text: string };
+
+interface SyncSummaryInput {
+  connections: readonly ConnectionDto[];
+  /** A sync the user just started is running. */
+  isSyncing: boolean;
+  nowMs: number;
+  timeZone: string;
+}
+
+/**
+ * Picks the one thing worth saying, in priority order: a connection that needs the user
+ * (reconnect), then a sync in flight, then stale data, then "last synced".
+ *
+ * A connection that has never synced counts as syncing: its first import is under way.
+ */
+export function summarizeSync({
+  connections,
+  isSyncing,
+  nowMs,
+  timeZone,
+}: SyncSummaryInput): SyncSummary {
+  const live = connections.filter((c) => c.status !== "disconnected");
+  if (live.length === 0) return { kind: "none" };
+  const needing = connectionNeedingAction(live);
+  if (needing !== null) {
+    return {
+      kind: "reconnect",
+      text: `Reconnect ${needing.institutionName}`,
+      connectionId: needing.id,
+      institutionName: needing.institutionName,
+    };
+  }
+  if (isSyncing || live.some((c) => c.lastSyncedAt === null)) {
+    return { kind: "syncing", text: "Syncing…" };
+  }
+  const latest = latestSync(live);
+  if (latest === null) return { kind: "none" };
+  const when = formatInstant(latest, timeZone);
+  return isStale(latest, nowMs)
+    ? { kind: "stale", text: `Your data is from ${when}` }
+    : { kind: "synced", text: `Synced ${when}` };
 }

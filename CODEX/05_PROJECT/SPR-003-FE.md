@@ -133,7 +133,7 @@ version: 1.0.0
 |:-----|:------|:-------|:-------|:--------|
 | T-043 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
 | T-044 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
-| T-045 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |
+| T-045 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
 | T-046 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |
 | T-047 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |
 | T-048 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |

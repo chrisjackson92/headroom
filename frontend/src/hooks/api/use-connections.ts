@@ -116,10 +116,14 @@ export function useReconnected() {
   });
 }
 
+/** Mutation key of a sync, so the top bar can tell that one is running (`useIsMutating`). */
+export const SYNC_MUTATION_KEY = ["connections", "sync"] as const;
+
 /** `POST /api/connections/{id}/sync`: 202; 409 `connection_reauth_required`; 429 (6 per hour). */
 export function useSyncConnection() {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: SYNC_MUTATION_KEY,
     mutationFn: async (id: string) =>
       unwrap(await api.POST("/api/connections/{id}/sync", { params: { path: { id } } })),
     onSettled: () => queryClient.invalidateQueries({ queryKey: qk.connections.all }),
