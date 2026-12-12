@@ -10,7 +10,7 @@
  *   link token came back. No other page, and no idle visit to this page, loads third-party code.
  * - Origins relied on (must match the backend CSP, CON-001 §5, verified by A-028):
  *   `script-src https://cdn.plaid.com`, `frame-src https://cdn.plaid.com`,
- *   `connect-src https://*.plaid.com`.
+ *   `connect-src https://production.plaid.com https://sandbox.plaid.com`.
  * - Session logic (tokens, idempotency key, exchange, errors) is in `usePlaidLinkFlow`.
  * - `autoLaunch` serves the top bar's "Reconnect": the user already asked for it by clicking.
  *

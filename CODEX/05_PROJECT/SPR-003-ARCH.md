@@ -50,7 +50,7 @@ version: 1.0.0
 - **Category:** ARCH-INTEG
 - **Dependencies:** F-018
 - **Deliverable:** CSP confirmed or EVO raised
-- **Status:** [ ] Not Started
+- **Status:** [x] Done 2026-12-12 (CSP verified; connect-src narrowed, EVO for CON-001 section 5 needed)
 
 ### A-029: Configure the Plaid webhook URL per environment; verify webhook JWT end to end against the deployed app (sandbox `fire_webhook`)
 - **Category:** ARCH-INTEG
@@ -100,7 +100,7 @@ version: 1.0.0
 
 | Task | Category | Status | Human needed |
 |:-----|:---------|:-------|:-------------|
-| A-028 | ARCH-INTEG | [ ] | — |
+| A-028 | ARCH-INTEG | [x] | 2026-12-12 |
 | A-029 | ARCH-INTEG | [ ] | — |
 | A-030 | ARCH-AUDIT | [x] | PASS 2026-12-12 |
 | A-031 | ARCH-AUDIT | [x] | PASS 2026-12-12 |
@@ -131,3 +131,21 @@ version: 1.0.0
 ## Audit Notes (Architect)
 
 [Phase summary, decisions, and follow-ups.]
+
+### A-028: Plaid Link CSP verification (2026-12-12)
+
+Run: real Chromium (Playwright 1.65), API on :5080 serving the built SPA from wwwroot (so the CSP header applies to the page), Postgres + Mailpit from docker-compose.e2e.yml, real Plaid Sandbox keys. Flow: register, confirm, sign in, Settings > Connections, "Link a sandbox account", Plaid Link (continue without phone, First Platypus Bank, user_good / pass_good, Share data). The link completed and the first sync finished ("Last synced"), under the enforced CSP.
+
+Plaid docs (plaid.com/docs/link/web, fetched 2026-12-12): `frame-src https://cdn.plaid.com/`, `script-src` for `https://cdn.plaid.com/link/v2/stable/link-initialize.js`, `connect-src https://production.plaid.com/` (sandbox: `https://sandbox.plaid.com`). No `img-src` guidance. No wildcard is documented.
+
+Requests by origin and initiator:
+- Parent document (our page): `https://cdn.plaid.com` script (link-initialize.js) and the iframe document. Nothing else.
+- Inside the cross-origin Link iframe (governed by Plaid's own CSP, not ours): cdn.plaid.com scripts/fonts/styles/images, `https://sandbox.plaid.com` fetch/xhr, `https://analytics.plaid.com` fetch.
+
+CSP violations in the enforced run: zero from Plaid. Three `script-src` violations of `eval` from `/assets/schemas-*.js` (zod's JIT probes `new Function`, on /register, /confirm-email, /login). Not Plaid; zod catches it and falls back, so nothing breaks, but it is console noise on every page that loads the schema chunk. Follow-up (frontend): configure zod `jitless: true`, or accept.
+
+Change: `connect-src` narrowed from `https://*.plaid.com` to `https://production.plaid.com https://sandbox.plaid.com` (the hosts Plaid documents for the two environments the app supports). The wildcard was broader than documented and the parent page makes no Plaid connect requests. Re-ran the full link flow against the narrowed policy: same result, no new violations. Test `SecurityHeaderTests` updated and green.
+
+EVO needed: CON-001 section 5 (Security headers table) still shows `connect-src 'self' https://*.plaid.com`. It must change to `connect-src 'self' https://production.plaid.com https://sandbox.plaid.com` (CON-001 v1.0.3). Not edited here (CON/BLU/GOV are Architect-owned). Caveats: OAuth institutions redirect the whole page to the bank and back (no CSP impact on our page); production Link was not exercised (no production keys), the production host rests on Plaid's docs.
+
+Evidence (not committed): screenshots and the violation/origin log under the local temp dir csp-probe.

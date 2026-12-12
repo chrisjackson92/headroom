@@ -5,10 +5,10 @@ namespace Headroom.Api.Middleware;
 /// <summary>Adds the CON-001 §5 headers.</summary>
 internal sealed class SecurityHeadersMiddleware(RequestDelegate next, IHostEnvironment environment)
 {
-    /// <summary>CSP exactly as CON-001 §5.</summary>
+    /// <summary>CON-001 §5 CSP; connect-src names the Plaid API hosts instead of a wildcard (A-028, EVO pending).</summary>
     public const string ContentSecurityPolicy =
         "default-src 'self'; script-src 'self' https://cdn.plaid.com; frame-src https://cdn.plaid.com; "
-        + "connect-src 'self' https://*.plaid.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+        + "connect-src 'self' https://production.plaid.com https://sandbox.plaid.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
         + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 
     // Development only: the Scalar UI (BLU-003 §1.1) needs an inline bootstrap script.
