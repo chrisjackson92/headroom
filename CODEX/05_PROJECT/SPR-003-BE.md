@@ -49,7 +49,7 @@ version: 1.0.0
 
 ### T-035: Contract stubs: connections, accounts, webhooks, delete account
 - **Backlog:** CON-002 §2–§4, §12
-- **Branch:** `feature/SPR-003-BE-connections`
+- **Branch:** `feature/SPR-003-BE-stubs` (early contract-stub PR)
 - **Dependencies:** SPR-002-BE
 - **Contracts:** CON-002 §2, §3, §4, §12
 - **Blueprints:** —
@@ -58,7 +58,7 @@ version: 1.0.0
   - Merged as an early **contract-stub PR** after Architect parity check (EVO-002 item 3) so the paired FE sprint can run `gen:api` on day one
 - **Acceptance criteria:**
   - Architect parity check against CON-002
-- **Status:** [ ] Not Started
+- **Status:** [x] Done, awaiting Architect parity check and merge
 
 ### T-036: Envelope encryption
 - **Backlog:** B-018
@@ -166,7 +166,7 @@ version: 1.0.0
 
 | Task | Agent | Status | Branch | Audited |
 |:-----|:------|:-------|:-------|:--------|
-| T-035 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+| T-035 | BE | [x] | `feature/SPR-003-BE-stubs` | [ ] |
 | T-036 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
 | T-037 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
 | T-038 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |

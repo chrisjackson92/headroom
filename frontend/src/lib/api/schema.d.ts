@@ -4,6 +4,143 @@
  */
 
 export interface paths {
+    "/api/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the user's accounts. */
+        get: operations["accountsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets one account. */
+        get: operations["accountsGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Renames an account or changes its net worth, budget and visibility flags. */
+        patch: operations["accountsUpdate"];
+        trace?: never;
+    };
+    "/api/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the user's connections with their accounts. */
+        get: operations["connectionsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/connections/link-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Creates a Plaid Link token (`production` additionally needs real linking, enforced in the service). */
+        post: operations["connectionsLinkToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/connections/exchange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Exchanges a Link public token for a connection. Replays of the same key return the original answer. */
+        post: operations["connectionsExchange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/connections/{id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queues a sync of one connection (6 per hour per user). */
+        post: operations["connectionsSync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/connections/{id}/reconnected": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marks a connection active after Link update mode succeeded and queues a sync. */
+        post: operations["connectionsReconnected"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/connections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Removes a connection, revoking it at the provider. */
+        delete: operations["connectionsDelete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/csrf": {
         parameters: {
             query?: never;
@@ -48,7 +185,8 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /** Deletes the account and all its data after revoking provider connections. */
+        delete: operations["meDelete"];
         options?: never;
         head?: never;
         /** Updates display name and time zone. */
@@ -168,6 +306,40 @@ export interface paths {
         put?: never;
         /** Replaces the recovery codes. */
         post: operations["meMfaRecoveryCodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/net-worth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Net worth right now. */
+        get: operations["netWorthGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/net-worth/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Net worth over time, at most five years. */
+        get: operations["netWorthHistory"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -327,6 +499,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/webhooks/plaid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Receives a Plaid webhook. The body is the raw Plaid JSON; it is read as bytes so its SHA-256 can be checked
+         *     against the `Plaid-Verification` JWT, so no request schema is declared.
+         */
+        post: operations["webhooksPlaid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health/live": {
         parameters: {
             query?: never;
@@ -370,6 +562,95 @@ export interface components {
             /** @description Always the same generic text for a given route. */
             message: string;
         };
+        /**
+         * @description Whether an account is an asset or a liability (BLU-002 §3.5).
+         * @enum {unknown}
+         */
+        AccountClassification: "asset" | "liability";
+        /** @description An account with balances and flags (CON-002 §4 `AccountDto`). */
+        AccountDto: {
+            /**
+             * Format: uuid
+             * @description Account ID.
+             */
+            id: string;
+            /** @description Display name. */
+            name: string;
+            /** @description Last four digits, if known. */
+            mask: null | string;
+            /** @description Account type. */
+            type: components["schemas"]["AccountType"];
+            /** @description Provider subtype. */
+            subtype: null | string;
+            /**
+             * Format: uuid
+             * @description Source connection, or `null` for manual accounts and kept history.
+             */
+            connectionId: null | string;
+            /** @description Institution display name. */
+            institutionName: null | string;
+            /** @description Institution's official account name. */
+            officialName: null | string;
+            /** @description Asset or liability. */
+            classification: components["schemas"]["AccountClassification"];
+            /**
+             * Format: double
+             * @description Current balance (liabilities: positive = owed).
+             */
+            currentBalance: null | number;
+            /**
+             * Format: double
+             * @description Available balance.
+             */
+            availableBalance: null | number;
+            /**
+             * Format: double
+             * @description Credit limit.
+             */
+            creditLimit: null | number;
+            /**
+             * Format: date-time
+             * @description When the balances were reported.
+             */
+            balanceAsOf: null | string;
+            /**
+             * Format: double
+             * @description Signed contribution to net worth: liabilities negative.
+             */
+            netWorthContribution: number;
+            /** @description Counted in net worth. */
+            includeInNetWorth: boolean;
+            /** @description Counted in budgets. */
+            includeInBudget: boolean;
+            /** @description Hidden from lists. */
+            isHidden: boolean;
+            /**
+             * Format: date-time
+             * @description When the account was closed.
+             */
+            closedAt: null | string;
+        };
+        /** @description Account fields shown inside a connection (CON-002 §3 `AccountSummaryDto`). */
+        AccountSummaryDto: {
+            /**
+             * Format: uuid
+             * @description Account ID.
+             */
+            id: string;
+            /** @description Display name. */
+            name: string;
+            /** @description Last four digits, if known. */
+            mask: null | string;
+            /** @description Account type. */
+            type: components["schemas"]["AccountType"];
+            /** @description Provider subtype, e.g. `checking`. */
+            subtype: null | string;
+        };
+        /**
+         * @description Account type (BLU-002 §3.5).
+         * @enum {unknown}
+         */
+        AccountType: "depository" | "credit" | "loan" | "investment" | "other";
         /** @description Body of `POST /api/me/change-password`. */
         ChangePasswordRequest: {
             /** @description Current password. */
@@ -386,6 +667,71 @@ export interface components {
             userId: string;
             /** @description Token from the emailed link. */
             token: string;
+        };
+        /** @description A linked institution (CON-002 §3 `ConnectionDto`). */
+        ConnectionDto: {
+            /**
+             * Format: uuid
+             * @description Connection ID.
+             */
+            id: string;
+            /** @description Provider. */
+            provider: components["schemas"]["ConnectionProvider"];
+            /** @description Provider environment. */
+            environment: components["schemas"]["ProviderEnvironment"];
+            /** @description Institution display name. */
+            institutionName: string;
+            /** @description Lifecycle state. */
+            status: components["schemas"]["ConnectionStatus"];
+            /** @description User-safe text, never raw provider output. */
+            statusMessage: null | string;
+            /**
+             * Format: date-time
+             * @description Last successful sync.
+             */
+            lastSyncedAt: null | string;
+            /**
+             * Format: date-time
+             * @description When the provider consent expires.
+             */
+            consentExpiresAt: null | string;
+            /** @description Accounts of this connection. */
+            accounts: components["schemas"]["AccountSummaryDto"][];
+        };
+        /**
+         * @description Providers a connection can come from (CON-002 §3 `ConnectionDto.provider`).
+         * @enum {unknown}
+         */
+        ConnectionProvider: "plaid" | "simplefin" | "schwab";
+        /**
+         * @description Lifecycle state of a connection (BLU-002 §3.4).
+         * @enum {unknown}
+         */
+        ConnectionStatus: "active" | "reauthRequired" | "error" | "disconnected";
+        /** @description Body of `DELETE /api/me` (CON-002 §2). */
+        DeleteAccountRequest: {
+            /** @description Current password. */
+            password: string;
+            /** @description Authenticator code; required when MFA is enabled. */
+            code?: string;
+        };
+        /**
+         * @description What happens to the data when a connection is removed.
+         * @enum {unknown}
+         */
+        DisconnectMode: "keepHistory" | "deleteData";
+        /** @description Body of `POST /api/connections/exchange`. */
+        ExchangeRequest: {
+            /** @description Provider. */
+            provider: components["schemas"]["LinkProvider"];
+            /** @description Provider environment. */
+            environment: components["schemas"]["ProviderEnvironment"];
+            /** @description One-time public token from Link `onSuccess`. */
+            publicToken: string;
+            /** @description Institution ID from the Link metadata. */
+            institutionId: string;
+            /** @description Institution name from the Link metadata. */
+            institutionName: string;
         };
         /** @description Body of `POST /api/auth/forgot-password`. */
         ForgotPasswordRequest: {
@@ -416,6 +762,33 @@ export interface components {
             errors: {
                 [key: string]: string[];
             };
+        };
+        /**
+         * @description Providers the client may link (CON-002 §3: Plaid only in the MVP).
+         * @enum {unknown}
+         */
+        LinkProvider: "plaid";
+        /** @description Response of `POST /api/connections/link-token`. */
+        LinkTokenDto: {
+            /** @description Short-lived token for Plaid Link. It is not a credential for the user's accounts. */
+            linkToken: string;
+            /**
+             * Format: date-time
+             * @description When the link token expires.
+             */
+            expiration: string;
+        };
+        /** @description Body of `POST /api/connections/link-token`. */
+        LinkTokenRequest: {
+            /** @description Provider. */
+            provider: components["schemas"]["LinkProvider"];
+            /** @description Provider environment; `production` needs real linking. */
+            environment: components["schemas"]["ProviderEnvironment"];
+            /**
+             * Format: uuid
+             * @description Present for Link update mode (re-authentication) of that connection.
+             */
+            connectionId?: string;
         };
         /** @description Body of `POST /api/auth/login/mfa`. Exactly one of the two fields. */
         LoginMfaRequest: {
@@ -497,6 +870,78 @@ export interface components {
              */
             recoveryCodesRemaining: number;
         };
+        /** @description Net worth contribution of one account type. */
+        NetWorthByTypeDto: {
+            /** @description Account type. */
+            type: components["schemas"]["AccountType"];
+            /** @description Asset or liability. */
+            classification: components["schemas"]["AccountClassification"];
+            /**
+             * Format: double
+             * @description Total balance of the included accounts, as a positive number.
+             */
+            total: number;
+            /**
+             * Format: int32
+             * @description Number of included accounts.
+             */
+            accountCount: number;
+        };
+        /** @description Net worth right now (CON-002 §4 `NetWorthDto`). */
+        NetWorthDto: {
+            /**
+             * Format: date-time
+             * @description When the figures were computed.
+             */
+            asOf: string;
+            /**
+             * Format: double
+             * @description Total assets.
+             */
+            assets: number;
+            /**
+             * Format: double
+             * @description Total liabilities, as a positive number.
+             */
+            liabilities: number;
+            /**
+             * Format: double
+             * @description Assets minus liabilities.
+             */
+            netWorth: number;
+            /**
+             * Format: double
+             * @description Change against the snapshot a month ago, or `null` without one.
+             */
+            changeVsLastMonth: null | number;
+            /** @description Totals per account type. */
+            byType: components["schemas"]["NetWorthByTypeDto"][];
+        };
+        /** @enum {unknown} */
+        NetWorthInterval: "day" | "week" | "month" | null;
+        /** @description One point of the net worth history (CON-002 §4). */
+        NetWorthPointDto: {
+            /**
+             * Format: date
+             * @description User-local calendar date.
+             */
+            date: string;
+            /**
+             * Format: double
+             * @description Total assets.
+             */
+            assets: number;
+            /**
+             * Format: double
+             * @description Total liabilities, as a positive number.
+             */
+            liabilities: number;
+            /**
+             * Format: double
+             * @description Assets minus liabilities.
+             */
+            netWorth: number;
+        };
         /** @description A keyset page (CON-001 §8, CON-002 §2). */
         PageOfSecurityEventDto: {
             /** @description Items in order. */
@@ -504,6 +949,11 @@ export interface components {
             /** @description Opaque cursor for the next page, or `null` on the last page. */
             nextCursor: null | string;
         };
+        /**
+         * @description Provider environment (BLU-002 §3.4).
+         * @enum {unknown}
+         */
+        ProviderEnvironment: "sandbox" | "production";
         /** @description Newly generated recovery codes, shown once. */
         RecoveryCodesDto: {
             /** @description The codes. */
@@ -556,6 +1006,17 @@ export interface components {
         };
         /** @enum {unknown} */
         SecurityEventOutcome: "success" | "failure" | null;
+        /** @description Body of `PATCH /api/accounts/{id}`. An omitted field is unchanged. */
+        UpdateAccountRequest: {
+            /** @description New display name. */
+            name?: string;
+            /** @description Counted in net worth. */
+            includeInNetWorth?: boolean;
+            /** @description Counted in budgets. */
+            includeInBudget?: boolean;
+            /** @description Hidden from lists. */
+            isHidden?: boolean;
+        };
         /** @description Body of `PATCH /api/me`. An omitted field is unchanged. */
         UpdateMeRequest: {
             /** @description New display name. */
@@ -572,6 +1033,508 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    accountsList: {
+        parameters: {
+            query?: {
+                /** @description Include hidden accounts; default `false`. */
+                includeHidden?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+        };
+    };
+    accountsGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Account ID. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+        };
+    };
+    accountsUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Account ID. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description Fields to change. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomValidationProblem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+        };
+    };
+    connectionsList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+        };
+    };
+    connectionsLinkToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Provider, environment and, for re-authentication, the connection. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkTokenDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomValidationProblem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+        };
+    };
+    connectionsExchange: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Public token and institution. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExchangeRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomValidationProblem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+        };
+    };
+    connectionsSync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Connection ID. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptedDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+        };
+    };
+    connectionsReconnected: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Connection ID. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+        };
+    };
+    connectionsDelete: {
+        parameters: {
+            query?: {
+                /** @description Keep or delete the connection's data; default `keepHistory`. */
+                mode?: components["schemas"]["DisconnectMode"];
+            };
+            header?: never;
+            path: {
+                /** @description Connection ID. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomValidationProblem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+        };
+    };
     authCsrf: {
         parameters: {
             query?: never;
@@ -615,6 +1578,65 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+        };
+    };
+    meDelete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Password, and the authenticator code when MFA is enabled. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomValidationProblem"];
                 };
             };
             /** @description Too Many Requests */
@@ -1032,6 +2054,98 @@ export interface operations {
             };
         };
     };
+    netWorthGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetWorthDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+        };
+    };
+    netWorthHistory: {
+        parameters: {
+            query?: {
+                /** @description First date, inclusive. */
+                from?: string;
+                /** @description Last date, inclusive. */
+                to?: string;
+                /** @description Bucket size: `day`, `week` or `month`. */
+                interval?: components["schemas"]["NetWorthInterval"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetWorthPointDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomValidationProblem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+        };
+    };
     authForgotPassword: {
         parameters: {
             query?: never;
@@ -1399,6 +2513,42 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+        };
+    };
+    webhooksPlaid: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HeadroomProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
