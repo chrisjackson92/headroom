@@ -15,8 +15,9 @@ const PREVIEW = `npx vite preview --port ${String(PORT)} --strictPort`;
 
 export default defineConfig({
   testDir: "./e2e",
-  // auth.spec.ts needs the real backend; it runs from playwright.auth.config.ts (A-027).
-  testIgnore: /auth\.spec\.ts$/,
+  // auth.spec.ts and connections.spec.ts need the real backend: playwright.auth.config.ts (A-027) and
+  // playwright.connections.config.ts (A-033, also needs real Plaid Sandbox keys).
+  testIgnore: /(auth|connections)\.spec\.ts$/,
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,

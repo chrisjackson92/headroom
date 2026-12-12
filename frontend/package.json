@@ -19,6 +19,7 @@
     "test:tz": "node scripts/run-tz-tests.mjs",
     "test:e2e": "playwright test",
     "test:e2e:auth": "playwright test -c playwright.auth.config.ts",
+    "test:e2e:connections": "playwright test -c playwright.connections.config.ts",
     "gen:api": "openapi-typescript ../backend/openapi.json -o src/lib/api/schema.d.ts",
     "check:api-drift": "node scripts/check-api-drift.mjs",
     "design:sync": "node scripts/design-sync.mjs",

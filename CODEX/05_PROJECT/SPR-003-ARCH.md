@@ -80,7 +80,7 @@ version: 1.0.0
 - **Category:** ARCH-INTEG
 - **Dependencies:** A-031, A-032
 - **Deliverable:** `e2e/connections.spec.ts`
-- **Status:** [ ] Not Started
+- **Status:** [x] Done 2026-12-12 (passes locally against real Plaid Sandbox; skips without keys; not run in CI)
 
 ### A-034: Deploy v0.1.0 to Azure; smoke test; tag `v0.1.0` (Human approves the tag)
 - **Category:** ARCH-DEPLOY
@@ -105,7 +105,7 @@ version: 1.0.0
 | A-030 | ARCH-AUDIT | [x] | PASS 2026-12-12 |
 | A-031 | ARCH-AUDIT | [x] | PASS 2026-12-12 |
 | A-032 | ARCH-AUDIT | [x] | PASS 2026-12-12 |
-| A-033 | ARCH-INTEG | [ ] | — |
+| A-033 | ARCH-INTEG | [x] | 2026-12-12 |
 | A-034 | ARCH-DEPLOY | [ ] | — |
 | A-035 | ARCH-CODEX | [ ] | — |
 

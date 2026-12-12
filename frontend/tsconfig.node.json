@@ -13,6 +13,7 @@
     "vitest.config.ts",
     "playwright.config.ts",
     "playwright.auth.config.ts",
+    "playwright.connections.config.ts",
     "e2e",
     "scripts",
     "eslint-rules"

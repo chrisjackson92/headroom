@@ -75,6 +75,23 @@ docker compose -f docker-compose.e2e.yml down -v
 
 CI runs the same steps in `.github/workflows/e2e-auth.yml` for changes under `backend/` or `frontend/`.
 
+## Connections E2E (real backend and real Plaid Sandbox)
+
+`frontend/e2e/connections.spec.ts` (SPR-003-ARCH A-033) runs register, confirm (Mailpit), sign in, link Plaid Sandbox (First Platypus Bank, `user_good` / `pass_good`), sync, accounts and net worth, disconnect with keep history (history stays, credential column emptied), delete account, and a failed sign-in afterwards. It uses the same throwaway stack as the auth suite plus the real Plaid Sandbox keys. The default `npm run test:e2e` and CI ignore it.
+
+Keys come from `E2E_PLAID_CLIENT_ID` / `E2E_PLAID_SECRET`, or else from your `dotnet user-secrets` (`Plaid:Sandbox:ClientId`, `Plaid:Sandbox:Secret` on `backend/src/Headroom.Api`), read by `frontend/e2e/support/plaid-keys.ts` and passed only to the API process environment. Without keys the spec skips itself and nothing is started. Trace, video and screenshots are off for this suite; never turn them on, and never print the keys.
+
+```bash
+export E2E_PG_PASSWORD="$(openssl rand -hex 16)"
+docker compose -f docker-compose.e2e.yml up -d --wait
+dotnet ef database update --project backend/src/Headroom.Infrastructure --startup-project backend/src/Headroom.Infrastructure \
+  --connection "Host=127.0.0.1;Port=5432;Database=headroom;Username=headroom;Password=$E2E_PG_PASSWORD"
+cd frontend && npm run test:e2e:connections
+docker compose -f docker-compose.e2e.yml down -v
+```
+
+Notes: Plaid cannot send webhooks to localhost, so the spec relies on the sync the app runs when the link is made. The credential check runs `psql` in the compose container (`E2E_PG_CONTAINER`, default `headroom-e2e-postgres-1`) and is skipped with a note if docker is not on PATH. If Plaid changes Link's screens, fix `frontend/e2e/support/plaid-link.ts`.
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |
