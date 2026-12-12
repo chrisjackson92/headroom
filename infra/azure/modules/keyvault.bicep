@@ -8,7 +8,7 @@ param identityPrincipalId string
 @description('Name of the key-encryption key used for envelope encryption (BLU-003 §10 Crypto__KeyVaultKeyId).')
 param kekName string = 'hr-kek'
 
-var secretsUserRoleId = '4633458b-17de-408a-b874-0f16d7d9b5d5' // Key Vault Secrets User
+var secretsUserRoleId = '4633458b-17de-408a-b874-0445c86b69e6' // Key Vault Secrets User
 var cryptoUserRoleId = '12338af0-0e69-4776-bea7-57ae8d297424' // Key Vault Crypto User
 
 resource vault 'Microsoft.KeyVault/vaults@2023-07-01' = {
