@@ -2,7 +2,7 @@
 id: SPR-003-FE
 title: "Connections, Accounts & Net Worth — Plaid Link, Chart Kit"
 type: how-to
-status: ACTIVE
+status: REVIEW
 owner: architect
 agents: [coder, tester]
 tags: [project-management, sprint, workflow, frontend]
@@ -145,6 +145,13 @@ version: 1.0.0
 | # | Blocker | Filed by | DEF/EVO ID | Status |
 |:--|:--------|:---------|:-----------|:-------|
 | 1 | EVO-002 approval (idempotency table, allowlist, PR rule, carry recalculation) | Architect | EVO-002 | Resolved 2026-12-09 |
+| 2 | Meter ramp: the sequential ramp's dark end (`#0e3d7e`) fails 3:1 on the dark surface, so `Meter` fill and track use slot-1 tints instead. BLU-004 §7 does not say which to use; needs a ruling. | AGT-002-FE | none yet | Open (Architect) |
+| 3 | CON-002 EVO-007 clarifications are still "proposed"; this sprint builds to the contract as merged. If the proposal changes a shape, regenerate `schema.d.ts` (`npm run check:api-drift` is green today). | AGT-002-FE | EVO-007 | Open (Architect) |
+| 4 | Top-bar "Reconnect" is a link to `/settings/connections?reconnect=<id>`, which opens Plaid update mode there, not an in-place launch, so the Plaid script loads only on the connections page (T-044 rule). BLU-006 §8 says "launching update mode"; confirm the extra page hop is acceptable. | AGT-002-FE | none yet | Open (Architect) |
+| 5 | Demo user and linking: the UI offers sandbox linking to everyone and leaves any demo restriction to the server (CON-002 §3 has no `notDemo` on link-token). If demo linking should be blocked, CON-002 needs to say so. | AGT-002-FE | none yet | Open (Architect) |
+| 6 | Deleting an account adds the session notice `account-deleted` (auth-context, login notices, `RequireAuth` redirect to `/`). BLU-004 §4.2 lists no such state; it is the smallest way to land on `/` instead of sign-in. | AGT-002-FE | none yet | Open (Architect) |
+| 7 | Unit tests were flaky under a full parallel run (lazy route chunks exceeding the 1 s default). Fixed in test setup only: `asyncUtilTimeout` 4 s and `testTimeout` 15 s. No test was skipped or loosened. | AGT-002-FE | none | Resolved |
+| 8 | Not verified by this agent: real Plaid Link in a browser (A-028), the live API behind `/accounts` and `/connections` (501 until SPR-003-BE merges), Lighthouse budgets, and Impeccable `audit` / `critique` scores (the skill was not available in this session; `design:detect` is clean). | AGT-002-FE | A-028 | Open |
 
 ---
 

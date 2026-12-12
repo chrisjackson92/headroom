@@ -60,4 +60,10 @@ export async function mockSession(page: Page, me: StubMe | null = stubMe()): Pro
         })
       : route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(me) }),
   );
+  // The top bar's sync indicator asks for the connections on every app page. Answer "none" so
+  // these specs stay hermetic (a real API on the dev port would answer 401 and end the stubbed
+  // session). Specs that need connections register their own route afterwards, which wins.
+  await page.route(/\/api\/connections$/, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: "[]" }),
+  );
 }
