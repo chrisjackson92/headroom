@@ -9,7 +9,7 @@ tags: [architecture, contract, api, transport, cors, error-handling, security, a
 related: [BLU-003, BLU-004, CON-002, GOV-004, GOV-008, BLU-002]
 created: 2026-12-09
 updated: 2026-12-12
-version: 1.0.1
+version: 1.0.2
 ---
 
 > **BLUF:**
@@ -68,17 +68,17 @@ version: 1.0.1
 
 ```
 POST /api/auth/login        { email, password }
-  → 200 { "status": "signed_in", "user": MeDto }
-  → 200 { "status": "mfa_required" }               (Identity two-factor cookie set; 5-minute window)
+  → 200 { "status": "signedIn", "user": MeDto }
+  → 200 { "status": "mfaRequired" }               (Identity two-factor cookie set; 5-minute window)
   → 401 Problem code=invalid_credentials            (wrong password, unknown user, AND locked out; deliberately identical)
   → 403 Problem code=email_unconfirmed              (only after a correct password)
   → 429 Problem code=rate_limited                   (per-IP limiter, §6)
 
 POST /api/auth/login/mfa    { code } | { recoveryCode }
-  → 200 { "status": "signed_in", "user": MeDto }
+  → 200 { "status": "signedIn", "user": MeDto }
   → 401 Problem code=invalid_credentials            (failed codes count toward lockout)
 
-POST /api/auth/demo         {}  → 200 { "status": "signed_in", "user": MeDto }   (demo user; no password, no MFA)
+POST /api/auth/demo         {}  → 200 { "status": "signedIn", "user": MeDto }   (demo user; no password, no MFA)
 POST /api/auth/logout       {}  → 204
 GET  /api/auth/me               → 200 MeDto | 401
 ```

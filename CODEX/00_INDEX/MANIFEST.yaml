@@ -848,7 +848,7 @@ documents:
     path: 60_EVOLUTION/EVO-007_Contract_Clarifications.md
     title: "Contract Clarifications — Login Status Casing, Net-Worth History Defaults"
     type: proposal
-    status: PROPOSED
+    status: APPROVED
     tags: [evolution, contract, api]
     agents: [architect, coder]
     summary: >

@@ -2,7 +2,8 @@
 id: EVO-007
 title: "Contract Clarifications — Login Status Casing, Net-Worth History Defaults"
 type: proposal
-status: PROPOSED
+status: APPROVED
+approved_by: human (2026-12-12)
 owner: architect
 agents: [architect, coder]
 tags: [evolution, contract, api]
@@ -28,4 +29,4 @@ version: 0.1.0
 
 ## Decision
 
-Pending Human approval.
+Human approved both items 2026-12-12. Applied: CON-001 v1.0.2 (§2.3 casing), CON-002 v1.0.2 (§4 defaults).

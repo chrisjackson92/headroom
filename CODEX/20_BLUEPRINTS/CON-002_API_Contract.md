@@ -8,8 +8,8 @@ agents: [developer, tester]
 tags: [architecture, contract, api, routes, schemas]
 related: [BLU-002, BLU-003, BLU-004, BLU-005, CON-001, PRJ-001]
 created: 2026-12-09
-updated: 2026-12-09
-version: 1.0.1
+updated: 2026-12-12
+version: 1.0.2
 ---
 
 > **Amendment log:**
@@ -160,7 +160,7 @@ interface ConnectionDto {
 | GET | `/api/accounts/{id}` | user | — | 200 `AccountDto` |
 | PATCH | `/api/accounts/{id}` | user | `{ name?, includeInNetWorth?, includeInBudget?, isHidden? }` | 200 `AccountDto` · 422 |
 | GET | `/api/net-worth` | user | — | 200 `NetWorthDto` |
-| GET | `/api/net-worth/history` | user | `?from=Date&to=Date&interval=day\|week\|month` (max 5 years) | 200 `NetWorthPointDto[]` |
+| GET | `/api/net-worth/history` | user | `?from=Date&to=Date&interval=day\|week\|month` (max 5 years; defaults: `to` = today in the user's time zone, `from` = `to` minus 1 year, `interval` = `day`; 422 if `from` > `to` or the span exceeds 5 years) | 200 `NetWorthPointDto[]` |
 
 ```ts
 interface AccountSummaryDto { id: Uuid; name: string; mask: string | null; type: AccountType; subtype: string | null }
