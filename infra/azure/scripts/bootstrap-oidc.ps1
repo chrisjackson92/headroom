@@ -50,7 +50,7 @@ Write-Host "Subscription $subscriptionId, tenant $tenantId, scope $rgScope"
 $null = Invoke-Az group show --name $ResourceGroup
 
 # 1. App registration (reuse by display name).
-$apps = @(Invoke-Az ad app list --display-name $AppDisplayName --query "[?displayName=='$AppDisplayName']")
+$apps = @(Invoke-Az ad app list --display-name $AppDisplayName --query "[?displayName=='$AppDisplayName']" | Where-Object { $_ })
 if ($apps.Count -gt 1) { throw "More than one app registration named '$AppDisplayName'; delete the extras first." }
 if ($apps.Count -eq 1) {
   $app = $apps[0]
@@ -63,7 +63,7 @@ if ($apps.Count -eq 1) {
 }
 
 # 2. Service principal.
-$sp = @(Invoke-Az ad sp list --filter "appId eq '$($app.appId)'")
+$sp = @(Invoke-Az ad sp list --filter "appId eq '$($app.appId)'" | Where-Object { $_ })
 if ($sp.Count -eq 0) {
   $sp = Invoke-Az ad sp create --id $app.appId
   Write-Host "Created service principal: $($sp.id)"
@@ -75,7 +75,7 @@ if ($sp.Count -eq 0) {
 # 3. Federated credential for the GitHub environment.
 $subject = "repo:${Repo}:environment:${Environment}"
 $credName = "github-$Environment"
-$existing = @(Invoke-Az ad app federated-credential list --id $app.id)
+$existing = @(Invoke-Az ad app federated-credential list --id $app.id | Where-Object { $_ })
 if (@($existing | Where-Object { $_.subject -eq $subject }).Count -gt 0) {
   Write-Host "Federated credential for $subject exists"
 } else {
@@ -95,7 +95,7 @@ if (@($existing | Where-Object { $_.subject -eq $subject }).Count -gt 0) {
 
 # 4. Role assignments (idempotent: skip when already present).
 function Grant-Role([string]$Role, [string]$Scope) {
-  $has = @(Invoke-Az role assignment list --assignee $sp.id --role $Role --scope $Scope --query '[].id')
+  $has = @(Invoke-Az role assignment list --assignee $sp.id --role $Role --scope $Scope --query '[].id' | Where-Object { $_ })
   if ($has.Count -gt 0) { Write-Host "Role '$Role' already assigned on $Scope"; return }
   $null = Invoke-Az role assignment create --assignee-object-id $sp.id --assignee-principal-type ServicePrincipal `
     --role $Role --scope $Scope
@@ -105,7 +105,7 @@ function Grant-Role([string]$Role, [string]$Scope) {
 Grant-Role 'Contributor' $rgScope
 Grant-Role 'User Access Administrator' $rgScope
 
-$vaults = @(Invoke-Az keyvault list --resource-group $ResourceGroup --query '[].id')
+$vaults = @(Invoke-Az keyvault list --resource-group $ResourceGroup --query '[].id' | Where-Object { $_ })
 if ($vaults.Count -eq 1) {
   Grant-Role 'Key Vault Secrets User' $vaults[0]
 } else {
