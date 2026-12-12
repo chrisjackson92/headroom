@@ -1,0 +1,14 @@
+{
+  "name": "headroom",
+  "private": true,
+  "description": "Developer entry points for the Headroom monorepo. Dependencies live in frontend/ and backend/.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "start": "node scripts/dev.mjs",
+    "stop": "docker compose down"
+  }
+}

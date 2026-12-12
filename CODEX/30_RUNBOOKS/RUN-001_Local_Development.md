@@ -35,6 +35,8 @@ version: 1.0.0
 
 ## Start
 
+**One command:** from the repo root run `npm start`. It creates `.env` and the local user-secrets on first run, starts Postgres and Mailpit, applies migrations, then runs the API (`:5080`) and the Vite app (`:5173`). Ctrl+C stops the API and the app; `npm stop` stops the containers. The manual steps below do the same thing one at a time.
+
 1. **Backend:** follow *Quick start* in `backend/README.md` (`.env`, `docker compose up -d`, user-secrets, `dotnet ef database update`, `dotnet run`).
 2. **Frontend:**
    ```bash
