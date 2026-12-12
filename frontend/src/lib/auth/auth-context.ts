@@ -11,7 +11,8 @@ import { createContext } from "react";
 import type { MeDto } from "@/lib/api/types";
 
 /** Why a session ended. The value is also the `?notice=` code on the sign-in page. */
-export type SessionNotice = "session-ended" | "idle" | "signed-out" | "revoked-all";
+export type SessionNotice =
+  "session-ended" | "idle" | "signed-out" | "revoked-all" | "account-deleted";
 
 /** Notices set by the sign-in page's own `?notice=` query (adds the password-reset success). */
 export type LoginNotice = SessionNotice | "password-reset";
@@ -33,6 +34,7 @@ const LOGIN_NOTICES: readonly string[] = [
   "idle",
   "signed-out",
   "revoked-all",
+  "account-deleted",
   "password-reset",
 ];
 

@@ -123,7 +123,7 @@ version: 1.0.0
   - Settings › Security danger zone: explain consequences, password (+ MFA code), typed confirmation, then sign-out to landing
 - **Acceptance criteria:**
   - Cannot submit without confirmation; demo user sees it disabled
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (branch `feature/SPR-003-FE-connections`)
 
 ---
 
@@ -136,7 +136,7 @@ version: 1.0.0
 | T-045 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
 | T-046 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
 | T-047 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
-| T-048 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |
+| T-048 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
 
 ---
 

@@ -5,6 +5,7 @@
  * SECURITY-CRITICAL: requires independent review (password change, MFA secrets, recovery codes).
  *
  * **Design decisions:**
+ * - The danger zone (delete account, T-048) is last, apart from the everyday actions.
  * - Sections stand alone (one `<h2>` each) so a failure in one never blocks the others.
  * - The demo user sees every action disabled with the same explanation (`notDemo`, CON-002).
  * - Secrets (shared key, recovery codes, passwords) are only ever held in component or mutation
@@ -18,6 +19,7 @@ import { useCurrentUser } from "@/hooks/use-auth";
 import { PAGES } from "../../route-manifest";
 
 import { ChangePassword } from "./security-sections/change-password";
+import { DeleteAccount } from "./security-sections/delete-account";
 import { MfaSection } from "./security-sections/mfa-section";
 import { SecurityEvents } from "./security-sections/security-events";
 import { Sessions } from "./security-sections/sessions";
@@ -35,6 +37,7 @@ export function Component() {
       <MfaSection isDemo={isDemo} />
       <Sessions isDemo={isDemo} />
       <SecurityEvents />
+      <DeleteAccount isDemo={isDemo} />
     </article>
   );
 }

@@ -54,6 +54,21 @@ export function useChangePassword() {
   });
 }
 
+/**
+ * `DELETE /api/me`: 204 (connections revoked at the providers, all data deleted, session ended).
+ * 401 `invalid_credentials` = wrong password or code (does NOT end the session). Nothing is
+ * invalidated or cached: the caller ends the session, which drops every query. The password and
+ * code live only in the mutation variables.
+ */
+export function useDeleteAccount() {
+  return useMutation({
+    mutationFn: async (body: { password: string; code?: string }) => {
+      unwrap(await api.DELETE("/api/me", { body }));
+    },
+    gcTime: 0,
+  });
+}
+
 /** `GET /api/me/mfa`. */
 export function useMfaStatus() {
   return useQuery({

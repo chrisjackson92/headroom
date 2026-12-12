@@ -284,12 +284,13 @@ describe("Security › demo user (notDemo)", () => {
     server.use(...baseHandlers({ enabled: true, recoveryCodesRemaining: 10 }));
     renderRoute(URL_, { me: fixtureMe({ isDemo: true }) });
     await screen.findByTestId("mfa-enabled");
-    expect(screen.getAllByText(DEMO_RESTRICTED_NOTICE)).toHaveLength(3);
+    expect(screen.getAllByText(DEMO_RESTRICTED_NOTICE)).toHaveLength(4);
     expect(screen.getByRole("button", { name: "Change password" })).toBeDisabled();
     expect(screen.getByLabelText("Current password")).toBeDisabled();
     expect(screen.getByTestId("mfa-regenerate-open")).toBeDisabled();
     expect(screen.getByTestId("mfa-disable-open")).toBeDisabled();
     expect(screen.getByTestId("revoke-all-open")).toBeDisabled();
+    expect(screen.getByTestId("delete-account-open")).toBeDisabled();
   });
 
   it("the set-up button is disabled for the demo user when MFA is off", async () => {
