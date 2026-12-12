@@ -2,7 +2,7 @@
 id: SPR-003-BE
 title: "Connections, Accounts & Net Worth — Plaid Sandbox"
 type: how-to
-status: ACTIVE
+status: REVIEW
 owner: architect
 agents: [coder, tester]
 tags: [project-management, sprint, workflow, backend]
@@ -72,7 +72,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - FsCheck round-trip property; tampered ciphertext, nonce, or wrapped key → failure
   - Log-capture test: plaintext token never appears in any log output
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (awaiting Architect audit)
 
 ### T-037: Provider abstraction + Plaid Sandbox adapter
 - **Backlog:** B-019
@@ -88,7 +88,7 @@ version: 1.0.0
   - Mapper unit tests prove the sign flip for debits, credits, refunds, and credit-card payments
   - `Plaid:Sandbox:*` options become required and validated on start (EVO-004)
   - Optional nightly live Sandbox round trip (link → sync → remove) runs with CI secrets
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (awaiting Architect audit)
 
 ### T-038: Connections API
 - **Backlog:** B-020
@@ -101,7 +101,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Replay with the same key → original 201 body; same key + different body → 422; concurrent replay → 409
   - Non-allowlisted user requesting `production` → 403 Problem
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (awaiting Architect audit)
 
 ### T-039: Sync pipeline
 - **Backlog:** B-021
@@ -117,7 +117,7 @@ version: 1.0.0
   - Replaying the same page twice → no duplicate rows (idempotency)
   - Removed transactions are deleted; pending replaced by posted without double counting
   - A `user`-categorized transaction is never overwritten by sync
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (awaiting Architect audit)
 
 ### T-040: Plaid webhooks
 - **Backlog:** B-022
@@ -131,7 +131,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Invalid/stale/forged JWT → 401 and nothing stored
   - Duplicate delivery processed once
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (awaiting Architect audit)
 
 ### T-041: Accounts, net worth, sync + snapshot jobs
 - **Backlog:** B-023
@@ -145,7 +145,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Liabilities subtract; `includeInNetWorth=false` excluded; hidden accounts excluded from list unless requested
   - Both jobs idempotent (run twice → same state)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (awaiting Architect audit)
 
 ### T-042: Account deletion
 - **Backlog:** B-024
@@ -158,7 +158,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - After deletion, no user-owned row remains (test over every user-owned table)
   - Provider revoke failure is logged and does not block deletion (token still destroyed)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (awaiting Architect audit)
 
 ---
 
@@ -167,13 +167,13 @@ version: 1.0.0
 | Task | Agent | Status | Branch | Audited |
 |:-----|:------|:-------|:-------|:--------|
 | T-035 | BE | [x] | `feature/SPR-003-BE-stubs` | [ ] |
-| T-036 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
-| T-037 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
-| T-038 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
-| T-039 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
-| T-040 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
-| T-041 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
-| T-042 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+| T-036 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
+| T-037 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
+| T-038 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
+| T-039 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
+| T-040 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
+| T-041 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
+| T-042 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 
 ---
 
@@ -183,6 +183,11 @@ version: 1.0.0
 |:--|:--------|:---------|:-----------|:-------|
 | 1 | EVO-002 approval (idempotency table, allowlist, PR rule, carry recalculation) | Architect | EVO-002 | Resolved 2026-12-09 |
 | 2 | Clarification (no contract change yet): `GET /api/net-worth/history` leaves `from`/`to`/`interval` unspecified. Implemented defaults: `to` = today in the user's time zone, `from` = `to` minus 1 year, `interval` = `day`; 422 if `from` > `to` or span > 5 years. Architect to fold into a CON-002 EVO | BE | pending Architect EVO | Open, decided by Architect |
+| 3 | Note: `merchant_key` is left null on synced transactions until SPR-004 (categorization). | BE | n/a | Informational |
+| 4 | Decision: sync work runs in-process (channel + `SyncWorker`) as the owner via `JobUserContext`; `HttpCurrentUser` falls back to `JobUserContext` when there is no HTTP context (SECURITY-CRITICAL, needs review). | BE | n/a | Informational |
+| 5 | Decision: cross-user lookups (`IConnectionDirectory` for webhooks, `IUserTimeZones`) use parameterized raw SQL because the `IgnoreQueryFilters` allowlist is empty. | BE | n/a | Informational |
+| 6 | Note: account deletion nulls `AttemptedEmail` on audit rows that still have a user id. Rows with a null user id and a retained email are hidden by the query filter and are not scrubbed. | BE | n/a | Informational |
+| 7 | Decision: week/month net-worth history takes the newest snapshot per account per bucket, with no forward fill. The webhook dedupe key is `{bodyHash}:{iat}`. No post-sync balance snapshot was added; only the daily job writes snapshots. | BE | n/a | Informational |
 
 ---
 
@@ -200,7 +205,29 @@ version: 1.0.0
 
 ## Audit Notes (Architect)
 
-[Architect fills this in during audit.]
+**Audit date:** 2026-12-12   **PR:** #25
+**Sections:** P ✅  C ✅  Q ✅  T ✅  E/L/I ✅  A ✅ (stubs merged earlier; contract parity PASS)
 
-**Verdict:** PASS / FAIL
-**Deploy approved:** YES / NO
+**Evidence reviewed**
+- **CI:** all six checks green after two fixes (CA2026 in a test; E2E needed placeholder Plaid options).
+- **Tests:** Architecture 11, Domain 44, Application 114, Api 138; Domain coverage 98.6% line / 96.4% branch. The agent did not re-run coverage after T-042.
+- **Packages:** `Going.Plaid`, `Azure.Identity`, `Azure.Security.KeyVault.Keys` are on the BLU-003 §12 allowlist. No analyzer suppressions added. No CON/BLU/GOV edits.
+
+**SECURITY-CRITICAL code read by the Architect:** `EnvelopeEncryptor`, `KeyVaultKeyWrapper`, `PlaidWebhookVerifier`, `WebhookService`, `WebhooksController`, `ConnectionService`, `ConnectionDirectory`, `AccountDeletionService`, `HttpCurrentUser`.
+- AES-256-GCM with a fresh data key and nonce per secret; connection id as associated data; keys zeroed; only the key version is logged; Key Vault wraps with RSA-OAEP-256.
+- Webhook: ES256 only, signature before claims, ±5 min `iat`, constant-time body hash, bounded key fetches and cache, bounded body read, only an allowlisted payload subset stored.
+- Connections: duplicate guard before the token exchange and again on a unique-violation race (surplus item revoked); production gate checks flag and MFA on every call; credential never returned or logged.
+- Deletion: password (+ TOTP), lockout accounting, demo refused, revoke then delete, audit email scrubbed.
+- Raw SQL: one parameterized SELECT returning two ids.
+
+**Findings (advisory, none blocking; tracked in SPR-008-BE T-094)**
+1. A failed Plaid revoke on disconnect still wipes the stored credential, which orphans a live Plaid item. Add a retry queue.
+2. Audit rows with no user keep their email until the 13-month purge.
+3. Junk key ids can use the 10/min key-fetch budget and delay a legitimate uncached key (Plaid retries; cached keys last 6 h).
+4. `IUserTimeZones` is a second cross-user raw-SQL port; keep it on the review list.
+
+**Unverified:** Key Vault wrapper against a real vault (first deploy); real Plaid webhooks (A-029); production Plaid.
+
+**SECURITY-CRITICAL files reviewed by Human:** pending
+**Verdict:** PASS (merge after Human review)
+**Deploy approved:** N/A

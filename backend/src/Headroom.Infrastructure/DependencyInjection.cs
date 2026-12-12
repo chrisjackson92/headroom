@@ -28,6 +28,8 @@ public static class DependencyInjection
         });
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<IUserDirectory, UserDirectory>();
+        services.AddScoped<IConnectionDirectory, ConnectionDirectory>();
+        services.AddScoped<IUserTimeZones, UserTimeZones>();
         services.AddSingleton<IJobLockProvider, PostgresJobLockProvider>();
         return services;
     }

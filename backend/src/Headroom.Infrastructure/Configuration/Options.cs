@@ -24,8 +24,8 @@ public sealed class PlaidOptions
     public const string Section = "Plaid";
 
     /// <summary>
-    /// Sandbox credentials. BLU-003 §10 marks them required; they are validated as required from the sprint
-    /// that registers the Plaid provider (SPR-003). No keys exist in SPR-001 (see the SPR-001-BE Blockers table).
+    /// Sandbox credentials. Required from SPR-003 (EVO-004 item 3, BLU-003 §10); <see cref="PlaidOptionsValidator"/> enforces it.
+    /// Locally: <c>dotnet user-secrets set "Plaid:Sandbox:ClientId" ... --project backend/src/Headroom.Api</c> (same for <c>Secret</c>).
     /// </summary>
     public PlaidCredentials Sandbox { get; set; } = new();
 

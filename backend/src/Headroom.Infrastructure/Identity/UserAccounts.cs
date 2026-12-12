@@ -216,6 +216,10 @@ public sealed class UserAccounts(UserManager<User> users, AppDbContext db, TimeP
         Ensure(await users.SetTwoFactorEnabledAsync(await RequireAsync(userId, cancellationToken), true));
 
     /// <inheritdoc />
+    public async Task DeleteAsync(Guid userId, CancellationToken cancellationToken) =>
+        Ensure(await users.DeleteAsync(await RequireAsync(userId, cancellationToken)));
+
+    /// <inheritdoc />
     public async Task DisableMfaAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await RequireAsync(userId, cancellationToken);

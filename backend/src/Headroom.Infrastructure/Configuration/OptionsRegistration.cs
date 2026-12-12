@@ -34,14 +34,31 @@ public static class OptionsRegistration
     {
         ArgumentNullException.ThrowIfNull(configuration);
         services.AddCoreOptions(configuration, validateOnStart);
-        services.AddValidated<PlaidOptions>(configuration.GetSection(PlaidOptions.Section), validateOnStart);
-        services.AddValidated<CryptoOptions>(configuration.GetSection(CryptoOptions.Section), validateOnStart);
+        services.AddProviderOptions(configuration, validateOnStart);
         services.AddValidated<EmailOptions>(configuration.GetSection(EmailOptions.Section), validateOnStart);
         services.AddValidated<SecurityOptions>(configuration.GetSection(SecurityOptions.Section), validateOnStart);
         services.AddValidated<AppOptions>(configuration.GetSection(AppOptions.Section), validateOnStart);
-        services.AddSingleton<IValidateOptions<CryptoOptions>, CryptoOptionsValidator>();
         services.AddSingleton<IValidateOptions<EmailOptions>, EmailOptionsValidator>();
         services.AddSingleton<IValidateOptions<SecurityOptions>, SecurityOptionsValidator>();
+        return services;
+    }
+
+    /// <summary>Registers the options needed to talk to providers and encrypt their credentials (<c>Plaid:*</c>, <c>Crypto:*</c>).</summary>
+    /// <param name="services">Service collection.</param>
+    /// <param name="configuration">Configuration root.</param>
+    /// <param name="validateOnStart">
+    /// <c>false</c> for build-time OpenAPI generation and for the jobs host, where only some jobs need providers;
+    /// options are then validated on first use.
+    /// </param>
+    /// <returns>The same collection.</returns>
+    public static IServiceCollection AddProviderOptions(
+        this IServiceCollection services, IConfiguration configuration, bool validateOnStart = true)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        services.AddValidated<PlaidOptions>(configuration.GetSection(PlaidOptions.Section), validateOnStart);
+        services.AddValidated<CryptoOptions>(configuration.GetSection(CryptoOptions.Section), validateOnStart);
+        services.AddSingleton<IValidateOptions<PlaidOptions>, PlaidOptionsValidator>();
+        services.AddSingleton<IValidateOptions<CryptoOptions>, CryptoOptionsValidator>();
         return services;
     }
 

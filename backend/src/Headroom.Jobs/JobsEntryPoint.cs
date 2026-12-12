@@ -7,6 +7,8 @@ using Headroom.Application.Jobs;
 using Headroom.Infrastructure;
 using Headroom.Infrastructure.Configuration;
 using Headroom.Infrastructure.Observability;
+using Headroom.Infrastructure.Providers.Plaid;
+using Headroom.Infrastructure.Security;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -81,9 +83,12 @@ public static partial class JobsEntryPoint
         services.AddSerilog((sp, logger) => HeadroomLogging.Configure(logger, builder.Configuration, sp), preserveStaticLogger: true);
         services.AddHeadroomTelemetry(builder.Configuration, "headroom-jobs");
         services.AddCoreOptions(builder.Configuration);
+        services.AddProviderOptions(builder.Configuration, validateOnStart: false); // only the sync job needs them
         services.AddScoped<JobUserContext>();
         services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<JobUserContext>());
         services.AddPersistence();
+        services.AddEnvelopeEncryption();
+        services.AddPlaidProvider();
         services.AddApplicationJobs();
         configure?.Invoke(builder);
         return builder.Build();

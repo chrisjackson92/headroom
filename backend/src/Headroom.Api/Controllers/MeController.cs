@@ -1,5 +1,5 @@
 // SECURITY-CRITICAL: requires independent review
-// CON-002 §2: profile and sessions. `DELETE /api/me` is not part of this sprint.
+// CON-002 §2: profile and sessions. Account deletion is AccountDeletionController.
 using Headroom.Api.Auth;
 using Headroom.Api.Http;
 using Headroom.Application.Features.Auth;
@@ -58,16 +58,4 @@ public sealed class MeController(ProfileService profile) : ControllerBase
         await profile.RevokeAllSessionsAsync(cancellationToken);
         return NoContent();
     }
-
-    /// <summary>Deletes the account and all its data after revoking provider connections.</summary>
-    /// <param name="request">Password, and the authenticator code when MFA is enabled.</param>
-    /// <returns>501 until implemented (SPR-003-BE T-042).</returns>
-    [HttpDelete(Name = "meDelete")]
-    [Authorize(Policy = AuthPolicies.NotDemo)]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProblemResponse(StatusCodes.Status401Unauthorized)]
-    [ProblemResponse(StatusCodes.Status403Forbidden)]
-    [ProblemResponse(StatusCodes.Status422UnprocessableEntity)]
-    [ProblemResponse(StatusCodes.Status429TooManyRequests)]
-    public IActionResult Delete(DeleteAccountRequest request) => this.NotImplementedStub();
 }

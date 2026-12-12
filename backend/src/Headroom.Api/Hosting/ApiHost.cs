@@ -10,11 +10,14 @@ using Headroom.Api.Middleware;
 using Headroom.Application;
 using Headroom.Application.Abstractions;
 using Headroom.Application.Exceptions;
+using Headroom.Application.Jobs;
 using Headroom.Infrastructure;
 using Headroom.Infrastructure.Configuration;
 using Headroom.Infrastructure.Email;
 using Headroom.Infrastructure.Observability;
 using Headroom.Infrastructure.Persistence;
+using Headroom.Infrastructure.Providers;
+using Headroom.Infrastructure.Providers.Plaid;
 using Headroom.Infrastructure.Security;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -64,6 +67,7 @@ internal static class ApiHost
         services.AddAllOptions(configuration, validateOnStart: !IsBuildTimeDocumentGeneration);
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
+        services.AddScoped<JobUserContext>(); // the sync worker's scope (see HttpCurrentUser)
         services.AddPersistence();
         services.AddDataProtection().PersistKeysToDbContext<AppDbContext>().SetApplicationName("headroom");
 
@@ -83,6 +87,10 @@ internal static class ApiHost
         services.AddApplicationIdentity();
         services.AddAccountEmail();
         services.AddPwnedPasswordCheck();
+        services.AddEnvelopeEncryption();
+        services.AddPlaidProvider();
+        services.AddSyncDispatcher(runWorker: !IsBuildTimeDocumentGeneration && configuration.GetValue("Sync:WorkerEnabled", true));
+        services.AddApplicationConnections();
         services.AddScoped<IRequestMetadata, RequestMetadata>();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: [DatabaseHealthCheck.ReadyTag]);
         services.AddOptions<ForwardedHeadersOptions>().Configure<IOptions<SecurityOptions>>(ConfigureForwardedHeaders);
