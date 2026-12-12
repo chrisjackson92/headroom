@@ -2,7 +2,7 @@
 id: SPR-003-FE
 title: "Connections, Accounts & Net Worth — Plaid Link, Chart Kit"
 type: how-to
-status: REVIEW
+status: CLOSED
 owner: architect
 agents: [coder, tester]
 tags: [project-management, sprint, workflow, frontend]
@@ -186,6 +186,6 @@ version: 1.0.0
 - Rulings on Blockers 2, 4 and 6 recorded above; BLU-004 clarification EVO to follow.
 - **Unverified:** real Plaid Link and the CSP origins in a browser (A-028); the live API (A-033); Lighthouse; Impeccable `audit`/`critique` scores (skill unavailable).
 
-**SECURITY-CRITICAL files reviewed by Human:** pending (8 files, listed in the PR)
-**Verdict:** PASS (merge after PR #25 and Human review)
+**SECURITY-CRITICAL files reviewed by Human:** done 2026-12-12 (approved) (8 files, listed in the PR)
+**Verdict:** PASS (merged)
 **Deploy approved:** N/A

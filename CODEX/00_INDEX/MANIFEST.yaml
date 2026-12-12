@@ -230,7 +230,7 @@ documents:
     path: 05_PROJECT/SPR-003-BE.md
     title: "Connections, Accounts & Net Worth — Plaid Sandbox"
     type: how-to
-    status: ACTIVE
+    status: CLOSED
     tags: [project-management, sprint, workflow, backend]
     agents: [coder, tester, architect]
     summary: >
@@ -243,7 +243,7 @@ documents:
     path: 05_PROJECT/SPR-003-FE.md
     title: "Connections, Accounts & Net Worth — Plaid Link, Chart Kit"
     type: how-to
-    status: PLANNING
+    status: CLOSED
     tags: [project-management, sprint, workflow, frontend]
     agents: [coder, tester, architect]
     summary: >

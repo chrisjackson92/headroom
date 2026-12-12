@@ -62,19 +62,19 @@ version: 1.0.0
 - **Category:** ARCH-AUDIT
 - **Dependencies:** SPR-003-BE REVIEW
 - **Deliverable:** Signed review
-- **Status:** [ ] Not Started
+- **Status:** [x] Done 2026-12-12 (PASS; Human review of security-critical files done)
 
 ### A-031: SPR-003-BE audit
 - **Category:** ARCH-AUDIT
 - **Dependencies:** SPR-003-BE REVIEW
 - **Deliverable:** Verdict
-- **Status:** [ ] Not Started
+- **Status:** [x] Done 2026-12-12 (PASS; Human review of security-critical files done)
 
 ### A-032: SPR-003-FE audit
 - **Category:** ARCH-AUDIT
 - **Dependencies:** SPR-003-FE REVIEW
 - **Deliverable:** Verdict
-- **Status:** [ ] Not Started
+- **Status:** [x] Done 2026-12-12 (PASS; Human review of security-critical files done)
 
 ### A-033: E2E: Plaid Sandbox link → sync → accounts + net worth → disconnect (keep history) → delete account
 - **Category:** ARCH-INTEG
@@ -102,9 +102,9 @@ version: 1.0.0
 |:-----|:---------|:-------|:-------------|
 | A-028 | ARCH-INTEG | [ ] | — |
 | A-029 | ARCH-INTEG | [ ] | — |
-| A-030 | ARCH-AUDIT | [ ] | — |
-| A-031 | ARCH-AUDIT | [ ] | — |
-| A-032 | ARCH-AUDIT | [ ] | — |
+| A-030 | ARCH-AUDIT | [x] | PASS 2026-12-12 |
+| A-031 | ARCH-AUDIT | [x] | PASS 2026-12-12 |
+| A-032 | ARCH-AUDIT | [x] | PASS 2026-12-12 |
 | A-033 | ARCH-INTEG | [ ] | — |
 | A-034 | ARCH-DEPLOY | [ ] | — |
 | A-035 | ARCH-CODEX | [ ] | — |

@@ -88,9 +88,9 @@ version: 1.1.0
 |:---|:-----|:---------|:-------------|:------------|:-------|
 | A-028 | Verify the Plaid Link CSP (`frame-src`, `script-src`, `connect-src`) against current Plaid docs in a real browser | ARCH-INTEG | F-018 | CSP confirmed or EVO raised | [ ] Open |
 | A-029 | Configure the Plaid webhook URL per environment; verify webhook JWT end to end against the deployed app (sandbox `fire_webhook`) | ARCH-INTEG | A-022, B-022 | Evidence | [ ] Open |
-| A-030 | SECURITY-CRITICAL review: envelope encryption, Key Vault wrap, token never logged/returned, account deletion | ARCH-AUDIT | SPR-003-BE REVIEW | Signed review | [ ] Open |
-| A-031 | SPR-003-BE audit | ARCH-AUDIT | SPR-003-BE REVIEW | Verdict | [ ] Open |
-| A-032 | SPR-003-FE audit | ARCH-AUDIT | SPR-003-FE REVIEW | Verdict | [ ] Open |
+| A-030 | SECURITY-CRITICAL review: envelope encryption, Key Vault wrap, token never logged/returned, account deletion | ARCH-AUDIT | SPR-003-BE REVIEW | Signed review | [x] Done |
+| A-031 | SPR-003-BE audit | ARCH-AUDIT | SPR-003-BE REVIEW | Verdict | [x] Done |
+| A-032 | SPR-003-FE audit | ARCH-AUDIT | SPR-003-FE REVIEW | Verdict | [x] Done |
 | A-033 | E2E: Plaid Sandbox link → sync → accounts + net worth → disconnect (keep history) → delete account | ARCH-INTEG | A-031, A-032 | `e2e/connections.spec.ts` | [ ] Open |
 | A-034 | Deploy v0.1.0 to Azure; smoke test; tag `v0.1.0` (Human approves the tag) | ARCH-DEPLOY | A-033 | Live URL + tag | [ ] Open |
 | A-035 | RUN-002 Deploy & Rollback runbook; RUN-003 Incident / key rotation runbook | ARCH-CODEX | A-034 | `30_RUNBOOKS/` | [ ] Open |

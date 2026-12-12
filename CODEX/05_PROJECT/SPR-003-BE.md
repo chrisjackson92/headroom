@@ -2,7 +2,7 @@
 id: SPR-003-BE
 title: "Connections, Accounts & Net Worth — Plaid Sandbox"
 type: how-to
-status: REVIEW
+status: CLOSED
 owner: architect
 agents: [coder, tester]
 tags: [project-management, sprint, workflow, backend]
@@ -228,6 +228,6 @@ version: 1.0.0
 
 **Unverified:** Key Vault wrapper against a real vault (first deploy); real Plaid webhooks (A-029); production Plaid.
 
-**SECURITY-CRITICAL files reviewed by Human:** pending
-**Verdict:** PASS (merge after Human review)
+**SECURITY-CRITICAL files reviewed by Human:** done 2026-12-12 (approved)
+**Verdict:** PASS (merged)
 **Deploy approved:** N/A
