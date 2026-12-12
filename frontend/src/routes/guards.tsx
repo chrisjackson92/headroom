@@ -9,6 +9,8 @@
  * - `RequireAuth` sends an anonymous visitor to `/login?returnTo=<here>`; when a session just
  *   ended it adds a notice. A deliberate sign-out goes to plain `/login`, so the next person at
  *   the keyboard is not offered the previous user's page.
+ * - After the user deletes their account the guard sends them to the landing page (`/`), not
+ *   to sign-in, because there is no account to sign in to (T-048).
  * - `RequireAdmin` shows the not-found page to non-admins, never a "forbidden" page, so the
  *   existence of `/admin` is not revealed (CON-001 §3.2). The API enforces admin on its own.
  * - The first-run wizard redirect of BLU-004 §4.2 is NOT applied yet: the wizard (SPR-005) has
@@ -31,6 +33,8 @@ export function RequireAuth() {
   const { me, sessionNotice } = useAuth();
   const location = useLocation();
   if (me !== null) return <Outlet />;
+  // The account was just deleted: go to the landing page, not the sign-in page (T-048).
+  if (sessionNotice === "account-deleted") return <Navigate to="/" replace />;
   if (sessionNotice === "signed-out") {
     return <Navigate to="/login?notice=signed-out" replace />;
   }

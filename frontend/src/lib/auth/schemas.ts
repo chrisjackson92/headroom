@@ -19,7 +19,7 @@ import { listTimeZones } from "@/lib/time-zones";
 export const PASSWORD_MIN = 12;
 export const PASSWORD_MAX = 128;
 export const DISPLAY_NAME_MAX = 80;
-const MFA_CODE_LENGTH = 6;
+export const MFA_CODE_LENGTH = 6;
 
 export const PASSWORD_HINT = `Use at least ${String(PASSWORD_MIN)} characters. Three or four random words work well. We check it against known data breaches.`;
 

@@ -15,7 +15,16 @@
  *
  * Failure modes: a malformed API value throws; the route error boundary shows a generic error.
  */
-import { format, isSameDay, isSameYear, isValid, parse, subDays } from "date-fns";
+import {
+  addDays,
+  addMonths,
+  format,
+  isSameDay,
+  isSameYear,
+  isValid,
+  parse,
+  subDays,
+} from "date-fns";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH_PATTERN = /^\d{4}-\d{2}$/;
@@ -102,4 +111,24 @@ export function formatInstant(iso: string, timeZone: string): string {
     hour: "numeric",
     minute: "2-digit",
   }).format(date);
+}
+
+/** Today's calendar date in the user's IANA time zone, as `YYYY-MM-DD` (not the browser's zone). */
+export function todayIn(timeZone: string, now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+/** A `YYYY-MM-DD` date moved by whole calendar days (negative = earlier). */
+export function shiftDate(value: string, days: number): string {
+  return toDateString(addDays(parseDate(value), days));
+}
+
+/** A `YYYY-MM-DD` date moved by whole calendar months (clamped to month end, like date-fns). */
+export function shiftMonths(value: string, months: number): string {
+  return toDateString(addMonths(parseDate(value), months));
 }

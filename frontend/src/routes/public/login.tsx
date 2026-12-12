@@ -60,6 +60,7 @@ const NOTICES: Readonly<Record<LoginNotice, string>> = {
   idle: "You were signed out because you were inactive for a while. Sign in to continue.",
   "signed-out": "You’ve signed out.",
   "revoked-all": "You’ve been signed out on every device. Sign in again to continue.",
+  "account-deleted": "Your account and its data have been deleted.",
   "password-reset": "Your password has been changed. Sign in with your new password.",
 };
 
