@@ -5,9 +5,9 @@ using System.Security.Cryptography;
 using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
 using FsCheck.Xunit;
+using Headroom.Application.Tests.TestSupport;
 using Headroom.Infrastructure.Configuration;
 using Headroom.Infrastructure.Security;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Headroom.Application.Tests.Security;
@@ -160,49 +160,6 @@ public sealed class EnvelopeEncryptorTests : IDisposable
     {
         var options = Options.Create(new CryptoOptions { LocalDevKek = kek ?? Convert.ToBase64String(new byte[32]) });
         return new EnvelopeEncryptor(new LocalDevKeyWrapper(options), _logs.CreateLogger<EnvelopeEncryptor>());
-    }
-
-    private sealed class CapturingLoggerProvider : ILoggerProvider
-    {
-        private readonly List<string> _lines = [];
-
-        public IReadOnlyList<string> Lines
-        {
-            get
-            {
-                lock (_lines)
-                {
-                    return [.. _lines];
-                }
-            }
-        }
-
-        public ILogger<T> CreateLogger<T>() => new Logger<T>(this);
-
-        public ILogger CreateLogger(string categoryName) => new Logger<object>(this);
-
-        public void Dispose()
-        {
-        }
-
-        private void Add(string line)
-        {
-            lock (_lines)
-            {
-                _lines.Add(line);
-            }
-        }
-
-        private sealed class Logger<T>(CapturingLoggerProvider owner) : ILogger<T>
-        {
-            public IDisposable? BeginScope<TState>(TState state)
-                where TState : notnull => null;
-
-            public bool IsEnabled(LogLevel logLevel) => true;
-
-            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
-                owner.Add($"{logLevel}: {formatter(state, exception)} {exception}");
-        }
     }
 
     // Stands in for the vault: an AES key per "version" does the wrapping.

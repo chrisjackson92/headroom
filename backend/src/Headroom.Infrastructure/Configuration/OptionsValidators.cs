@@ -44,6 +44,29 @@ public sealed class CryptoOptionsValidator(IHostEnvironment environment) : IVali
     }
 }
 
+/// <summary>
+/// Rules for <see cref="PlaidOptions"/> (EVO-004 item 3): Sandbox credentials are required; Production credentials are
+/// optional (real linking is disabled until SPR-008) but must be complete when present.
+/// </summary>
+public sealed class PlaidOptionsValidator : IValidateOptions<PlaidOptions>
+{
+    /// <inheritdoc />
+    public ValidateOptionsResult Validate(string? name, PlaidOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        if (string.IsNullOrWhiteSpace(options.Sandbox.ClientId) || string.IsNullOrWhiteSpace(options.Sandbox.Secret))
+        {
+            return ValidateOptionsResult.Fail(
+                "Plaid:Sandbox:ClientId and Plaid:Sandbox:Secret are required. Locally: dotnet user-secrets set \"Plaid:Sandbox:ClientId\" <value> --project backend/src/Headroom.Api (same for Secret).");
+        }
+
+        var production = options.Production;
+        return string.IsNullOrWhiteSpace(production.ClientId) != string.IsNullOrWhiteSpace(production.Secret)
+            ? ValidateOptionsResult.Fail("Plaid:Production:ClientId and Plaid:Production:Secret must be set together.")
+            : ValidateOptionsResult.Success;
+    }
+}
+
 /// <summary>Conditional rules for <see cref="EmailOptions"/>.</summary>
 public sealed class EmailOptionsValidator : IValidateOptions<EmailOptions>
 {

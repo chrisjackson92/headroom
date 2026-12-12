@@ -50,6 +50,12 @@
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.1, 11.0.0)"
         }
       },
+      "Going.Plaid": {
+        "type": "Direct",
+        "requested": "[6.69.0, )",
+        "resolved": "6.69.0",
+        "contentHash": "un7ExbS1/jImKsndVX86OfFF2yJ7n0AFXyXiaiOG0QC4vzhbR7ZSGJLN+eZkMcpV43eLsOfPNunHyKP7pKikBg=="
+      },
       "MailKit": {
         "type": "Direct",
         "requested": "[5.1.0, )",

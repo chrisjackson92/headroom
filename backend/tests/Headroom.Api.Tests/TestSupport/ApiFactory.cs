@@ -27,6 +27,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     {
         ["ConnectionStrings:Headroom"] = UnreachableDatabase,
         ["Crypto:LocalDevKek"] = Convert.ToBase64String(new byte[32]),
+        ["Plaid:Sandbox:ClientId"] = "test-client-id",
+        ["Plaid:Sandbox:Secret"] = "test-secret",
         ["Plaid:WebhookUrl"] = "http://localhost/api/webhooks/plaid",
         ["Email:Provider"] = "smtp",
         ["Email:From"] = "no-reply@headroom.test",

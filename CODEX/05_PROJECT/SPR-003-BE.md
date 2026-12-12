@@ -88,7 +88,7 @@ version: 1.0.0
   - Mapper unit tests prove the sign flip for debits, credits, refunds, and credit-card payments
   - `Plaid:Sandbox:*` options become required and validated on start (EVO-004)
   - Optional nightly live Sandbox round trip (link → sync → remove) runs with CI secrets
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (awaiting Architect audit)
 
 ### T-038: Connections API
 - **Backlog:** B-020
@@ -168,7 +168,7 @@ version: 1.0.0
 |:-----|:------|:-------|:-------|:--------|
 | T-035 | BE | [x] | `feature/SPR-003-BE-stubs` | [ ] |
 | T-036 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
-| T-037 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+| T-037 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 | T-038 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
 | T-039 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
 | T-040 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |

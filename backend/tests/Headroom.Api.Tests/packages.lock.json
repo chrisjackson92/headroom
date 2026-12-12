@@ -1075,6 +1075,7 @@
           "Azure.Monitor.OpenTelemetry.Exporter": "[1.10.0, )",
           "Azure.Security.KeyVault.Keys": "[4.11.0, )",
           "EFCore.NamingConventions": "[10.0.1, )",
+          "Going.Plaid": "[6.69.0, )",
           "Headroom.Application": "[1.0.0, )",
           "MailKit": "[5.1.0, )",
           "Microsoft.AspNetCore.DataProtection.EntityFrameworkCore": "[10.0.16, )",
@@ -1151,6 +1152,18 @@
         "dependencies": {
           "FluentValidation": "12.2.0",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "2.1.0"
+        }
+      },
+      "Going.Plaid": {
+        "type": "CentralTransitive",
+        "requested": "[6.69.0, )",
+        "resolved": "6.69.0",
+        "contentHash": "un7ExbS1/jImKsndVX86OfFF2yJ7n0AFXyXiaiOG0QC4vzhbR7ZSGJLN+eZkMcpV43eLsOfPNunHyKP7pKikBg==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.13",
+          "Microsoft.Extensions.Http": "10.0.13",
+          "Microsoft.Extensions.Logging": "10.0.13",
+          "Microsoft.Extensions.Options.ConfigurationExtensions": "10.0.13"
         }
       },
       "MailKit": {

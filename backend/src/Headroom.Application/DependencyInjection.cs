@@ -1,5 +1,6 @@
 using FluentValidation;
 using Headroom.Application.Features.Auth;
+using Headroom.Application.Features.Connections;
 using Headroom.Application.Features.Profile;
 using Headroom.Application.Features.Security;
 using Headroom.Application.Jobs;
@@ -28,6 +29,15 @@ public static class DependencyInjection
         services.AddScoped<ProfileService>();
         services.AddScoped<MfaService>();
         services.AddScoped<SecurityEventService>();
+        return services;
+    }
+
+    /// <summary>Registers the connection, sync, account and net worth services. The host supplies the provider, encryption and clock ports.</summary>
+    /// <param name="services">Service collection.</param>
+    /// <returns>The same collection.</returns>
+    public static IServiceCollection AddApplicationConnections(this IServiceCollection services)
+    {
+        services.AddScoped<DuplicateConnectionGuard>();
         return services;
     }
 

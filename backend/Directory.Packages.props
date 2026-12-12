@@ -35,6 +35,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Providers and Azure">
+    <PackageVersion Include="Going.Plaid" Version="6.69.0" />
     <PackageVersion Include="Azure.Identity" Version="1.21.0" />
     <PackageVersion Include="Azure.Security.KeyVault.Keys" Version="4.11.0" />
   </ItemGroup>
