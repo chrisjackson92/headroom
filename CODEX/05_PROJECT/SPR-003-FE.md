@@ -145,11 +145,11 @@ version: 1.0.0
 | # | Blocker | Filed by | DEF/EVO ID | Status |
 |:--|:--------|:---------|:-----------|:-------|
 | 1 | EVO-002 approval (idempotency table, allowlist, PR rule, carry recalculation) | Architect | EVO-002 | Resolved 2026-12-09 |
-| 2 | Meter ramp: the sequential ramp's dark end (`#0e3d7e`) fails 3:1 on the dark surface, so `Meter` fill and track use slot-1 tints instead. BLU-004 §7 does not say which to use; needs a ruling. | AGT-002-FE | none yet | Open (Architect) |
-| 3 | CON-002 EVO-007 clarifications are still "proposed"; this sprint builds to the contract as merged. If the proposal changes a shape, regenerate `schema.d.ts` (`npm run check:api-drift` is green today). | AGT-002-FE | EVO-007 | Open (Architect) |
-| 4 | Top-bar "Reconnect" is a link to `/settings/connections?reconnect=<id>`, which opens Plaid update mode there, not an in-place launch, so the Plaid script loads only on the connections page (T-044 rule). BLU-006 §8 says "launching update mode"; confirm the extra page hop is acceptable. | AGT-002-FE | none yet | Open (Architect) |
-| 5 | Demo user and linking: the UI offers sandbox linking to everyone and leaves any demo restriction to the server (CON-002 §3 has no `notDemo` on link-token). If demo linking should be blocked, CON-002 needs to say so. | AGT-002-FE | none yet | Open (Architect) |
-| 6 | Deleting an account adds the session notice `account-deleted` (auth-context, login notices, `RequireAuth` redirect to `/`). BLU-004 §4.2 lists no such state; it is the smallest way to land on `/` instead of sign-in. | AGT-002-FE | none yet | Open (Architect) |
+| 2 | Meter ramp: the sequential ramp's dark end (`#0e3d7e`) fails 3:1 on the dark surface, so `Meter` fill and track use slot-1 tints instead. BLU-004 §7 does not say which to use; needs a ruling. | AGT-002-FE | none yet | Resolved by Architect 2026-12-12 (accepted; fold into the BLU-004 §7 clarification EVO) |
+| 3 | CON-002 EVO-007 clarifications are still "proposed"; this sprint builds to the contract as merged. If the proposal changes a shape, regenerate `schema.d.ts` (`npm run check:api-drift` is green today). | AGT-002-FE | EVO-007 | Resolved: EVO-007 approved 2026-12-12; no shape changed |
+| 4 | Top-bar "Reconnect" is a link to `/settings/connections?reconnect=<id>`, which opens Plaid update mode there, not an in-place launch, so the Plaid script loads only on the connections page (T-044 rule). BLU-006 §8 says "launching update mode"; confirm the extra page hop is acceptable. | AGT-002-FE | none yet | Resolved by Architect 2026-12-12 (accepted; keeps the Plaid script off other pages) |
+| 5 | Demo user and linking: the UI offers sandbox linking to everyone and leaves any demo restriction to the server (CON-002 §3 has no `notDemo` on link-token). If demo linking should be blocked, CON-002 needs to say so. | AGT-002-FE | none yet | Open (Architect): server decides; check demo behavior in A-033 |
+| 6 | Deleting an account adds the session notice `account-deleted` (auth-context, login notices, `RequireAuth` redirect to `/`). BLU-004 §4.2 lists no such state; it is the smallest way to land on `/` instead of sign-in. | AGT-002-FE | none yet | Resolved by Architect 2026-12-12 (accepted as additive; fold into the BLU-004 §4.2 clarification EVO) |
 | 7 | Unit tests were flaky under a full parallel run (lazy route chunks exceeding the 1 s default). Fixed in test setup only: `asyncUtilTimeout` 4 s and `testTimeout` 15 s. No test was skipped or loosened. | AGT-002-FE | none | Resolved |
 | 8 | Not verified by this agent: real Plaid Link in a browser (A-028), the live API behind `/accounts` and `/connections` (501 until SPR-003-BE merges), Lighthouse budgets, and Impeccable `audit` / `critique` scores (the skill was not available in this session; `design:detect` is clean). | AGT-002-FE | A-028 | Open |
 
@@ -169,7 +169,23 @@ version: 1.0.0
 
 ## Audit Notes (Architect)
 
-[Architect fills this in during audit.]
+**Audit date:** 2026-12-12   **PR:** #26
+**Sections:** P ✅  C ✅  Q ✅  T ✅  U ✅  A ✅
 
-**Verdict:** PASS / FAIL
-**Deploy approved:** YES / NO
+**Evidence reviewed**
+- **CI:** all six checks green (`frontend`, `auth`, `build-test`, `docker-image`, `impeccable`, `conventional-title`).
+- **A-0 pair check:** `schema.d.ts` regenerated from backend PR #25's real `openapi.json`: only the webhook path differs (a header description); `tsc --noEmit` passes.
+- **Tests:** 582 unit tests (98% line coverage), 161 Storybook tests, 159 Playwright specs (390/1280, light/dark, axe zero violations); Impeccable URL scan on four rendered pages, zero findings.
+- **Packages:** `recharts` 3.11.3 and `react-plaid-link` 5.0.0, both on the BLU-004 §11 allowlist, exact-pinned and lazy-loaded; initial bundle 189 kB gzip (limit 250 kB).
+- **CI failure fixed properly:** a mobile overflow bug (long institution name in the sync indicator pushed the page 417 px wider than the screen); the fix has a regression test and no assertions were weakened.
+- **Flaky tests:** root cause is first-load of lazy route chunks over the 1 s default; mitigated with a 4 s async and 15 s test timeout. Watch for slow tests (follow-up SPR-008).
+
+**Security review notes:** Plaid script loads only on the connections page and only once a link token exists; link and public tokens stay in memory; one idempotency key per Link session; real linking shown only when `realLinkingEnabled && mfaEnabled`; account deletion needs the password, MFA code if on, and the typed word DELETE.
+
+**Findings (none blocking)**
+- Rulings on Blockers 2, 4 and 6 recorded above; BLU-004 clarification EVO to follow.
+- **Unverified:** real Plaid Link and the CSP origins in a browser (A-028); the live API (A-033); Lighthouse; Impeccable `audit`/`critique` scores (skill unavailable).
+
+**SECURITY-CRITICAL files reviewed by Human:** pending (8 files, listed in the PR)
+**Verdict:** PASS (merge after PR #25 and Human review)
+**Deploy approved:** N/A
