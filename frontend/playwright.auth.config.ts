@@ -38,6 +38,11 @@ const apiEnv: Record<string, string> = {
   ConnectionStrings__Headroom: `Host=127.0.0.1;Port=${env("E2E_PG_PORT", "5432")};Database=headroom;Username=headroom;Password=${password}`,
   // A throwaway key for this run only; the database is a throwaway too.
   Crypto__LocalDevKek: randomBytes(32).toString("base64"),
+  // The API refuses to start without Plaid Sandbox keys (EVO-004). These are inert placeholders: the auth suite
+  // never links an account, so Plaid is never called. Never put real keys here.
+  Plaid__Sandbox__ClientId: "e2e-placeholder",
+  Plaid__Sandbox__Secret: "e2e-placeholder",
+  Plaid__WebhookUrl: "https://e2e.invalid/api/webhooks/plaid",
   Email__Provider: "smtp",
   Email__SmtpHost: "127.0.0.1",
   Email__SmtpPort: env("E2E_SMTP_PORT", "1025"),
