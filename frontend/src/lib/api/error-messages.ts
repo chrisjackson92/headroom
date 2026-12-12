@@ -42,6 +42,11 @@ const ACTION_MESSAGES_BY_CODE: Readonly<Record<string, string>> = {
   demo_restricted: "Not available in the demo.",
   mfa_required_for_action: "Turn on two-step verification in Security settings to do this.",
   conflict: "That can’t be done right now. Refresh the page and try again.",
+  real_linking_disabled:
+    "Linking real accounts isn’t turned on for your account yet. You can still try a sandbox account.",
+  connection_reauth_required: "This linked account needs to be reconnected first.",
+  duplicate_connection: "You’ve already linked this account.",
+  provider_unavailable: "Your bank is temporarily unavailable. Try again in a few minutes.",
 };
 
 /**

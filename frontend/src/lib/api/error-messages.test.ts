@@ -35,6 +35,18 @@ describe("actionErrorMessage", () => {
   });
 });
 
+describe("connection codes (CON-002 §3)", () => {
+  it.each([
+    ["real_linking_disabled", 403, "isn’t turned on"],
+    ["mfa_required_for_action", 403, "two-step verification"],
+    ["connection_reauth_required", 409, "reconnected"],
+    ["duplicate_connection", 409, "already linked"],
+    ["provider_unavailable", 502, "temporarily unavailable"],
+  ])("%s has its own plain-language message", (code, status, fragment) => {
+    expect(actionErrorMessage(toApiError(status, problem(status, code)))).toContain(fragment);
+  });
+});
+
 describe("load messages", () => {
   it("keep their behaviour", () => {
     expect(errorMessage(new Error("x"))).toBe(GENERIC_LOAD_ERROR);

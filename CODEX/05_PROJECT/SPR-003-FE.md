@@ -74,7 +74,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Link `onExit` with error shows a recoverable message
   - Disconnect requires explicit confirmation
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (branch `feature/SPR-003-FE-connections`)
 
 ### T-045: Sync status
 - **Backlog:** F-019
@@ -132,7 +132,7 @@ version: 1.0.0
 | Task | Agent | Status | Branch | Audited |
 |:-----|:------|:-------|:-------|:--------|
 | T-043 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
-| T-044 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |
+| T-044 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
 | T-045 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |
 | T-046 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |
 | T-047 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |

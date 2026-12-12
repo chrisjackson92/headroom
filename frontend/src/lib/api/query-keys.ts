@@ -24,6 +24,25 @@ export const qk = {
     mfa: () => ["me", "mfa"] as const,
     securityEvents: () => ["me", "security-events"] as const,
   },
+  /** CON-002 §3 (connections). */
+  connections: {
+    all: ["connections"] as const,
+    list: () => ["connections", "list"] as const,
+  },
+  /** CON-002 §4 (accounts). */
+  accounts: {
+    all: ["accounts"] as const,
+    list: (includeHidden: boolean) => ["accounts", "list", { includeHidden }] as const,
+  },
+  /** CON-002 §4 (net worth and its history). */
+  netWorth: {
+    all: ["net-worth"] as const,
+    current: () => ["net-worth", "current"] as const,
+    history: (from: string, to: string, interval: string) =>
+      ["net-worth", "history", { from, to, interval }] as const,
+  },
+  /** CON-002 §11 (dashboard): invalidated by anything that changes money; no hook yet. */
+  dashboard: { all: ["dashboard"] as const },
   health: {
     all: ["health"] as const,
     live: () => ["health", "live"] as const,
