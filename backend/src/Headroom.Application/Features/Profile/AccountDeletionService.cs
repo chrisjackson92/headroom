@@ -5,7 +5,7 @@
 //   2. Outside the lock (it calls out to providers): revoke every live connection at its provider. A provider
 //      failure is logged and does not stop the deletion; the credential is destroyed with its row either way.
 //   3. Remove the email address from the user's audit rows, delete the user (every user-owned table cascades),
-//      and record one account_deleted event with no user. Audit rows otherwise stay until the 1-year purge.
+//      and record one account_deleted event with no user. Audit rows otherwise stay until the 13-month purge.
 //   4. End the session. Deletion is complete when the request returns, inside the 30 days PRJ-001 allows.
 using Headroom.Application.Abstractions;
 using Headroom.Application.Exceptions;

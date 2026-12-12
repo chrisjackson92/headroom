@@ -292,7 +292,7 @@ public sealed class PlaidProviderTests : IDisposable
 
         public void Throw(string path, Exception exception) => _routes[path] = () => throw exception;
 
-        public JsonElement BodyOf(string path) => JsonDocument.Parse(_bodies[path]).RootElement.Clone();
+        public JsonElement BodyOf(string path) => JsonElement.Parse(_bodies[path]);
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
