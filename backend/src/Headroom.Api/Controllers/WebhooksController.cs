@@ -14,10 +14,7 @@ namespace Headroom.Api.Controllers;
 [Tags("Webhooks")]
 public sealed class WebhooksController : ControllerBase
 {
-    /// <summary>
-    /// Receives a Plaid webhook. The body is the raw Plaid JSON; it is read as bytes so its SHA-256 can be checked
-    /// against the <c>Plaid-Verification</c> JWT, so no request schema is declared.
-    /// </summary>
+    /// <summary>Receives a Plaid webhook; the raw body is hashed against the Plaid-Verification JWT, so no request schema is declared.</summary>
     /// <returns>501 until implemented.</returns>
     [HttpPost("plaid", Name = "webhooksPlaid")]
     [AllowAnonymous] // REF: CON-002 §12 (anon + Plaid-Verification JWT)

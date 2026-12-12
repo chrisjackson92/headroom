@@ -182,6 +182,7 @@ version: 1.0.0
 | # | Blocker | Filed by | DEF/EVO ID | Status |
 |:--|:--------|:---------|:-----------|:-------|
 | 1 | EVO-002 approval (idempotency table, allowlist, PR rule, carry recalculation) | Architect | EVO-002 | Resolved 2026-12-09 |
+| 2 | Clarification (no contract change yet): `GET /api/net-worth/history` leaves `from`/`to`/`interval` unspecified. Implemented defaults: `to` = today in the user's time zone, `from` = `to` minus 1 year, `interval` = `day`; 422 if `from` > `to` or span > 5 years. Architect to fold into a CON-002 EVO | BE | pending Architect EVO | Open, decided by Architect |
 
 ---
 

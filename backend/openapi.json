@@ -1770,7 +1770,7 @@
         "tags": [
           "Webhooks"
         ],
-        "summary": "Receives a Plaid webhook. The body is the raw Plaid JSON; it is read as bytes so its SHA-256 can be checked\r\nagainst the `Plaid-Verification` JWT, so no request schema is declared.",
+        "summary": "Receives a Plaid webhook; the raw body is hashed against the Plaid-Verification JWT, so no request schema is declared.",
         "operationId": "webhooksPlaid",
         "responses": {
           "200": {
