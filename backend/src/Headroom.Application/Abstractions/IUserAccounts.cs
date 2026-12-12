@@ -178,6 +178,15 @@ public interface IUserAccounts
     /// <returns>A task.</returns>
     Task EnableMfaAsync(Guid userId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Deletes the user. Every user-owned table cascades in the database; <c>audit_events</c> keeps its rows with the
+    /// user set to null. The caller has already verified the password and revoked provider credentials.
+    /// </summary>
+    /// <param name="userId">User.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A task.</returns>
+    Task DeleteAsync(Guid userId, CancellationToken cancellationToken);
+
     /// <summary>Turns two-factor sign-in off and discards the key and recovery codes.</summary>
     /// <param name="userId">User.</param>
     /// <param name="cancellationToken">Cancellation token.</param>

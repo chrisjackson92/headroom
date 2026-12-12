@@ -26,6 +26,7 @@ public sealed partial class ConnectionService(
     IProviderWebhookUrl webhook,
     ISyncDispatcher queue,
     DuplicateConnectionGuard duplicates,
+    ConnectionRevoker revoker,
     IdempotencyService idempotency,
     AuditLog audit,
     TimeProvider time,
@@ -153,7 +154,8 @@ public sealed partial class ConnectionService(
 
         if (connection.Status != ConnectionStatus.Disconnected)
         {
-            await RevokeAsync(connection, cancellationToken);
+            // A failed revoke is logged by the revoker and must not stop the user from removing the connection.
+            await revoker.TryRevokeAsync(connection, cancellationToken);
         }
 
         if (mode == DisconnectMode.DeleteData)
@@ -318,20 +320,6 @@ public sealed partial class ConnectionService(
         return new ProviderCredential(secret);
     }
 
-    private async Task RevokeAsync(Connection connection, CancellationToken cancellationToken)
-    {
-        // A revoke failure must not leave the user unable to remove a connection, but it must not be silent either.
-        try
-        {
-            var credential = await DecryptAsync(connection, cancellationToken);
-            await providers.Resolve(connection.Provider, connection.Environment).RevokeAsync(credential, cancellationToken);
-        }
-        catch (Exception ex) when (ex is HeadroomException or System.Security.Cryptography.CryptographicException)
-        {
-            LogRevokeFailed(logger, ex, connection.Id);
-        }
-    }
-
     private async Task RevokeQuietlyAsync(IAccountProvider provider, ProviderCredential credential, CancellationToken cancellationToken)
     {
         try
@@ -352,9 +340,6 @@ public sealed partial class ConnectionService(
         await db.Accounts.Where(a => a.ConnectionId == connection.Id).ExecuteDeleteAsync(cancellationToken);
         db.Connections.Remove(connection);
     }
-
-    [LoggerMessage(EventId = 5101, Level = LogLevel.Warning, Message = "Could not revoke connection {ConnectionId} at the provider; it is removed locally anyway.")]
-    private static partial void LogRevokeFailed(ILogger logger, Exception exception, Guid connectionId);
 
     [LoggerMessage(EventId = 5102, Level = LogLevel.Warning, Message = "Could not revoke an unused provider item.")]
     private static partial void LogUnusedItem(ILogger logger, Exception exception);

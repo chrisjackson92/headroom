@@ -158,7 +158,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - After deletion, no user-owned row remains (test over every user-owned table)
   - Provider revoke failure is logged and does not block deletion (token still destroyed)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (awaiting Architect audit)
 
 ---
 
@@ -173,7 +173,7 @@ version: 1.0.0
 | T-039 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 | T-040 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 | T-041 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
-| T-042 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+| T-042 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 
 ---
 
@@ -183,6 +183,11 @@ version: 1.0.0
 |:--|:--------|:---------|:-----------|:-------|
 | 1 | EVO-002 approval (idempotency table, allowlist, PR rule, carry recalculation) | Architect | EVO-002 | Resolved 2026-12-09 |
 | 2 | Clarification (no contract change yet): `GET /api/net-worth/history` leaves `from`/`to`/`interval` unspecified. Implemented defaults: `to` = today in the user's time zone, `from` = `to` minus 1 year, `interval` = `day`; 422 if `from` > `to` or span > 5 years. Architect to fold into a CON-002 EVO | BE | pending Architect EVO | Open, decided by Architect |
+| 3 | Note: `merchant_key` is left null on synced transactions until SPR-004 (categorization). | BE | n/a | Informational |
+| 4 | Decision: sync work runs in-process (channel + `SyncWorker`) as the owner via `JobUserContext`; `HttpCurrentUser` falls back to `JobUserContext` when there is no HTTP context (SECURITY-CRITICAL, needs review). | BE | n/a | Informational |
+| 5 | Decision: cross-user lookups (`IConnectionDirectory` for webhooks, `IUserTimeZones`) use parameterized raw SQL because the `IgnoreQueryFilters` allowlist is empty. | BE | n/a | Informational |
+| 6 | Note: account deletion nulls `AttemptedEmail` on audit rows that still have a user id. Rows with a null user id and a retained email are hidden by the query filter and are not scrubbed. | BE | n/a | Informational |
+| 7 | Decision: week/month net-worth history takes the newest snapshot per account per bucket, with no forward fill. The webhook dedupe key is `{bodyHash}:{iat}`. No post-sync balance snapshot was added; only the daily job writes snapshots. | BE | n/a | Informational |
 
 ---
 

@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.AddScoped<PasswordResetService>();
         services.AddScoped<ProfileService>();
         services.AddScoped<MfaService>();
+        services.AddScoped<AccountDeletionService>();
         services.AddScoped<SecurityEventService>();
         return services;
     }
@@ -39,6 +40,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplicationConnections(this IServiceCollection services)
     {
         services.AddScoped<DuplicateConnectionGuard>();
+        services.AddScoped<ConnectionRevoker>();
         services.AddScoped<IdempotencyService>();
         services.AddScoped<ConnectionService>();
         services.AddApplicationSync();
