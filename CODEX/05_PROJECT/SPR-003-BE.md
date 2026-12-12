@@ -145,7 +145,7 @@ version: 1.0.0
 - **Acceptance criteria:**
   - Liabilities subtract; `includeInNetWorth=false` excluded; hidden accounts excluded from list unless requested
   - Both jobs idempotent (run twice → same state)
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (awaiting Architect audit)
 
 ### T-042: Account deletion
 - **Backlog:** B-024
@@ -172,7 +172,7 @@ version: 1.0.0
 | T-038 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 | T-039 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 | T-040 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
-| T-041 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
+| T-041 | BE | [x] | `feature/SPR-003-BE-connections` | [ ] |
 | T-042 | BE | [ ] | `feature/SPR-003-BE-connections` | [ ] |
 
 ---

@@ -315,6 +315,11 @@ public sealed class ConnectionsApiTests(ApiDatabase database) : IAsyncLifetime
         (await db.Accounts.AsNoTracking().CountAsync(Token)).ShouldBe(2);
         (await db.AuditEvents.AsNoTracking().AnyAsync(e => e.EventType == AuditEventType.ConnectionRemoved, Token)).ShouldBeTrue();
 
+        using var kept = await browser.GetAsync("/api/accounts");
+        var keptAccount = (await Browser.JsonAsync(kept))[0];
+        keptAccount.GetProperty("connectionId").ValueKind.ShouldBe(JsonValueKind.Null);
+        keptAccount.GetProperty("institutionName").GetString().ShouldBe("Test Bank");
+
         var again = Script("pub-9b", "item-9b");
         using var relink = await ExchangeAsync(browser, Guid.NewGuid(), again, "ins_9");
         relink.StatusCode.ShouldBe(HttpStatusCode.Created);

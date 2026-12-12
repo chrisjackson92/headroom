@@ -41,13 +41,20 @@ dotnet format backend/Headroom.sln --verify-no-changes
 `appsettings*.json` never contain secrets (GOV-008 §9). Startup fails fast and names the key when a required
 option is missing (BLU-003 §10).
 
-### Later: Plaid Sandbox keys (SPR-003)
+### Plaid Sandbox keys and connections (SPR-003)
 
 The Human sets these; never paste them into code, logs or CODEX:
 
 ```bash
 dotnet user-secrets set "Plaid:Sandbox:ClientId" "<client id>" --project backend/src/Headroom.Api
 dotnet user-secrets set "Plaid:Sandbox:Secret"   "<secret>"    --project backend/src/Headroom.Api
+```
+
+Tests that call the real Sandbox skip themselves when the keys are absent; CI uses a scripted fake provider. Linking and syncing run in the API process (an in-memory queue and a background worker). Set `Plaid:WebhookUrl` to a public URL to receive Plaid webhooks. Scheduled work runs through the jobs CLI:
+
+```bash
+dotnet run --project backend/src/Headroom.Jobs -- sync-connections    # connections not synced for 6 h
+dotnet run --project backend/src/Headroom.Jobs -- snapshot-balances   # one balance row per account and user-local date
 ```
 
 ## Email (SPR-002-BE)

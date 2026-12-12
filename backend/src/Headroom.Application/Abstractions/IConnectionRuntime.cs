@@ -23,3 +23,13 @@ public interface IProviderWebhookUrl
     /// <summary>The URL, or <c>null</c>.</summary>
     string? Value { get; }
 }
+
+/// <summary>The time zone of a user, for "today" and for the user-local date of snapshots.</summary>
+public interface IUserTimeZones
+{
+    /// <summary>Gets the user's zone; UTC when the stored ID is missing or unknown to this machine.</summary>
+    /// <param name="userId">User.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The zone.</returns>
+    Task<TimeZoneInfo> GetAsync(Guid userId, CancellationToken cancellationToken);
+}

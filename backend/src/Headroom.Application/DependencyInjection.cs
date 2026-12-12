@@ -1,4 +1,5 @@
 using FluentValidation;
+using Headroom.Application.Features.Accounts;
 using Headroom.Application.Features.Auth;
 using Headroom.Application.Features.Connections;
 using Headroom.Application.Features.Profile;
@@ -40,9 +41,21 @@ public static class DependencyInjection
         services.AddScoped<DuplicateConnectionGuard>();
         services.AddScoped<IdempotencyService>();
         services.AddScoped<ConnectionService>();
-        services.AddScoped<ConnectionSyncService>();
+        services.AddApplicationSync();
         services.AddScoped<WebhookService>();
         services.AddScoped<WebhookProcessor>();
+        services.AddScoped<AccountService>();
+        services.AddScoped<NetWorthService>();
+        return services;
+    }
+
+    /// <summary>Registers what a sync needs, shared by the API host (connections) and the jobs host.</summary>
+    /// <param name="services">Service collection.</param>
+    /// <returns>The same collection.</returns>
+    public static IServiceCollection AddApplicationSync(this IServiceCollection services)
+    {
+        services.AddScoped<ConnectionSyncService>();
+        services.AddScoped<BalanceSnapshotService>();
         services.AddScoped<IPostSyncHook, NoopPostSyncHook>();
         return services;
     }
@@ -54,7 +67,10 @@ public static class DependencyInjection
     {
         services.AddSingleton<JobRunner>();
         services.AddScoped<UserBatchProcessor>();
+        services.AddApplicationSync();
         services.AddJob<NoopJob>(NoopJob.Name);
+        services.AddJob<SnapshotBalancesJob>(SnapshotBalancesJob.Name);
+        services.AddJob<SyncConnectionsJob>(SyncConnectionsJob.Name);
         return services;
     }
 
