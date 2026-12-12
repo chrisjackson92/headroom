@@ -508,10 +508,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Receives a Plaid webhook. The body is the raw Plaid JSON; it is read as bytes so its SHA-256 can be checked
-         *     against the `Plaid-Verification` JWT, so no request schema is declared.
-         */
+        /** Receives a Plaid webhook; the raw body is hashed against the Plaid-Verification JWT, so no request schema is declared. */
         post: operations["webhooksPlaid"];
         delete?: never;
         options?: never;
