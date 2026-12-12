@@ -13,8 +13,8 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-/** Local API origin (CON-001 §1). */
-const API_ORIGIN = "http://localhost:5080";
+/** Local API origin (CON-001 §1). `HEADROOM_API_ORIGIN` lets the auth E2E suite use a different port. */
+const API_ORIGIN = process.env.HEADROOM_API_ORIGIN ?? "http://localhost:5080";
 /** Vite dev-server port (AGT-002-FE §1). */
 const DEV_PORT = 5173;
 

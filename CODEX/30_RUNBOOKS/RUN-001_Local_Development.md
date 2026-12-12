@@ -35,6 +35,8 @@ version: 1.0.0
 
 ## Start
 
+**One command:** from the repo root run `npm start`. It creates `.env` and the local user-secrets on first run, starts Postgres and Mailpit, applies migrations, then runs the API (`:5080`) and the Vite app (`:5173`). Ctrl+C stops the API and the app; `npm stop` stops the containers. The manual steps below do the same thing one at a time.
+
 1. **Backend:** follow *Quick start* in `backend/README.md` (`.env`, `docker compose up -d`, user-secrets, `dotnet ef database update`, `dotnet run`).
 2. **Frontend:**
    ```bash
@@ -57,6 +59,21 @@ Commit both files. CI fails if either is stale.
 ```bash
 cd frontend && npm run design:sync         # regenerates PRODUCT.md and DESIGN.md
 ```
+
+## Auth E2E (real backend)
+
+`frontend/e2e/auth.spec.ts` (SPR-002-ARCH A-027) runs register → confirm (Mailpit) → sign in → MFA → lockout → reset → recovery code against the real API, PostgreSQL and Mailpit. It uses its own throwaway stack (`docker-compose.e2e.yml`, tmpfs database) so it never touches the development database. The default `npm run test:e2e` ignores it.
+
+```bash
+export E2E_PG_PASSWORD="$(openssl rand -hex 16)"      # throwaway; add E2E_PG_PORT / E2E_SMTP_PORT / E2E_MAILPIT_PORT / E2E_API_PORT / E2E_WEB_PORT if the defaults are taken
+docker compose -f docker-compose.e2e.yml up -d --wait
+dotnet ef database update --project backend/src/Headroom.Infrastructure --startup-project backend/src/Headroom.Infrastructure \
+  --connection "Host=127.0.0.1;Port=5432;Database=headroom;Username=headroom;Password=$E2E_PG_PASSWORD"
+cd frontend && npm run test:e2e:auth                  # starts the API and `vite preview` itself
+docker compose -f docker-compose.e2e.yml down -v
+```
+
+CI runs the same steps in `.github/workflows/e2e-auth.yml` for changes under `backend/` or `frontend/`.
 
 ## Troubleshooting
 

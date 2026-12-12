@@ -843,3 +843,13 @@ documents:
     summary: >
       Add resend-confirmation to the auth rate limit (CON-001 §6); authentication before the
       rate limiter (BLU-003 §1.2).
+
+  - id: EVO-007
+    path: 60_EVOLUTION/EVO-007_Contract_Clarifications.md
+    title: "Contract Clarifications — Login Status Casing, Net-Worth History Defaults"
+    type: proposal
+    status: APPROVED
+    tags: [evolution, contract, api]
+    agents: [architect, coder]
+    summary: >
+      CON-001 §2.3 login status values camelCase; CON-002 §4 net-worth history defaults.
