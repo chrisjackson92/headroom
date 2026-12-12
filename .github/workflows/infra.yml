@@ -23,4 +23,5 @@ jobs:
         run: |
           az bicep install
           az bicep lint --file infra/azure/main.bicep
+          az bicep lint --file infra/azure/app.bicep
           az bicep build-params --file infra/azure/main.bicepparam --stdout > /dev/null
