@@ -2,7 +2,7 @@
 id: SPR-003-FE
 title: "Connections, Accounts & Net Worth — Plaid Link, Chart Kit"
 type: how-to
-status: PLANNING
+status: ACTIVE
 owner: architect
 agents: [coder, tester]
 tags: [project-management, sprint, workflow, frontend]
@@ -60,7 +60,7 @@ version: 1.0.0
   - Stories for each component in light/dark, empty, and long-label cases; Storybook a11y clean
   - Color follows entity: hiding a series never repaints others (test)
   - No dual-axis API exists in the kit
-- **Status:** [ ] Not Started
+- **Status:** [x] Done (branch `feature/SPR-003-FE-connections`)
 
 ### T-044: Settings › Connections + Plaid Link
 - **Backlog:** F-018
@@ -131,7 +131,7 @@ version: 1.0.0
 
 | Task | Agent | Status | Branch | Audited |
 |:-----|:------|:-------|:-------|:--------|
-| T-043 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |
+| T-043 | FE | [x] | `feature/SPR-003-FE-connections` | [ ] |
 | T-044 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |
 | T-045 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |
 | T-046 | FE | [ ] | `feature/SPR-003-FE-connections` | [ ] |
