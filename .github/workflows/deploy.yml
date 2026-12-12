@@ -171,7 +171,7 @@ jobs:
         run: |
           IP=$(curl -fsS https://api.ipify.org)
           echo "::add-mask::$IP"
-          az postgres flexible-server firewall-rule create -g "$RG" -n "$PG" \
+          az postgres flexible-server firewall-rule create -g "$RG" --server-name "$PG" \
             --rule-name "gha-${GITHUB_RUN_ID}" --start-ip-address "$IP" --end-ip-address "$IP" -o none
 
       - name: Apply EF migrations
@@ -188,8 +188,8 @@ jobs:
       - name: Remove the temporary firewall rule
         if: ${{ always() && inputs.run_migrations }}
         run: |
-          az postgres flexible-server firewall-rule delete -g "$RG" -n "$PG" \
-            --rule-name "gha-${GITHUB_RUN_ID}" --yes -o none || true
+          az postgres flexible-server firewall-rule delete -g "$RG" --server-name "$PG" \
+            --rule-name "gha-${GITHUB_RUN_ID}" --yes -o none || echo "::warning::Could not remove firewall rule gha-${GITHUB_RUN_ID}; delete it manually."
 
       - name: Deploy API and Jobs (infra/azure/app.bicep)
         id: bicep
